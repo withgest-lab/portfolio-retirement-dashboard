@@ -1238,6 +1238,8 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
 .stock-detail-box{background:var(--color-section-bg);border:.5px solid rgba(60,60,67,.14);border-radius:14px;padding:12px;}
 #page_portfolio tr:has(+ tr.tr-detail) > td{background:rgba(0,122,255,.06);border-bottom:none;}
 .stock-detail-box .stock-trades{background:var(--color-card);border-radius:10px;}
+.stock-detail-box .stock-divsplit{margin-bottom:6px;}   /* 머니마켓·채권형: 주가 손익 · 분배금 */
+.cmp-dsum .div-pair{display:inline-flex;gap:12px;white-space:nowrap;}   /* 한 값만 아랫줄에 남지 않게 둘이 함께 줄바꿈 */
 @media(min-width:481px){ .stock-detail-box .stock-dhead{margin-bottom:12px!important;} }   /* '트리맵으로 가기' 줄 위·아래 12/12 */
 @media(max-width:480px){ .stock-detail-box{padding:10px;} }
 /* 나란히 보기 왼쪽 칸(종목 상세): 펼침에서 기간 탭이 2줄로 꺾이지 않게 한 줄 균등(1D~ALL) */
@@ -1791,7 +1793,7 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
 <script src="../shared/dialog.js?v=20261031b"></script>
 <script src="../shared/icons.js?v=20261031b"></script>
 <script src="../shared/ios-select.js?v=20261103"></script>
-<script src="div-tax.js?v=20261103"></script>
+<script src="div-tax.js?v=20261225"></script>
 <script src="pf-calc.js?v=20261103"></script>
 <script>if(window.kisTheme){kisTheme.mount(document.getElementById("themeMountPf").parentNode);}</script>
 <script>
@@ -3073,10 +3075,10 @@ if(typeof ResizeObserver==='function'){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', observeFit); else observeFit();
 }
 
-function stockChartLayout(){
+function stockChartLayout(a){
   const sc = getScroller();
   const A = (sc && sc.clientHeight > 200) ? sc.clientHeight : window.innerHeight - 150;
-  const FIXED = 58 + 28 + 80 + 18 + 12; // 종목 행 + 패널 패딩 + 헤더(2줄) + 통계 줄 + 표 위 여백
+  const FIXED = 58 + 28 + 80 + 18 + 12 + (a && heldDivKRW(a) ? 23 : 0); // 종목 행 + 패널 패딩 + 헤더(2줄) + 통계 줄 + 표 위 여백 (+ 주가·분배금 줄)
   const chartH = Math.max(200, Math.min(340, A - FIXED - 130));
   const tradeH = Math.max(120, A - FIXED - chartH);
   return {chartH:Math.round(chartH), tradeH:Math.round(tradeH)};
@@ -4432,8 +4434,8 @@ function renderTable(){
   let list = assets.filter(assetPassesFilter);
   if(assetSort.field){
     list = list.slice().sort((a,b)=>{
-      const va = assetSort.field==='ev' ? evKRW(a) : (evKRW(a)-costKRW(a));
-      const vb = assetSort.field==='ev' ? evKRW(b) : (evKRW(b)-costKRW(b));
+      const va = assetSort.field==='ev' ? evKRW(a) : holdingPnl(a);
+      const vb = assetSort.field==='ev' ? evKRW(b) : holdingPnl(b);
       return (va-vb)*assetSort.dir;
     });
   }
@@ -4457,7 +4459,7 @@ function renderTable(){
       const g = cashGroups.get(cashGroupKey(a));
       return g[0]===a ? cashGroupRowsHtml(g, a.company ? LINE_COLS[subAcctNames.indexOf(a.company)%LINE_COLS.length] : null) : '';
     }
-    const ev=evKRW(a),cost=costKRW(a),pnl=ev-cost,rtn=cost>0?(pnl/cost)*100:0;
+    const ev=evKRW(a),cost=costKRW(a),pnl=holdingPnl(a),rtn=cost>0?(pnl/cost)*100:0;
     const sym=CUR_SYM[a.currency];
     const cc=ACCTTYPE_COLS[a.acctType]||'#8e8e93';
     const sac=a.company?LINE_COLS[subAcctNames.indexOf(a.company)%LINE_COLS.length]:null;
@@ -4613,7 +4615,7 @@ function renderTable(){
 
     // 종목별 가격 차트 (기능 A: 매수/매도 마커 오버레이) — 행 확장, 캔버스는 renderTable() 이후 비동기로 그려짐
     if(chartDetailId===a.id && !cmp.open){   // 비교 화면이 열려 있으면 상세는 그쪽 왼쪽 칸에(같은 id 중복 방지)
-      const SL = stockChartLayout();
+      const SL = stockChartLayout(a);
       rows+=`<tr class="tr-full tr-detail">
         <td colspan="12" onclick="event.stopPropagation()"><div class="stock-detail-box">${stockDetailPanelHtml(a, SL, false)}</div></td>
       </tr>`;
@@ -4689,7 +4691,10 @@ async function deleteCashGroup(idsStr){
 function stockDetailPanelHtml(a, SL, inCmp){
   const legend = `<span style="font-weight:400;"><span style="color:#ff3b30;font-weight:700;">매수 ▲</span> <span style="color:#0a84ff;font-weight:700;">매도 ▼</span></span>`;
   const tabs = `<div class="period-tabs" id="stockChartPeriodTabs_${a.id}">${renderStockChartPeriodTabs(a.id)}</div>`;
-  const rt = a.avgPrice>0 ? (a.currentPrice-a.avgPrice)/a.avgPrice*100 : null;
+  // 분배금을 더하는 종목(머니마켓·채권형)만 '주가 · 분배금'으로 나눠 보여 준다 — 합친 값은 표의 평가손익·수익률
+  const div = heldDivKRW(a), pricePnl = evKRW(a) - costKRW(a);
+  const rt = a.avgPrice>0 ? (a.currentPrice-a.avgPrice)/a.avgPrice*100 + (div ? div/costKRW(a)*100 : 0) : null;
+  const divSplit = div ? `<span class="div-pair"><span>주가 <b style="color:${pricePnl>=0?'var(--color-up)':'var(--color-down)'}">${pricePnl>=0?'+':''}${fmt(pricePnl)}</b></span><span>분배금 <b>+${fmt(div)}</b></span></span>` : '';
   // 돌아가기 버튼: 펼침·90도는 제목 줄 오른쪽, 접힘은 제목이 길어 잘리므로 아래 도구 줄(매매전략 비교 옆) — CSS가 한쪽만 보인다
   const retBtn = `<button class="btn btn-return" style="flex-shrink:0;" onclick="returnToTreemap('${a.id}')">${stockDetailOrigin&&stockDetailOrigin.type==='alloc'?'← 비중현황으로 가기':'← 트리맵으로 가기'}</button>`;
   // 세부 정보 닫기: 돌아가기 버튼 바로 오른쪽, 같은 크기·글자(회색 틴트) — 돌아가기와 같은 CSS 규칙으로 한쪽 줄에만 보인다
@@ -4697,7 +4702,7 @@ function stockDetailPanelHtml(a, SL, inCmp){
   // 종목 이름은 비교 화면 바(또는 표의 종목 행)에 이미 있으므로 여기서는 다시 쓰지 않는다
   const head = inCmp
     ? `<div class="cmp-dhead">
-        <div class="cmp-dsum"><span>현재가 <b>${unitPriceStr(a.currentPrice||0, a.currency)}</b></span><span>평단 <b>${unitPriceStr(a.avgPrice||0, a.currency)}</b></span>${rt==null?'':`<span>수익률 <b style="color:${rt>=0?'var(--color-up)':'var(--color-down)'}">${fmtPct(rt)}</b></span>`}</div></div>
+        <div class="cmp-dsum"><span>현재가 <b>${unitPriceStr(a.currentPrice||0, a.currency)}</b></span><span>평단 <b>${unitPriceStr(a.avgPrice||0, a.currency)}</b></span>${rt==null?'':`<span>수익률 <b style="color:${rt>=0?'var(--color-up)':'var(--color-down)'}">${fmtPct(rt)}</b></span>`}${divSplit}</div></div>
        <div class="stock-dtools"><div style="font-size:12px;font-weight:700;">${legend}</div>${tabs}</div>`
     : `<div class="stock-dhead" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
             <div style="font-size:12px;font-weight:700;">가격 추이 ${legend}</div>
@@ -4707,7 +4712,7 @@ function stockDetailPanelHtml(a, SL, inCmp){
             ${retBtn}${closeBtn}
             <button class="btn btn-green cmp-open-btn" id="cmpBtn_${a.id}" onclick="cmpOpen('${a.id}')" title="같은 종목의 매수·매도 전략과 나란히 비교 (S)">나란히 비교</button>
             ${tabs}
-          </div>`;
+          </div>${divSplit ? `<div class="cmp-dsum stock-divsplit">${divSplit}</div>` : ''}`;
   return `${head}
           <div class="chart-wrap" style="position:relative;">
             <canvas id="stockChart_${a.id}" height="${SL.chartH}" data-h="${SL.chartH}"></canvas>
@@ -7028,7 +7033,8 @@ function divRecMatchesAsset(r, a){
 // 한 연도(지급일 기준)의 배당 장부 — 지급일 순 항목 배열(DivTax.buildLedger 항목 + 화면용 assetAcct)
 // 한 번 그리는 동안 여러 화면이 같은 연도를 부르므로 그 턴 안에서만 재사용한다.
 var divLedgerMemo = new Map();   // var: 시작 시 저장 함수가 먼저 불려도 안전(그 전에는 undefined)
-function divMemoReset(){ if(divLedgerMemo) divLedgerMemo.clear(); }
+var heldDivMemo = null;
+function divMemoReset(){ if(divLedgerMemo) divLedgerMemo.clear(); heldDivMemo = null; }
 function buildDividendLedger(year){
   if(divLedgerMemo.has(year)) return divLedgerMemo.get(year);
   const now = Date.now(), cache = loadDivHist(), log = loadTradeLog();
@@ -7048,6 +7054,31 @@ function buildDividendLedger(year){
   divLedgerMemo.set(year, items);
   return items;
 }
+/* ── 머니마켓·채권형 손익에 분배금 더하기 ──
+   분배락일에 주가가 분배금만큼 내려가 평단 대비 손익이 마이너스로 보이므로, 자산유형 '안전자산'(비어 있으면 이름으로 판단) 보유는
+   평가손익 = 주가 손익 + 지금 수량 몫의 분배금(세후). 평단·합계·변화추이·수익률분석·세금은 그대로(분배금은 이미 현금·실현손익에 있다). */
+const DIV_SAFE_RE = /머니마켓|채권|국채|국공채|회사채|CD금리|KOFR|통안채|은행채/i;
+const divAdjusts = a => divEligible(a) && (a.assetType ? a.assetType==='안전자산' : DIV_SAFE_RE.test(a.name||''));
+function heldDivMap(){
+  if(heldDivMemo) return heldDivMemo;
+  const map = new Map(), targets = assets.filter(divAdjusts);
+  if(targets.length){
+    const now = Date.now(), y = new Date(now).getFullYear(), byId = new Map(), log = loadTradeLog();
+    for(let k = y - 5; k <= y + 1; k++)   // 야후 배당 이력 5년 + 연말 배당락의 다음 해 지급분
+      buildDividendLedger(k).forEach(it=>{ if(it.hid==null) return; if(!byId.has(it.hid)) byId.set(it.hid, []); byId.get(it.hid).push(it); });
+    targets.forEach(a=>{
+      const v = DT.heldDividends(byId.get(a.id), log.filter(r=>divTradeOwns(r, a)), a.quantity, a.currency||'KRW', now);
+      if(v > 0) map.set(a.id, v);
+    });
+  }
+  setTimeout(()=>{ heldDivMemo = null; }, 0);
+  return heldDivMemo = map;
+}
+const heldDivKRW = a => divAdjusts(a) ? heldDivMap().get(a.id) || 0 : 0;
+const holdingPnl = a => evKRW(a) - costKRW(a) + heldDivKRW(a);
+// 배당 이력·기록이 바뀌면 보유종목 표의 손익도 따라 바꾼다 — 입력 폼·상세가 열려 있으면 건드리지 않는다
+function refreshHeldDivViews(){ heldDivMemo = null; if(!editingId && !quickTradeId && !chartDetailId) renderTable(); }
+
 // 금융소득종합과세용 요약(세전, 일반계좌만) — 금융소득 합계 기준은 세전이고 ISA·연금계좌 배당은 합산되지 않는다
 function finIncomeOf(year){
   const items = buildDividendLedger(year);
@@ -7243,6 +7274,7 @@ function renderAllDividendViews(){
   divMemoReset();
   renderDividendMonthly();
   renderDividendByStock();
+  refreshHeldDivViews();
   // 세금 화면이 같은 장부를 쓰지만 세금 탭에 들어갈 때 어차피 다시 그린다(PAGE_RENDER_HOOKS) — 지금 보고 있을 때만 갱신해 배당 화면 반응을 늦추지 않는다
   const tp = document.getElementById('page_tax');
   if(tp && tp.classList.contains('active')) renderTaxViews();
@@ -8704,8 +8736,8 @@ function assetReturnForPeriod(asset, mode, period){ return assetReturnDetail(ass
 function assetReturnDetail(asset, mode, period){
   const ev = evKRW(asset);
   if(mode==='holding'){
-    const cost=costKRW(asset);
-    return {rtn: cost>0 ? (ev-cost)/cost*100 : 0, pnl: ev-cost};
+    const cost=costKRW(asset), pnl=holdingPnl(asset);
+    return {rtn: cost>0 ? pnl/cost*100 : 0, pnl};
   }
   // mode==='market' — 순수 시세 변화(1주당 단가 비교, 보유수량 변화의 영향을 배제)
   if(period==='1D'){
@@ -9032,13 +9064,13 @@ const distTypeColor   = (k,i) => k==='미지정' ? '#9a9aa0' : (ASSETTYPE_COLS[k
 // 자산 묶음의 총수익(평단 대비): 수익금 = 평가액 − 매입원가, 수익률 = 수익금 / 매입원가.
 // 묶음은 원가·평가액을 각각 합산해 계산한다(종목별 수익률의 단순 평균이 아님). 현금은 손익 0으로 본다.
 function returnAgg(list){
-  let ev=0, cost=0;
+  let ev=0, cost=0, div=0;
   list.forEach(a=>{
     const e=evKRW(a);
     if(a.acctType==='cash'){ if(e>0){ ev+=e; cost+=e; } return; }   // 음수 현금은 넣은 돈이 아니라 분모에서 뺀다(깎으면 수익률이 부푼다)
-    ev+=e; cost+=costKRW(a);
+    ev+=e; cost+=costKRW(a); div+=heldDivKRW(a);
   });
-  const pnl = ev-cost;
+  const pnl = ev-cost+div;
   return {ev, cost, pnl, rtn: cost>0 ? pnl/cost*100 : 0};
 }
 // "(+2.1%, +200만)" — 숨기기 중엔 마스킹

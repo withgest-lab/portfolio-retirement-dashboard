@@ -385,6 +385,29 @@ function netInCcy(it, fxNow){
   return ccy==='JPY' ? Math.round(v) : Math.round(v*100)/100;
 }
 
+/* ── 보유 수량 몫의 분배금 ──
+   머니마켓·채권형은 분배락일에 주가가 분배금만큼 내려가므로, 그 보유의 손익에 받은 분배금(세후 원)을 더해 본다(평단은 그대로).
+   items: 한 보유 항목의 장부(buildLedger) 항목, trades: 그 보유의 매수·매도, quantity: 지금 수량.
+   센다: 확정 기록·자동 항목(지급일 ≤ now) + 배당락이 지난 지급 예정 공시분. 안 센다: 수량 근거 없음(assumed)·작년 회차로 만든 예상.
+   배당락 뒤에 판 몫은 평균 원가처럼 비례로 뺀다(판 몫의 분배금은 그 매도와 함께 나간 것) — 전량 매도 뒤 다시 사면 0부터. 뒤에 더 산 것은 합계를 바꾸지 않는다. */
+function heldDividends(items, trades, quantity, ccy, now){
+  const list = (trades||[]).filter(r=>(r.type==='buy'||r.type==='sell') && +r.quantity>0).sort(tradeOrder(ccy||'KRW'));
+  const sells = [];   // {day, keep}: 그 매도 뒤에 남은 비율
+  let q = Math.max(0, +quantity||0);
+  for(let i = list.length - 1; i >= 0; i--){   // 지금 수량에서 거꾸로 거슬러 매도 직전 수량을 구한다
+    const r = list[i], n = +r.quantity;
+    if(r.type==='buy'){ q = Math.max(0, q - n); continue; }
+    sells.push({day:tradeDay(r.at, ccy), keep: q/(q + n)});
+    q += n;
+  }
+  return (items||[]).reduce((sum, it)=>{
+    if(it.src!=='confirmed' && it.qtyBasis==='assumed') return sum;
+    if(it.src==='proj' ? !(it.known && it.ex <= now) : !(it.pay <= now)) return sum;
+    const day = dayStart(it.ex!=null ? it.ex : it.pay);
+    return sum + sells.reduce((v, s)=> s.day >= day ? v*s.keep : v, +it.net || 0);
+  }, 0);
+}
+
 /* ── 해외주식 양도차익(원화) ──
    groups: [{key, name, ticker, ccy, acct, company, quantity, avgPrice, firstSeen, trades:[{id, at, type, quantity, price, totalKRW, pnl}]}]
      일반계좌·비원화·비가상자산 종목(보유 중 + 전량 매도한 종목). 국내 상장 해외 ETF(배당소득 추정)도 ccy:'KRW'로 같은 함수를 쓴다.
@@ -491,7 +514,7 @@ const etfDivIncome = (sales, year) => sales.filter(s=>s.year===year && s.ccy==='
 const api = {DAY, DIV_WHT, SHELTERED, CGT_EXEMPT, CGT_RATE, FIN_THRESHOLD_MAN, INCOME_TAX_BANDS,
   normAcct, isSheltered, incomeTaxMan, marginalRate, finExtraTaxMan, dateStr, addBizDays, nextBiz, tradeDay, settleDate, makeFxAt,
   qtyAt, linkSnapIds, basePay, payDate, learnLag, freqOf, periodOf, recordAmounts, buildLedger, openingAvg, realizeGains, cgtSummary, cgtTaxOf, etfDivIncome,
-  autoCashKey, autoCashDue, netInCcy};
+  autoCashKey, autoCashDue, netInCcy, heldDividends};
 if(typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.DivTax = api;
 })(typeof window !== 'undefined' ? window : this);

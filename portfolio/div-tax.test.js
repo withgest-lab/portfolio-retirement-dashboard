@@ -413,3 +413,34 @@ test('두 앱의 금융소득 추가세액이 같다: 비교과세 결과 − �
   }
 });
 
+
+// ── 보유 수량 몫의 분배금 ──
+const hdNow = d(2026, 12, 20);
+const hdItem = (o) => Object.assign({src:'auto', ex:d(2026, 11, 27), pay:d(2026, 12, 2), net:200000, qtyBasis:'snap', known:true}, o);
+const hdTrade = (type, at, quantity) => ({type, at, quantity});
+
+test('분배금: 자동·확정 + 배당락 뒤 지급 전 공시분은 세고, 근거 없음·예상·앞으로의 것은 뺀다', () => {
+  assert.equal(T.heldDividends([hdItem()], [], 100, 'KRW', hdNow), 200000);
+  assert.equal(T.heldDividends([hdItem({src:'proj', pay:d(2026, 12, 31)})], [], 100, 'KRW', hdNow), 200000);
+  assert.equal(T.heldDividends([hdItem({src:'proj', known:false, pay:d(2026, 12, 31)})], [], 100, 'KRW', hdNow), 0);
+  assert.equal(T.heldDividends([hdItem({src:'proj', ex:d(2026, 12, 29), pay:d(2027, 1, 5)})], [], 100, 'KRW', hdNow), 0);
+  assert.equal(T.heldDividends([hdItem({qtyBasis:'assumed'})], [], 100, 'KRW', hdNow), 0);
+  assert.equal(T.heldDividends([hdItem({src:'confirmed', ex:null, qtyBasis:'record'})], [], 100, 'KRW', hdNow), 200000);
+});
+
+test('분배금: 분배 뒤 다시 사도 그대로(재투자), 배당락 전 매도는 영향 없음', () => {
+  const rebuy = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('buy', d(2026, 12, 3), 2)];
+  assert.equal(T.heldDividends([hdItem()], rebuy, 102, 'KRW', hdNow), 200000);
+  const before = [hdTrade('buy', d(2026, 3, 2), 200), hdTrade('sell', d(2026, 10, 1), 100)];
+  assert.equal(T.heldDividends([hdItem()], before, 100, 'KRW', hdNow), 200000);
+});
+
+test('분배금: 배당락 뒤 매도는 비례 차감, 전량 매도 후 재매수는 0부터', () => {
+  const half = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('sell', d(2026, 12, 7), 50)];
+  near(T.heldDividends([hdItem()], half, 50, 'KRW', hdNow), 100000);
+  // 배당락 뒤 100주 더 사고 100주를 팔면 평균 원가처럼 절반
+  const mix = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('buy', d(2026, 12, 3), 100), hdTrade('sell', d(2026, 12, 7), 100)];
+  near(T.heldDividends([hdItem()], mix, 100, 'KRW', hdNow), 100000);
+  const out = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('sell', d(2026, 12, 7), 100), hdTrade('buy', d(2026, 12, 9), 40)];
+  assert.equal(T.heldDividends([hdItem()], out, 40, 'KRW', hdNow), 0);
+});
