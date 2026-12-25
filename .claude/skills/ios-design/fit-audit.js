@@ -13,6 +13,7 @@
 //   ② 화면 아래 빈 공간 ≤ MAX_BLANK(20px, 바깥 여백 포함) — 남는 높이는 카드·행·차트가 채운다
 //   ③ 휠로 끌어도 scrollTop 0(터치 유격 없음)
 //   ④ 입력 박스 통일(--boxes): 같은 줄 컨트롤 높이 차 ≤ 1px, 높이 종류 ≤ 2, 폭 종류 ≤ 3, 어긋난 왼쪽 선(2~12px 차) 0
+//      현금흐름 1·2단계(BALANCE)는 폭 종류 대신 균형으로 본다(접힘 포함): 값의 좌우 여백 차 ≤ 4px, 입력 칸 글꼴 1종, 카드마다 박스 왼쪽·오른쪽 끝 ≤ 3곳이고 0.6~12px 어긋남 0
 //   ⑤ 겹침·두 줄(--boxes, DESIGN_GUIDELINES 22절): 같은 행의 입력·선택·단위(세·만·%)·라벨 사각형이 1px 넘게 겹침 0, 라벨·단위가 두 줄로 꺾임 0, 입력 값이 칸 밖으로 잘림 0
 //   ⑥ 글자 겹침(--boxes 또는 --folded, 모든 폭): 화면에 보이는 글자 줄 사각형끼리 겹침 0 — 카드 밖으로 삐져나온 글자·축소 사슬로 서로 눌린 글자를 잡는다(2026-10-10 시뮬레이션 접힘 사고 재발 방지)
 //   ⑦ 접힘이 주 화면(--folded, FOLD_DONE에 든 앱 — DESIGN_GUIDELINES 34절): 글자 10.5px 이상(예외 FOLD_SMALL_OK), 누르는 요소 높이 28px 이상,
@@ -113,6 +114,44 @@ async function measureFit(page) {
   return Object.assign(m, { wheelTop: Math.round(top) });
 }
 async function measureBoxes(page) { return page.evaluate(IN_PAGE_BOXES); }
+
+// 입력 박스 균형(현금흐름 1·2단계, 접힘 포함): 값의 좌우 여백 차, 글꼴 종류, 카드마다 박스 왼쪽·오른쪽 끝이 맞는지
+const IN_PAGE_BALANCE = () => {
+  const cx = document.createElement('canvas').getContext('2d'), R = v => Math.round(v * 10) / 10, px = v => parseFloat(v) || 0;
+  const lop = [], fonts = new Set(), groups = new Map();
+  document.querySelectorAll('input, select').forEach(e => {
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), sel = e.tagName === 'SELECT';
+    if (e.offsetParent === null || ['hidden', 'range', 'checkbox', 'radio', 'file'].includes(e.type) || c.visibility === 'hidden' || r.width < 9) return;
+    const bl = px(c.borderLeftWidth), br = px(c.borderRightWidth);
+    const L = r.left + (sel ? bl : 0), W = r.width - (sel ? bl + br : 0);   // 선택 칸의 투명 테두리(⌄ 자리)는 박스가 아니다
+    const val = sel ? e.options[e.selectedIndex].text : e.value, pc = getComputedStyle(e, val ? undefined : '::placeholder');
+    cx.font = pc.fontWeight + ' ' + pc.fontSize + ' ' + c.fontFamily;
+    const pl = px(c.paddingLeft) + (sel ? 0 : bl), pr = px(c.paddingRight) + (sel ? 0 : br), free = W - pl - pr - cx.measureText(val || e.placeholder).width;
+    const al = sel ? c.textAlignLast : c.textAlign, a = al === 'center' ? .5 : (al === 'right' || al === 'end') ? 1 : 0;
+    const d = Math.abs((pl + free * a) - (pr + free * (1 - a)));
+    if (d > 4) lop.push(e.id + '(' + Math.round(d) + 'px)');
+    fonts.add(c.fontFamily.split(',')[0].replace(/"/g, ''));
+    const g = e.closest('.acct-card, .hi-col, .sec-card, .basic-row') || document.body;
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push({ id: e.id, l: R(L), r: R(L + W) });
+  });
+  const edges = [];
+  groups.forEach((list, g) => ['l', 'r'].forEach(k => {
+    const s = list.slice().sort((x, y) => x[k] - y[k]); let n = 1;
+    for (let i = 1; i < s.length; i++) { const d = s[i][k] - s[i - 1][k]; if (d > .6) n++; if (d > .6 && d <= 12) edges.push((k === 'l' ? '왼쪽 ' : '오른쪽 ') + s[i - 1].id + '↔' + s[i].id + '(' + R(d) + 'px)'); }
+    if (n > 3 && !g.matches('.basic-row')) edges.push((k === 'l' ? '왼쪽' : '오른쪽') + ' 끝 ' + n + '곳 ' + (g.className || g.tagName));
+  }));
+  return { lop, fonts: [...fonts], edges };
+};
+async function measureBalance(page) { return page.evaluate(IN_PAGE_BALANCE); }
+const judgeBalance = b => {
+  const f = [];
+  if (b.lop.length) f.push('값 치우침 ' + b.lop.length + '칸 ' + b.lop.slice(0, 4).join(','));
+  if (b.fonts.length > 1) f.push('입력 칸 글꼴 ' + b.fonts.join('/'));
+  if (b.edges.length) f.push('박스 끝 안 맞음 ' + b.edges.length + '건 ' + b.edges.slice(0, 4).join(','));
+  return f;
+};
+const BALANCE = new Set(['retirement/design', 'retirement/step2']);   // 카드 격자를 쓰는 입력 화면(폭 3단계 대신 '끝 맞춤'으로 판정)
 // 화면에 보이는 글자 줄(텍스트 노드별 Range 사각형)끼리 2px 넘게 겹치는 쌍을 찾는다. 스크롤 영역·overflow:hidden 안에서 잘려 안 보이는 부분은 제외.
 const IN_PAGE_TEXTOVERLAP = () => {
   const skip = 'script,style,canvas,svg,#ipop,.chart-tooltip,.ipop,.toast,select,option,textarea,input';
@@ -213,11 +252,11 @@ const judgeFit = (m, isLong) => {
   return f;
 };
 const judgeOverlap = o => (o && o.hits.length ? ['글자 겹침 ' + o.hits.length + '건: ' + o.hits.slice(0, 3).join(' | ')] : []);
-const judgeBoxes = b => {
+const judgeBoxes = (b, grid) => {
   const f = [];
   if (b.sameLine.length) f.push('같은 줄 높이 차: ' + b.sameLine.slice(0, 3).join(' | '));
   if (b.hKinds.length > 2) f.push('높이 종류 ' + b.hKinds.length + '(' + b.hKinds.join('/') + ')');
-  if (b.wKinds.length > 3) f.push('폭 종류 ' + b.wKinds.length + '(' + b.wKinds.join('/') + ')');
+  if (b.wKinds.length > 3 && !grid) f.push('폭 종류 ' + b.wKinds.length + '(' + b.wKinds.join('/') + ')');
   if (b.nearMiss.length) f.push('어긋난 왼쪽 선 ' + b.nearMiss.slice(0, 4).join(','));
   if (b.overlaps && b.overlaps.length) f.push('겹침 ' + b.overlaps.slice(0, 4).join(','));
   if (b.wraps && b.wraps.length) f.push('두 줄 꺾임 ' + b.wraps.slice(0, 4).join(','));
@@ -336,8 +375,9 @@ async function sweep(browser, preset, o) {
       const isLong = folded || LONG.has(name) || (cfg.long && cfg.long(a));
       const fit = await measureFit(page), fails = judgeFit(fit, isLong);
       let boxes = null;
-      if (o.boxes && !folded) { boxes = await measureBoxes(page); fails.push(...judgeBoxes(boxes)); }
+      if (o.boxes && !folded) { boxes = await measureBoxes(page); fails.push(...judgeBoxes(boxes, BALANCE.has(name))); }
       else if (o.big && folded) { const c = (await measureBoxes(page)).clipped; if (c.length) fails.push('잘림 ' + c.slice(0, 4).join(',')); }   // 접힘은 폭·정렬 판정 없이 잘림만
+      if (o.boxes && BALANCE.has(name)) fails.push(...judgeBalance(await measureBalance(page)));
       if (preset === 'signals' && a === 'view') {   // 크게 보기는 안쪽이 스크롤된다 — 맨 위는 머리글과 함께, 그 아래는 머리글(위에 뜬 유리 바)을 빼고 한 화면씩 내려가며 잰다
         const at = (y, v) => page.evaluate(([y, v]) => { const b = document.getElementById('fullscreen-backdrop'); b.style.scrollSnapType = 'none'; b.scrollTop = y; document.querySelector('.fullscreen-header').style.visibility = v; return b.scrollHeight; }, [y, v]);
         for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page))); H = await at(y, 'hidden'); }
@@ -378,5 +418,5 @@ async function main() {
   process.exit(bad ? 1 : 0);
 }
 
-module.exports = { measureFoldSmall, judgeFoldSmall, measureActions, missingActions, measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
+module.exports = { measureBalance, judgeBalance, measureFoldSmall, judgeFoldSmall, measureActions, missingActions, measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(2); });

@@ -323,7 +323,7 @@ hr.div{border:none;border-top:.5px solid rgba(60,60,67,.12);margin:6px 0;}
 /* 수익률·물가상승률: 기존처럼 항목을 세로로 한 줄씩 배열하되, 라벨(왼쪽) 폭을
    내용에 맞게 자동으로 잡고 입력칸(오른쪽)을 바로 옆에 세로 정렬시켜
    라벨-입력칸 사이가 전체폭만큼 벌어지던 문제를 해결 */
-.rates-fields{display:grid;grid-template-columns:max-content max-content;gap:9px 14px;align-items:center;}
+.rates-fields{display:grid;grid-template-columns:96px max-content;gap:9px 10px;align-items:center;}   /* 이름 열 폭 고정 — 계좌별 수익률과 변동폭·물가가 다른 격자라도 박스 왼쪽 선이 같다 */
 .rates-fields .irow{display:contents;}
 .rates-fields .irow-top{display:contents;}
 .rates-fields .ilabel{font-size:13px;font-weight:600;color:#636366;white-space:nowrap;}
@@ -549,16 +549,13 @@ button{font-family:inherit;cursor:pointer;}
    좁은 태블릿 구간(5열 그리드)에서도 줄바꿈되지 않도록, 이미 fv-row에 쓰던 좁은 폭
    패턴(44px)을 그대로 재사용해 입력칸·단위·select를 한 줄에 맞춘다. */
 .acct-body .irow-ymon .ival-input{width:44px;font-size:11.5px;padding:3px 3px;}
-.acct-body .irow-ymon .unit-tag{font-size:9px;}
 .acct-body .irow-ymon .ymon-select{font-size:9.5px;padding:2px 1px;}
 
 /* 짝을 이루는 필드 2개(수령 시작/월 수령액 등)를 한 줄에 나란히 배치 —
    카드 폭이 좁아 입력칸+단위 텍스트가 옆 칸 라벨과 겹치지 않도록 fv-row 안쪽만 더 좁게 잡음 */
-.fv-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;}
+.fv-row{min-width:0;}
 .fv-row .irow{min-width:0;}
-.acct-body .fv-row .irow-ctrl{gap:2px;}
 .acct-body .fv-row .ival-input{width:44px;font-size:11.5px;padding:3px 3px;}
-.acct-body .fv-row .unit-tag{font-size:8.5px;}
 
 /* 카드 하단 고정 안내 한 줄 — 카드가 늘어난 만큼 생기는 빈 공간을 정보로 채움 */
 .mini-note{margin-top:auto;font-size:9px;color:#8e8e93;line-height:1.5;
@@ -607,8 +604,6 @@ body.fit-noscroll{overflow-y:hidden;}
 .fit-scale .hir-label{font-size:clamp(10px, calc(10.5px + .5px*var(--ps,0)), 12.5px);}
 .fit-scale .hir-input{font-size:clamp(11.5px, calc(13px + .8px*var(--ps,0)), 16px);padding:clamp(2px, calc(3px + 1px*var(--ps,0)), 7px) 5px;}
 .fit-scale .unit-tag{width:auto;min-width:0;white-space:nowrap;}   /* 칸 옆 단위(세 가입·만원 시세 등)가 힌트와 겹치지 않게 글자 폭만큼 */
-/* 왼쪽 4카드의 두 번째 입력 열을 한 선으로: 첫 칸(금액 md 또는 나이 sm) + 단위 폭을 맞춰 두 번째 입력이 모두 같은 x에서 시작한다 */
-#step2Panel .hi-top .health-input-row > .hir-input:not(.hir-age) + .unit-tag{min-width:26px;}   /* 같은 열 두 번째 칸(기간·유형 선택)이 모든 행에서 같은 x */
 #step2Panel .hir-range{margin-left:0;}
 .health-calc-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:auto;}
 .health-calc-table td{padding:4px 4px;border-bottom:.5px solid rgba(60,60,67,.1);color:#636366;white-space:normal;text-align:left;}
@@ -652,11 +647,6 @@ body.fit-noscroll{overflow-y:hidden;}
   /* 기본 정보 5칸(현재 나이·은퇴 나이·기대 수명·월 생활비·저율과세 기준)을 한 줄 5등분 — 입력 박스는 단위를 뺀 칸 폭,
      '2단계 설계로 가기'는 그 아래 한 줄 전체 */
   .basic-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;}
-  .basic-row > .irow .irow-top{align-items:stretch;}
-  .basic-row > .irow .ilabel{width:auto;}
-  .basic-row > .irow .irow-ctrl{display:flex;flex-wrap:nowrap;gap:2px;min-width:0;}
-  .basic-row > .irow .ival-input{flex:1 1 0;width:0!important;min-width:0;padding-left:2px;padding-right:2px;}
-  .basic-row > .irow .unit-tag{width:auto;flex:0 0 auto;}
   /* 그 아래 줄: [수익률·물가 설정 스위치 | 2단계 설계로 가기] 반반·같은 높이(placePenGauge가 스위치를 잔액 구성 박스에서 옮겨 옴).
      설정 창은 이 줄 아래로, 줄 폭 전체로 열린다(위로 열면 화면 밖) */
   .basic-row-action{grid-column:1 / -1;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;}
@@ -679,19 +669,11 @@ body.fit-noscroll{overflow-y:hidden;}
   .basic-row-action .rates-fields .ilabel{width:auto;display:block;font-size:11px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .basic-row-action .rates-fields .irow-ctrl{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;min-width:0;}
   .basic-row-action .rates-fields .ival-input{flex:1 1 0;width:0!important;min-width:0;height:30px;font-size:13px;}
-  .basic-row-action .rates-fields .unit-tag{width:auto;flex:0 0 auto;font-size:11px;}
+  .basic-row-action .rates-fields .unit-tag{width:auto;flex:0 0 auto;font-size:11px;} .basic-row-action .rates-fields .irow.exp .unit-tag{flex-basis:17px;}
   .basic-row-action .rates-fields input[type=range]{display:none;}
   .acct-grid .c-tirp{grid-column:1 / 4;grid-row:5;}
   .acct-grid .c-np{grid-column:4 / 7;grid-row:5;}
-  /* 3장 행의 좁은 IRP 카드: 연납입 [금액+만 | 월] 두 칸을 내용 폭으로 양끝 배치 — 2등분 칸(≈47px)에 sm 칸+단위가 안 들어가 '만'이 월 선택과 겹쳤다 */
-  .acct-grid .c-irp .acct-body .irow-ymon .irow-ctrl{grid-template-columns:auto auto;justify-content:space-between;}
-  .acct-grid .c-irp .acct-body .irow-ymon .ymon-amt .ival-input{width:36px!important;padding-left:2px;padding-right:2px;}
-  /* 3장 행 카드의 짝 칸(납입 시작/종료·수령 시작/월 수령액): 입력 박스가 칸 폭을 다 써서 '세'·'만'이 아래 줄로 떨어졌다 —
-     박스는 단위를 뺀 나머지 폭만 쓰고 단위는 같은 줄 오른쪽에 */
-  .acct-grid :is(.c-nh,.c-mf,.c-irp) .fv-row .irow-ctrl{flex-wrap:nowrap;gap:2px;min-width:0;}
-  .acct-grid :is(.c-nh,.c-mf,.c-irp) .fv-row .irow-ctrl .ival-input{flex:1 1 0;width:0!important;min-width:0;padding-left:2px;padding-right:2px;}
-  .acct-grid :is(.c-nh,.c-mf,.c-irp) .fv-row .irow-ctrl .unit-tag{flex:0 0 auto;}
-  .c-isa .irow[aria-hidden]{display:none;}
+  :is(.c-isa,.c-np) .irow[aria-hidden]{display:none;}
   .inline-panel{padding:8px 10px 10px;}
 }
 
@@ -759,7 +741,6 @@ html.dense .acct-body .fv-row .ival-input,
 html.dense .acct-body .irow-ymon .ival-input{height:16px;}
 html.dense .acct-body .irow-ymon .ymon-select{height:18px;}
 html.dense .acct-body .fv-row.fv-eq .ival-input{font-size:11px;height:18px;}
-html.dense .fv-row{gap:2px;}
 html.dense .collapsible summary{padding:2px 0;font-size:11px;}
 /* ── 설계 탭 "적당한 여유" 스케일(--sp, 0~1) — fitDensity()가 남는 세로 공간을 실측해 정한다.
    모든 카드에 같은 값으로만 적용(짧은 카드만 늘리지 않음)하고, 카드 사이 행 정렬이 깨지지 않도록
@@ -767,7 +748,7 @@ html.dense .collapsible summary{padding:2px 0;font-size:11px;}
    연납입+월 선택 행과 일반 행 높이가 항상 같다). sp=0이면 기존 값과 완전히 같다. */
 @media (min-width:481px){
   html:not(.dense) .acct-head{padding:calc(4px + 3px*var(--sp,0)) 6px;font-size:min(13px, calc(11px + 1px*var(--sp,0)));}
-  html:not(.dense) .acct-body{padding:calc(4px + 3px*var(--sp,0)) calc(5px + 2px*var(--sp,0));gap:calc(2px + 3px*var(--sp,0) + 1px*var(--sg,0));}   /* --sg: 가로 폭 때문에 --sp를 더 못 키울 때(실기기 750px) 남는 높이를 행 간격으로만 쓴다 */
+  html:not(.dense) .acct-body{padding:calc(4px + 3px*var(--sp,0)) min(7px, calc(5px + 1px*var(--sp,0)));gap:calc(2px + 3px*var(--sp,0) + 1px*var(--sg,0));}   /* --sg: 가로 폭 때문에 --sp를 더 못 키울 때(실기기 750px) 남는 높이를 행 간격으로만 쓴다 */
   html:not(.dense) .acct-body .irow-top{gap:calc(2px + 1px*var(--sp,0));}
   html:not(.dense) .acct-body .ilabel{font-size:min(11.5px, calc(9.5px + 1px*var(--sp,0)));letter-spacing:min(.04em, calc(.01em + .015em*var(--sp,0)));}
   html:not(.dense) .acct-body .ival-input{height:calc(20px + 4px*var(--sp,0));font-size:min(15px, calc(12.5px + 1px*var(--sp,0)));width:min(76px, calc(64px + 4px*var(--sp,0)));letter-spacing:min(.03em, calc(.015em + .01em*var(--sp,0)));}
@@ -782,25 +763,50 @@ html.dense .collapsible summary{padding:2px 0;font-size:11px;}
   html:not(.dense) .panel.acct-panel{padding-top:calc(4px + 3px*var(--sp,0));}
 }
 /* ══ 입력 박스 통일 레이어 (맨 마지막 — 입력·선택·읽기전용 박스의 높이·폭은 여기 토큰만 쓴다) ══
-   높이 --ctl-h 하나(설계는 --sp, 소득·지출·건보료는 --ps로 연속 확대), 폭은 sm(나이·월·짝 칸)/md(금액 칸)/lg(선택 칸) 3단계.
+   높이 --ctl-h 하나(설계는 --sp, 소득·지출·건보료는 --ps로 연속 확대).
+   값은 모든 칸에서 가운데(좌우 여백 같음), 글꼴은 라벨과 같은 것을 상속, 칸 옆 단위는 고정 폭 자리(--ctl-u) + 간격 --ctl-g.
+   1단계 카드는 두 칸 격자 하나 — 짝 칸은 격자 한 칸, 한 줄에 하나인 칸은 두 칸 폭이라 박스 오른쪽 끝이 카드마다 두 곳뿐이다.
+   2단계 폭은 sm(나이)/md(금액)와 둘째 열(--ctl-w-c2). 선택 칸의 ⌄는 박스 밖 단위 자리에 있어 글자가 가운데에 온다.
    같은 줄·같은 화면의 input/select/읽기전용은 항상 같은 높이라 위아래·좌우 행이 수평으로 맞는다(DESIGN_GUIDELINES 20절, fit-audit --boxes). */
-:root{--ctl-h:calc(20px + 4px*var(--sp,0));--ctl-w-sm:min(52px, calc(44px + 3px*var(--sp,0)));--ctl-w-md:min(88px, calc(80px + 8px*var(--sp,0)));--ctl-w-lg:148px;
-  --ctl-fs:min(14px, calc(12px + .8px*var(--sp,0)));--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);}
+:root{--ctl-h:calc(20px + 4px*var(--sp,0));--ctl-w-sm:min(52px, calc(44px + 3px*var(--sp,0)));--ctl-w-md:min(88px, calc(80px + 8px*var(--sp,0)));
+  --ctl-fs:min(14px, calc(12px + .8px*var(--sp,0)));--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);
+  --ctl-px:3px;--ctl-g:3px;--ctl-u:11px;--ctl-ph:.88;
+  --ctl-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");}
 html.dense{--ctl-h:18px;--ctl-w-sm:40px;--ctl-w-md:72px;--ctl-fs:11px;--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);}
 @media (max-width:480px){ :root{--ctl-h:24px;--ctl-w-sm:48px;--ctl-w-md:72px;--ctl-fs:12.5px;} }
-.fit-scale{--ctl-h:clamp(22px, calc(26px + 1.6px*var(--ps,0)), 40px);--ctl-w-sm:46px;--ctl-w-md:76px;--ctl-w-lg:148px;--ctl-fs:clamp(11.5px, calc(13px + .6px*var(--ps,0)), 15px);}
-.ival-input,.ymon-select,.hir-input{box-sizing:border-box;height:var(--ctl-h)!important;padding-top:0!important;padding-bottom:0!important;line-height:calc(var(--ctl-h) - 2px);font-size:var(--ctl-fs)!important;letter-spacing:0!important;}
-.acct-body .ival-input,.hir-input{width:var(--ctl-w-md)!important;}
-.acct-body .fv-row .ival-input,.acct-body .ymon-select,.hir-age{width:var(--ctl-w-sm)!important;}   /* 연납입 행: 금액 칸은 md(위 행과 같은 폭), 월 선택은 sm */
-.basic-row .ival-input{width:var(--ctl-w-sm)!important;}
-select.hir-input{width:var(--ctl-w-lg)!important;min-width:0!important;}
-.acct-body .ymon-select,.acct-body .ival-input{text-align:right;}
-.acct-body .irow-ymon .ymon-amt .ival-input{width:var(--ctl-w-sm)!important;}   /* 연납입 금액 칸은 sm — md(76px)+단위가 2열 격자 한 칸(≈68px)보다 넓어 오른쪽 월 선택과 겹쳤다(22절 겹침 금지) */
-.acct-body .ymon-select{text-align-last:right;}
-/* 짝 칸: 칸 폭을 단위만 빼고 다 쓴다 — 고정 sm이면 832px에서 칸마다 14px가 비고 금액(해외주식·퇴직소득세 등)은 잘렸다. 단위 폭을 고정해 같은 줄 박스 폭이 같다 */
-.acct-body .fv-row .irow-ctrl{flex-wrap:nowrap;min-width:0;}
-.acct-body .fv-row input.ival-input{flex:1 1 0;width:0!important;min-width:0;max-width:72px;}
-.acct-body .fv-row .unit-tag{flex:0 0 11px;}
+.fit-scale{--ctl-h:clamp(22px, calc(26px + 1.6px*var(--ps,0)), 40px);--ctl-w-sm:46px;--ctl-w-md:76px;--ctl-fs:clamp(11.5px, calc(13px + .6px*var(--ps,0)), 15px);}
+.ival-input,.ymon-select,.hir-input{box-sizing:border-box;height:var(--ctl-h)!important;padding:0 var(--ctl-px)!important;line-height:calc(var(--ctl-h) - 2px);font-family:inherit;font-size:var(--ctl-fs)!important;letter-spacing:0!important;text-align:center;}
+/* 선택 칸: 오른쪽 투명 테두리(= 단위 자리)에 ⌄를 그린다 — 박스 폭·오른쪽 끝이 옆 숫자 칸과 같고 글자는 박스 가운데, ⌄를 눌러도 열린다 */
+select.ymon-select,select.hir-input{-webkit-appearance:none;appearance:none;text-align-last:center;line-height:var(--ctl-h);cursor:pointer;
+  border:0 solid transparent!important;border-right-width:calc(var(--ctl-g) + var(--ctl-u))!important;border-radius:8px calc(8px + var(--ctl-g) + var(--ctl-u)) calc(8px + var(--ctl-g) + var(--ctl-u)) 8px / 8px!important;
+  background-image:var(--ctl-chev),none!important;background-repeat:no-repeat!important;background-size:11px 11px,auto!important;
+  background-origin:border-box!important;background-position:right 0 center,0 0!important;background-clip:border-box,padding-box!important;}
+:is(.irow-ctrl,.ymon-amt,.health-input-row,.hir-range) > .unit-tag{line-height:var(--ctl-h);}   /* 줄 높이 = 박스 높이 — 글자 크기가 달라도 단위가 값과 같은 높이 */
+.hir-input{width:var(--ctl-w-md)!important;}
+.hir-age{width:var(--ctl-w-sm)!important;}
+select.hir-input{min-width:0!important;}
+/* 아직 안 고른 선택 칸(연납입 달은 금액이 빈칸일 때)은 빈칸 글자(선택·필수·자동)와 같은 크기·회색 */
+select.hir-input:not(.filled),select.ymon-select:has(option:is([value="no"],[value="cont"]):checked),.irow-ctrl:has(input:placeholder-shown) > select.ymon-select{font-size:calc(var(--ctl-fs)*var(--ctl-ph))!important;font-weight:500;color:#aeaeb2;}
+/* 1단계 카드: 모든 줄이 [박스 | 단위 자리], 두 칸 줄은 같은 폭 두 개 */
+.acct-body{--cell-g:4px;}
+.acct-body .irow-ctrl,.acct-body .ymon-amt{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ctl-g);min-width:0;width:100%;}
+.acct-body .ival-input{flex:1 1 0;width:0!important;min-width:0;}
+.acct-body .unit-tag{flex:0 0 var(--ctl-u);width:var(--ctl-u);font-size:9.5px;position:relative;top:.6px;}   /* 글자 크기 차로 단위가 0.5~1px 떠 보이던 것 보정 */
+.acct-body .ymon-select{width:100%;}
+.acct-body .fv-row,.acct-body .irow-ymon .irow-ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--cell-g);}
+@media (min-width:481px) and (max-width:799px){   /* 실기기 펼침(≈750px)은 카드가 133px — 억 단위(6자리)가 덜 줄게 좌우 여백을 칸에 넘기고, 라벨은 옆 라벨과 붙지 않게 */
+  :root{--ctl-px:2px;}
+  html:not(.dense) .acct-body{padding-left:5px;padding-right:5px;}
+  html:not(.dense) .acct-body .ilabel{font-size:min(11px, calc(9.5px + 1px*var(--sp,0)));letter-spacing:0;}
+}
+/* 기본 정보: 다섯 칸이 남는 폭을 똑같이 나누고, 라벨은 단위 자리를 뺀 박스 위 가운데 */
+.basic-row .irow-top{align-items:stretch;}
+.basic-row .irow-ctrl{flex-wrap:nowrap;gap:var(--ctl-g);min-width:0;}
+.basic-row .ival-input{flex:1 1 0;width:0!important;min-width:0;}
+.basic-row .unit-tag{flex:0 0 var(--ctl-u);width:var(--ctl-u);font-size:10px;}
+.basic-row > .irow > .irow-top > .ilabel{width:auto;padding-right:calc(var(--ctl-g) + var(--ctl-u));align-items:center;}
+.basic-row .lbl-req::after{margin-right:-7px;}   /* 빨간 점(3+4px)은 폭에서 빼서 글자가 박스 가운데에 오게 */
+@media (min-width:481px){ .basic-row{flex-wrap:nowrap;gap:0 14px;} .basic-row > .irow{flex:1 1 0;} .basic-row-action{margin-left:4px;} }
 
 /* ══ 소득·지출 / 건보료 패널: 섹션 카드가 패널 높이를 채우고, 행은 남는 높이를 균등 분배(fitPanel이 패널 높이를 화면 끝에 맞춤) ══ */
 .inline-panel.fit-scale.show{display:flex;flex-direction:column;}
@@ -814,12 +820,11 @@ select.hir-input{width:var(--ctl-w-lg)!important;min-width:0!important;}
 .sec-rows .health-input-row:last-child{border-bottom:0;}
 .sec-card .hir-label{width:76px;display:inline-flex;align-items:center;gap:2px;}
 .hi-top .hir-label{width:100px;flex:0 0 100px;white-space:nowrap;}   /* 실기기 글꼴이 넓어도 "임의계속가입 ⓘ"가 두 줄로 꺾이지 않게 여유 */
-.hir-range{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
+.hir-range{display:inline-flex;align-items:center;gap:var(--ctl-g);margin-left:auto;}
 .hir-input{color:#1c1c1e;transition:background .12s,color .12s;}
 .hir-input::placeholder{color:#c7c7cc;font-weight:500;opacity:1;}
 .hir-input:not(.filled):not(.gen-auto){color:#aeaeb2;font-weight:500;}
 .hir-input.filled:not(.gen-auto){color:#1c1c1e;font-weight:700;background:rgba(0,122,255,.1);}
-select.hir-input{text-align-last:right;}
 select.hir-input.filled:not(.gen-auto){background-color:rgba(0,122,255,.1)!important;}
 .hir-input.gen-auto{background:transparent!important;border:1px dashed rgba(60,60,67,.3)!important;color:#636366;font-weight:600;cursor:default;}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#8e8e93;font:inherit;font-size:1em;font-weight:500;line-height:1;padding:0 2px;cursor:pointer;border-radius:50%;}
@@ -833,12 +838,15 @@ select.hir-input.filled:not(.gen-auto){background-color:rgba(0,122,255,.1)!impor
 .hi-top{flex:6.6 1 auto;}
 .hi-cols{display:flex;gap:16px;flex:1 1 auto;min-height:0;}
 .hi-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;}
-.hi-col .health-input-row{flex:1 1 0;align-items:center;flex-wrap:nowrap;column-gap:6px;row-gap:2px;min-width:0;}   /* 건보료 카드 행은 줄바꿈 금지(22절) — 합계·유형 같은 행이 실기기 글꼴에서 두 줄로 꺾이던 문제 */
+.hi-col .health-input-row{flex:1 1 0;align-items:center;flex-wrap:nowrap;column-gap:var(--ctl-g);row-gap:2px;min-width:0;}   /* 건보료 카드 행은 줄바꿈 금지(22절) — 합계·유형 같은 행이 실기기 글꼴에서 두 줄로 꺾이던 문제 */
 .hi-col .health-input-row > .unit-tag{flex:0 0 auto;}
-/* 재산 '합계·유형' 행은 가로 여유가 있어 자기 폭: 합계 7~9자(1,800,000)와 '다주택'이 안 잘리게 둘 다 84px(실기기 750px 캡처에서 180,30( / 다주트로 잘렸다) */
-#gongsiga.hir-wide,select.hir-input.hir-house{width:84px!important;}
-.hi-col .health-input-row:has(#gongsiga) > .unit-tag{min-width:22px!important;}
-select#hi_vol{width:112px!important;}   /* 84(합계)+6+22(단위): 아래 행의 두 번째 칸(월 보험료)이 위 '다주택' 선택과 같은 x에서 시작 */
+/* 건보료 카드 두 열: 첫째 열 [md | 단위 26], 둘째 열 [c2 | 단위] — 금액·선택·기간 칸이 모든 행에서 같은 왼쪽 선. 선택 칸은 박스 폭 + ⌄ 자리 */
+#step2Panel{--u1:26px;--slot:calc(var(--ctl-g) + var(--ctl-u));}
+#step2Panel .health-input-row > .hir-input:not(.hir-age) + .unit-tag{min-width:var(--u1);}
+select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
+#hi_vol{width:calc(var(--ctl-w-md) + var(--slot))!important;margin-right:calc(var(--u1) - var(--ctl-u));}
+#hi_volprem{width:var(--ctl-w-c2)!important;}
+#hi_dep{width:calc(var(--ctl-w-md) + var(--ctl-g) + var(--u1) + var(--ctl-g) + var(--ctl-w-c2) + var(--slot))!important;}   /* 한 칸이라 두 열 폭 — 오른쪽 끝이 둘째 열과 맞는다 */
 .hi-col .health-input-row:last-child,.hi-col .health-input-row:has(+ .sec-subh){border-bottom:0;}
 .hi-col .sec-subh:first-child{padding-top:max(2px, calc(2px + .6px*var(--ps,0)));}
 .s2-bottom{flex:2.6 1 auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr);grid-template-rows:auto repeat(2,minmax(0,1fr));gap:var(--gap);min-height:0;}
@@ -848,25 +856,31 @@ select#hi_vol{width:112px!important;}   /* 84(합계)+6+22(단위): 아래 행�
   .s2-bottom > .sec-card{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;}
   .s2-bottom .sec-rows{display:contents;}
 }
-.s2-bottom .health-input-row{flex-wrap:nowrap;min-width:0;}
+.s2-bottom .health-input-row{flex-wrap:nowrap;column-gap:var(--ctl-g);min-width:0;}
 .s2-bottom .health-input-row > .hir-label{flex:0 0 50px;width:50px;white-space:nowrap;}
 .s2-bottom > .sec-card:first-child .health-input-row > .hir-label{flex-basis:34px;width:34px;}   /* 단계 1·2는 글자가 짧다 — 좁은 카드에서 나이·비율 칸이 눌리지 않게 */
 .s2-bottom .health-input-row > .unit-tag,.s2-bottom .health-input-row > .req-st{flex:0 0 auto;white-space:nowrap;}
-.s2-bottom .health-input-row > .hir-input{flex:0 1 auto;min-width:30px;}
-/* 입력 폭 토큰(sm/md/lg 3종)을 화면 폭에 비례해 세 카드·건보료 카드 모두 같은 값으로: 904px에서 sm≈41·md≈67, 1003px 이상은 기존 46/76 */
-#step2Panel{--ctl-w-sm:clamp(38px, calc(((100vw - 48px) / 3 - 157px) * .45), 46px);--ctl-w-md:clamp(72px, calc(((100vw - 48px) / 3 - 157px) * .62 + 15px), 84px);}   /* 건보료 카드·아래 3카드가 같은 sm/md — md는 억 단위(만원 기준 6~7자리, 120000 = 12억)가 잘리지 않는 최소값 */
-@media (min-width:700px){   /* 펼침·90도: md 84~96px — 줄 간격 6→4px로 폭을 확보. 합계는 md, 월 보험료는 작은 값이라 md보다 12px 작게(임의계속 행이 330px 안에 들어가게) */
-  #step2Panel{--ctl-w-md:clamp(84px, calc(84px + (100vw - 750px) * .1), 96px);}
-  .hi-col .health-input-row{column-gap:4px;}
-  #gongsiga.hir-wide{width:var(--ctl-w-md)!important;}
-  select#hi_vol{width:calc(var(--ctl-w-md) + 26px)!important;}   /* 합계+4+단위 22: 아래 행의 월 보험료가 '다주택' 선택과 같은 x에서 시작 */
-  #hi_volprem{width:calc(var(--ctl-w-md) - 12px)!important;}
+/* 폭 토큰: sm = 나이, md = 금액(만원 기준 6~7자리가 잘리지 않는 값), c2 = 둘째 열 */
+#step2Panel{--ctl-w-sm:38px;--ctl-w-md:72px;--ctl-w-c2:72px;}
+@media (min-width:700px){
+  #step2Panel{--ctl-w-sm:clamp(38px, calc(38px + (100vw - 750px) * .1), 46px);--ctl-w-md:clamp(84px, calc(84px + (100vw - 750px) * .1), 96px);--ctl-w-c2:calc(var(--ctl-w-md) - 10px);}
+  /* 아래 3카드: 나이 칸은 sm, 금액 칸은 남는 폭 전부 — 한 칸 행(남길 금액·임의가입)은 위아래 행의 오른쪽 끝까지 */
+  .s2-bottom .health-input-row > .hir-input{flex:1 1 0;width:0!important;min-width:38px;}
+  .s2-bottom .health-input-row > .hir-age:not([id^="exp_"]){flex:0 0 var(--ctl-w-sm);}
+  .s2-bottom > .sec-card:last-child .health-input-row > .unit-tag:last-child{min-width:28px;}   /* '만/월'과 '만'의 자리를 같게 */
 }
-#step2Panel .hir-range .unit-tag{width:auto;}   /* 기간 칸의 ~·세는 글자 폭만 — 금액 칸에 폭을 넘긴다 */
+@media (max-width:699px){   /* 접힘: 아래 3카드도 건보료 카드와 같은 두 열 */
+  #step2Panel{--u1:29px;--ctl-w-c2:calc(var(--ctl-w-sm)*2 + var(--ctl-g)*2 + 8px);}   /* 둘째 열 = 기간 칸(나이 ~ 나이)과 같은 폭 */
+  #step2Panel .s2-bottom .health-input-row > .hir-label{width:88px;flex-basis:88px;}
+  .s2-bottom .health-input-row > .hir-input{width:var(--ctl-w-md)!important;flex-shrink:0;}
+  .s2-bottom .health-input-row > .unit-tag{min-width:var(--u1);}
+  .s2-bottom .health-input-row > .hir-input + .unit-tag + .hir-input{width:var(--ctl-w-c2)!important;}
+}
+@media (max-width:400px){ #step2Panel{--ctl-w-sm:36px;} }   /* 384px: 둘째 열 뒤 '만/월'까지 한 줄에 */
+#step2Panel .hir-range .unit-tag{width:auto;} #step2Panel .hir-range .hir-input:first-child + .unit-tag{width:8px;text-align:center;}   /* 기간 칸의 ~·세는 글자 폭만 — 금액 칸에 폭을 넘긴다 */
 /* 필수·선택·자동 표시: 배지·범례 없이 칸 안 글자로 구분(필수 빈칸만 연한 빨강 + 라벨 뒤 빨간 점, 채우면 평소 모습). 목록은 applyInputTags */
-.ival-input::placeholder{color:#aeaeb2;font-weight:500;opacity:1;font-size:.84em;letter-spacing:0;}
-.hir-input::placeholder{color:#aeaeb2;font-size:.84em;letter-spacing:0;}   /* 가장 좁은 칸(sm 38px)에도 두 글자가 잘리지 않게 값보다 작게 */
-@media (max-width:480px){ #step2Panel .hi-top .hir-range{margin-left:8px;} #step2Panel #hi_volprem{width:var(--ctl-w-sm)!important;} }   /* 접힘: 기간 칸 왼쪽 선을 아래 유형·보험료 칸과 맞춤(월 보험료는 작은 값이라 sm — 384px에서 행이 눌려 칸이 밀리던 문제) */
+.ival-input::placeholder{color:#aeaeb2;font-weight:500;opacity:1;font-size:calc(1em*var(--ctl-ph));letter-spacing:0;}
+.hir-input::placeholder{color:#aeaeb2;font-size:calc(1em*var(--ctl-ph));letter-spacing:0;}   /* 가장 좁은 칸(sm 38px)에도 두 글자가 잘리지 않게 값보다 작게 */
 .ival-input.req:placeholder-shown,.hir-input.req:placeholder-shown{background:rgba(255,59,48,.1);}
 .ival-input.req::placeholder,.hir-input.req::placeholder{color:#d70015;font-weight:600;}
 .lbl-req::after{content:'';display:inline-block;width:4px;height:4px;margin-left:3px;border-radius:50%;background:#ff3b30;vertical-align:middle;flex:none;}
@@ -877,7 +891,6 @@ select#hi_vol{width:112px!important;}   /* 84(합계)+6+22(단위): 아래 행�
 #needReq p{margin:0;font-size:14px;font-weight:600;color:#1c1c1e;text-align:center;line-height:1.5;word-break:keep-all;text-wrap:balance;}
 #needReq .nw{white-space:nowrap;}
 #needReq .suggest-btn{width:auto;padding:8px 18px;}
-#step2Panel input.hir-input{padding-left:2px!important;padding-right:4px!important;}   /* 6자리 공시가격(110300)·근로 123456이 md 폭에서 잘리지 않게 입력 칸만 좌우 여백 축소(select는 ▾ 자리가 있어 제외) */
 .req-val{flex:1 1 0;min-width:0;font-size:clamp(11px, calc(11.5px + .5px*var(--ps,0)), 14px);color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .req-val .ok{color:#34c759;font-weight:700;margin-right:3px;}
 .req-val .no{color:#aeaeb2;font-weight:700;margin-right:3px;}
@@ -1002,10 +1015,6 @@ select#hi_vol{width:112px!important;}   /* 84(합계)+6+22(단위): 아래 행�
 .sg-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 @media (max-width:700px){ .sg-cols{grid-template-columns:1fr;} .sg-t{white-space:normal;} }
 
-/* 연납입 행: 금액+단위 | 월 선택을 아래 줄(수령 시작·월 수령액)과 같은 2열 격자에 올려 월 선택 박스의 왼쪽 선이 아래 칸과 맞는다 */
-.acct-body .irow-ymon .irow-ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:3px;align-items:center;width:100%;}
-.ymon-amt{display:flex;align-items:center;gap:2px;min-width:0;}
-.acct-body .irow-ymon .ymon-select{justify-self:start;}
 /* 사적연금 과세분 게이지: 가운데 빈 칸(ISA 옆 ~ 국민연금 옆) 높이를 채우도록 늘리고 --sp로 글자·막대를 키운다 */
 .bal-mix{display:flex;flex-direction:column;gap:calc(4px + 2px*var(--sp,0));margin-top:calc(8px + 10px*var(--sp,0));padding-top:calc(8px + 8px*var(--sp,0));border-top:.5px solid rgba(60,60,67,.16);}
 .bal-head{display:flex;align-items:baseline;justify-content:space-between;font-size:min(13px, calc(10px + 1px*var(--sp,0)));color:#636366;}
@@ -1027,6 +1036,10 @@ select#hi_vol{width:112px!important;}   /* 84(합계)+6+22(단위): 아래 행�
    예전엔 이름을 카드 정중앙에 두고 버튼을 absolute로 띄워, 긴 이름(퇴직연금 DC 농협)이 버튼과 겹치거나(펼침 −5px) 붙었다(접힘 0px). */
 .acct-grid .acct-head{align-items:center;justify-content:center;gap:6px;}
 .acct-grid .acct-head .name{flex:1 1 auto;min-width:0;text-align:center;padding:0;}
+@media (min-width:481px){   /* 국민연금 행이 ISA와 수평: 연동 버튼(22px)이 없어도 머리글 높이가 같고, 가운데 박스가 더 길어져도 행은 위에서부터 같은 간격 */
+  .acct-grid .c-np .acct-head .name{line-height:22px;}
+  .c-np .acct-body{justify-content:flex-start;} .acct-grid .c-isa{align-self:stretch;}
+}
 @media (min-width:481px) and (max-width:799px){ .acct-grid .acct-head .name{font-size:min(11px, 1em);letter-spacing:-.01em;} }   /* 실기기 펼침 기본(≈750px): 5장 카드 머리에서 '퇴직연금 DC 농협'이 잘리지 않게 한 단계 작게 */
 .acct-grid .acct-head .pf-sync-btn{flex:0 0 22px;width:22px;height:22px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;}
 /* 개인정보 숨기기(html.privacy-on, 포트폴리오 앱 토글을 따름): 설계 화면에 기입한 값과 슬라이더 손잡이를 가린다(입력·수정은 가능) */
@@ -1964,6 +1977,7 @@ placeMainTabs();
   </div>
   <input autocomplete="off" type="range" id="npbase-r" min="0" max="300" step="5" value="0"  oninput="syncInput('npbase');scheduleUpd()">
 </div>
+<div class="irow np" style="visibility:hidden;" aria-hidden="true"><div class="irow-top"><span class="ilabel">-</span><div class="irow-ctrl"><input class="ival-input" type="text" tabindex="-1" disabled><span class="unit-tag">만</span></div></div></div><!-- ISA의 연납입 줄 자리(펼침) — 아래 두 줄이 ISA와 수평 -->
 <div class="fv-row">
 <div class="irow np">
   <div class="irow-top">
@@ -3335,11 +3349,8 @@ function designFits(){
     const i = r.querySelector('.ival-input'), s = r.querySelector('select');
     if(i && s && i.offsetParent && Math.abs(i.offsetTop - s.offsetTop) > 4) return false;
   }
-  const smW = document.getElementById('age').offsetWidth;   // 기본 정보 칸 = sm 토큰의 실제 폭
   for(const c of document.querySelectorAll('#designTab .fv-row .irow-ctrl')){
     if(c.offsetParent && c.scrollWidth > c.clientWidth + 1) return false;
-    const i = c.querySelector('input.ival-input');   // 짝 칸은 칸 폭을 따라 줄어드니 넘침 대신 폭으로 잰다 — sm보다 좁아지면 --sp를 그만 키운다(연납입 행 겹침·짝 칸 축소 방지)
-    if(i && i.offsetParent && i.offsetWidth < smW - 2) return false;
   }
   // 입력칸 옆 단위(만/세/년)가 다음 줄로 밀려 그 칸만 2줄이 되면 안 됨(--sp 확대가 원인이 되지 않게)
   for(const c of document.querySelectorAll('#designTab .acct-body .irow-ctrl')){
