@@ -55,7 +55,7 @@ const APPS = {
   signals: {
     url: 'signals/',
     route: true,
-    prep: async page => { await page.evaluate(() => localStorage.setItem('swipe_debug', '1')); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => document.querySelectorAll('#grid .card, #grid .sg-row').length > 0, null, { timeout: 30000 }).catch(() => {}); await sleep(800); },
+    prep: async page => { await page.evaluate(() => localStorage.setItem('swipe_debug', '1')); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => document.querySelectorAll('#grid .sg-row').length > 0, null, { timeout: 30000 }).catch(() => {}); await sleep(800); },
     top: () => Math.max(document.querySelector('#mode-seg').getBoundingClientRect().bottom, document.querySelector('.topbar').getBoundingClientRect().bottom),   // 접힘은 [매수|매도]가 상단 바 안
   },
 };
@@ -273,11 +273,26 @@ async function cases(browser, o, app, logs) {
   }
   if (app === 'signals') {
     const { ctx, page, cdp } = await openPage(browser, o, app, 750, 700, []);
-    const cards = await page.evaluate(() => document.querySelectorAll('#grid .card').length);
-    if (!cards) check('sig750 카드가 없음(데이터를 못 받음)', false);
+    const rows = await page.evaluate(() => document.querySelectorAll('#grid .sg-row').length);
+    if (!rows) check('sig750 목록이 없음(데이터를 못 받음)', false);
     else {
-      await overlayCase(page, cdp, 'sig750 종목 크게 보기', async () => { document.querySelector('#grid .card [data-action="fullscreen"]').click(); for (let i = 0; i < 40 && !document.getElementById('fullscreen-backdrop').classList.contains('open'); i++) await new Promise(r => setTimeout(r, 250)); }, '#fullscreen-backdrop', () => closeFullscreen(), -150, [375, 420]);
-      await noClickCase(page, cdp, 'sig750', '#grid .card');
+      // 펼침 두 칸: 줄·상세 위에서 시작한 밀기는 클릭으로 새지 않고 매수/매도만 바뀌고, 세로로 밀면 그 칸만 스크롤된다(화면·다른 칸은 그대로)
+      const tops = () => page.evaluate(() => ({ list: Math.round(document.querySelector('#pane-list').scrollTop), view: Math.round(document.querySelector('#pane-view .pv-body').scrollTop), page: Math.round(document.scrollingElement.scrollTop), sel: (document.querySelector('.sg-row[aria-current="true"]') || { dataset: {} }).dataset.symb }));
+      await page.waitForFunction(() => document.querySelector('#pane-view svg.detail-chart'), null, { timeout: 20000 }).catch(() => {});
+      const t0 = await tops();
+      await drag(cdp, 150, 600, 0, -260, 250); await sleep(400);
+      const t1 = await tops();
+      check('sig750 목록을 세로로 밀기 → 목록만 스크롤', t1.list > 50 && t1.view === t0.view && t1.page === 0, JSON.stringify([t0, t1]));
+      await drag(cdp, 520, 600, 0, -260, 250); await sleep(400);
+      const t2 = await tops();
+      check('sig750 상세를 세로로 밀기 → 상세만 스크롤', t2.view > 50 && t2.list === t1.list && t2.page === 0, JSON.stringify([t1, t2]));
+      check('sig750 세로로 미는 동안 고른 종목 그대로', t2.sel === t0.sel, `${t0.sel}→${t2.sel}`);
+      await page.evaluate(() => { document.querySelector('#pane-list').scrollTop = 0; document.querySelector('#pane-view .pv-body').scrollTop = 0; });
+      await noClickCase(page, cdp, 'sig750 상세 칸', '#pane-view .pv-body');
+      await page.evaluate(() => swipeTabs._cfg.go(['buy', ''])); await sleep(400);
+      await overlayCase(page, cdp, 'sig750 ⋯ 더보기 메뉴', () => openMoreMenu(), '.ios-menu.in', () => closeFoldPop(), -150, [300, 400]);
+      await overlayCase(page, cdp, 'sig750 종목 크게 보기', async () => { document.querySelector('#pane-view [data-action="fullscreen"]').click(); for (let i = 0; i < 40 && !document.getElementById('fullscreen-backdrop').classList.contains('open'); i++) await new Promise(r => setTimeout(r, 250)); }, '#fullscreen-backdrop', () => closeFullscreen(), -150, [375, 420]);
+      await noClickCase(page, cdp, 'sig750', '#grid .sg-row');
       await page.evaluate(() => swipeTabs._cfg.go(['buy', ''])); await sleep(400);
     }
     await page.evaluate(() => setHelpOpen(true)); await sleep(500);

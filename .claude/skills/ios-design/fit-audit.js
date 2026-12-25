@@ -18,6 +18,7 @@
 //   ⑥ 글자 겹침(--boxes 또는 --folded, 모든 폭): 화면에 보이는 글자 줄 사각형끼리 겹침 0 — 카드 밖으로 삐져나온 글자·축소 사슬로 서로 눌린 글자를 잡는다(2026-10-10 시뮬레이션 접힘 사고 재발 방지)
 //   ⑦ 접힘이 주 화면(--folded, FOLD_DONE에 든 앱 — DESIGN_GUIDELINES 34절): 글자 10.5px 이상(예외 FOLD_SMALL_OK), 누르는 요소 높이 28px 이상,
 //      펼침 750×832에서 보이는 버튼·링크·선택칸은 접힘에서도 화면·⋯ 메뉴·행 시트 중 한 곳에 반드시 있다(이름으로 비교)
+//   ⑧ 칸이 따로 스크롤하는 화면(매매전략 펼침의 왼쪽 목록·오른쪽 상세 — DESIGN_GUIDELINES 35절): 화면 자체는 ①~③ 그대로 지키고, 칸 안은 끝까지 내려가며 글자 겹침 0·가로 넘침 0
 // 예외(내용이 본질적으로 긴 화면): LONG 목록 — 가로 넘침 0만 검사. 접힘은 가로 0 + 글자 겹침 0.
 
 const MAX_BLANK = 20;
@@ -27,7 +28,7 @@ const EXTRA = [[904, 900], [904, 780], [1003, 810], [1003, 700], [904, 850], [10
 // 접힘(--folded): 실기기 접힌 화면은 ≈411px(커버)·좁은 쪽 384px 둘 다 본다 — 세로 스크롤은 허용, 가로 넘침·글자 겹침은 0
 const FOLDEDS = [[384, 800], [412, 860]];
 // 긴 화면(세로 스크롤 허용) — 내용이 본질적으로 길거나 사용자 데이터 행 수에 따라 늘어나는 목록. 짧을 때는 마지막 카드가 화면 끝까지 늘어나 빈 공간이 없어야 한다(fillScrollerCard).
-const LONG = new Set(['retirement/tax', 'signals', 'folded',
+const LONG = new Set(['retirement/tax', 'signals/view', 'folded',
   'portfolio/portfolio', 'portfolio/tradelog', 'portfolio/dashboard/alloc', 'portfolio/returns/monthly_table', 'portfolio/dividend/monthly', 'portfolio/dividend/stock',
   'portfolio/tax/cgt', 'portfolio/returns/principal']);   // 양도세 매도 행·원금기록장 입출금 행은 사용자 데이터 수만큼 늘어남
 
@@ -194,6 +195,22 @@ const IN_PAGE_TEXTOVERLAP = () => {
 };
 async function measureOverlap(page) { return page.evaluate(IN_PAGE_TEXTOVERLAP); }
 
+// ⑧ 따로 스크롤하는 칸: 한 칸 높이씩 끝까지 내려가며 글자 겹침, 가로 넘침을 잰다. 칸 안에서 실제로 스크롤하는 상자는 칸 자신이거나 그 안의 가장 긴 상자
+async function measurePane(page, sel) {
+  const at = y => page.evaluate(([sel, y]) => {
+    const p = document.querySelector(sel); if (!p || !p.getClientRects().length) return null;
+    const b = [p, ...p.querySelectorAll('*')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((x, z) => z.scrollHeight - x.scrollHeight)[0]; if (!b) return null;
+    b.scrollTop = y; return { sh: b.scrollHeight, ch: b.clientHeight, hx: b.scrollWidth - b.clientWidth, bottom: Math.round(innerHeight - p.getBoundingClientRect().bottom) };
+  }, [sel, y]);
+  const m = await at(0); if (!m) return ['칸 없음 ' + sel];
+  const f = m.hx > 0 ? [sel + ' 가로 넘침 ' + m.hx] : [];
+  if (m.bottom > MAX_BLANK) f.push(sel + ' 아래 빈 공간 ' + m.bottom);
+  const step = Math.max(m.ch - 40, 80);
+  for (let y = step, n = 0; y < m.sh && n < 40; y += step, n++) { await at(y); f.push(...judgeOverlap(await measureOverlap(page)).map(t => sel + ' ' + t)); }
+  await at(0);
+  return [...new Set(f)];
+}
+
 // ⑦ 접힘 전용 검사
 const FOLD_DONE = new Set(['portfolio', 'signals', 'retirement']);   // 접힘 개편을 마친 앱(새 앱은 개편하면서 추가)
 const FOLD_SMALL_OK = '.hold-mkt, .vbar-xaxis, .vbar-value, .fi-bar-cap, .fi-guide, .fi-m, svg';   // 시장지표 8칸(사용자 요청)·차트 축 글자(매매전략 그래프는 svg)
@@ -217,7 +234,7 @@ const measureFoldSmall = page => page.evaluate(IN_PAGE_SMALL, FOLD_SMALL_OK);
 const judgeFoldSmall = m => (m.small.length ? ['작은 글자 ' + m.small.slice(0, 5).join(', ')] : []).concat(m.low.length ? ['낮은 버튼 ' + m.low.slice(0, 5).join(', ')] : []);
 // 화면에 보이는 "할 수 있는 일"의 이름들. 숫자는 빼고 비교한다(건수·금액이 달라도 같은 동작)
 const IN_PAGE_ACTIONS = () => [...new Set([...document.querySelectorAll('button,a[href],select,[role=button],[role=switch]')]
-  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; })
+  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.sg-row') && e.getAttribute('aria-current') !== 'page'; })   // 종목 줄은 데이터, 지금 앱 칩은 제목
   .map(e => (e.tagName === 'SELECT' ? 'select:' + e.id : e.getAttribute('aria-label') || e.textContent.trim() || e.title || '').replace(/[\d.,%]+/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean))];
 // 접힘에서 이름이 다른 같은 동작
 const FOLD_ALIAS = { '종목별 가격 차트': '가격 차트 · 이력', '다크 모드로 전환': '다크 모드', '라이트 모드로 전환': '다크 모드', '데이터 읽는 법 열기': '데이터 읽는 법' };
@@ -235,8 +252,8 @@ const measureActions = async (page, folded) => {
 // 매매전략: 두 줄 목록의 첫 줄을 눌러 크게 보기가 열리는지 보고, 그 안의 동작도 센다(펼침 목록 카드의 '크게 보기'·'알아두실 점' 자리)
 const measureSignalRow = async page => {
   if (!await page.evaluate(() => { const r = document.querySelector('.sg-row'); if (r) r.click(); return !!r; })) return [];
-  await page.waitForTimeout(700);
-  const out = await page.evaluate(() => document.querySelector('.fullscreen-backdrop.open') ? ['크게 보기', ...[...document.querySelectorAll('.fullscreen-backdrop button')].map(e => (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim())] : []);
+  await page.waitForFunction(() => document.querySelector('#fullscreen-card svg.detail-chart'), null, { timeout: 15000 }).catch(() => {});   // 기간 칩은 차트와 함께 나온다
+  const out = await page.evaluate(() => document.querySelector('.fullscreen-backdrop.open') ? ['크게 보기', ...[...document.querySelectorAll('.fullscreen-backdrop button')].map(e => (e.getAttribute('aria-label') || e.textContent).replace(/[\d.,%]+/g, '').replace(/\s+/g, ' ').trim())] : []);
   await page.evaluate(() => closeFullscreen());
   return out;
 };
@@ -339,7 +356,7 @@ const SCREENS = {
   portfolio: { base: 'portfolio/', seed: true },
   home: { base: '' },
   // 매수·매도 목록 + 크게 보기(차트가 다 그려진 뒤)
-  signals: { base: 'signals/', tabs: ['buy', 'sell', 'view'], long: () => true, go: async (page, t) => {
+  signals: { base: 'signals/', tabs: ['buy', 'sell', 'view'], long: t => t === 'view', panes: ['#pane-list', '#pane-view'], go: async (page, t) => {
     const back = v => page.evaluate(v => document.querySelectorAll('.wrap,.topbar').forEach(e => { e.style.visibility = v; }), v);   // 크게 보기 뒤에 깔린 목록은 재지 않는다
     await page.evaluate(() => closeFullscreen()); await back('');
     if (t !== 'view') { await page.evaluate(m => document.querySelector('#mode-seg .chip[data-mode="' + m + '"]').click(), t); await page.waitForTimeout(2300); return; }   // 전환 안내(토스트)가 사라진 뒤 잰다
@@ -383,6 +400,7 @@ async function sweep(browser, preset, o) {
         for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page))); H = await at(y, 'hidden'); }
       }
       if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)));
+      if (o.boxes && !folded && cfg.panes && a !== 'view') for (const sel of cfg.panes) fails.push(...await measurePane(page, sel));
       if (preset === 'retirement' && fit.locked && fit.over > 2) fails.push('스크롤 잠김: 아래 ' + fit.over + 'px를 볼 수 없음');   // 내용이 늦게 길어졌는데 fit-noscroll이 남은 경우(긴 화면 예외 없음)
       if (o.folded && FOLD_DONE.has(preset)) {
         if (!folded) { if (!wideActs[name]) wideActs[name] = await measureActions(page, false); }

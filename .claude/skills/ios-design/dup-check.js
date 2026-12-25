@@ -19,7 +19,7 @@ const IN_PAGE = (opts) => {
   const SKIP_TAG = /^(SCRIPT|STYLE|NOSCRIPT|CANVAS|SVG|OPTION|TEXTAREA)$/;
   const ALLOW = new RegExp(opts.allow || '^(\\d+[DMYW]?|YTD|ALL|[0-9.,%+\\-−~·/ ]+)$');   // 기간 탭·숫자만 있는 글자
   const visible = (el) => {
-    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;   // 화면 읽기 프로그램용으로만 남긴 1px 글자(.app-name)는 세지 않는다
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false;

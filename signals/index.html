@@ -186,18 +186,15 @@
     background: var(--glass); border-bottom: 0.5px solid var(--hairline);
     -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
   }
-  .topbar-inner {
-    max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 16px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .logo { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
-  .topbar-actions { margin-left: auto; display: flex; gap: 6px; }
+  /* [앱 전환(shared/app-bar.js)] … [매수|매도] ⋯ — 홈·데이터 읽는 법·다크 모드는 ⋯ 메뉴 */
+  .topbar-inner { height: 100%; padding: 0 16px; display: flex; align-items: center; gap: 8px; }
+  .logo { margin: 0; }
+  .topbar-actions { display: flex; gap: 6px; }
+  .topbar .seg { margin-left: auto; }
+  .topbar .seg .chip { flex: none; padding: 7px 15px; }
+  .topbar .btn-more { width: 38px; height: 32px; padding: 0; }
   .meta { color: var(--text-muted); font-size: 12px; margin: 0; min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; row-gap: 8px; margin: 0 2px 12px; }
-  .meta-row .seg { flex: none; }
-  .meta-row .seg .chip { flex: none; padding: 6px 16px; }
-  .meta-row .btn { height: 26px; padding: 0 9px; font-size: 11px; gap: 4px; }
-  .meta-row .btn .ic { width: 13px; height: 13px; }
 
   /* 캡슐 버튼 + 눌림 피드백(작게 줄며 어두워짐) - 포트폴리오 shared/icons.js와 같은 규칙 */
   .btn {
@@ -211,33 +208,15 @@
   @media (hover: hover) { .btn-gray:hover { background: var(--fill-hover); } }
   .btn-tint { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
   .btn-red { background: color-mix(in srgb, var(--status-crit) 13%, transparent); color: var(--status-crit); }
-  button, .btn, .chip, .mdd-alert-item, .card { transition: transform .12s, filter .12s, background-color .15s, color .15s; }
-  button:not(:disabled):active, a.btn:active, .chip-group .chip:active, .mdd-alert-item:active, .pressed-flash {
+  button, .btn, .chip { transition: transform .12s, filter .12s, background-color .15s, color .15s; }
+  button:not(:disabled):active, a.btn:active, .chip-group .chip:active, .pressed-flash {
     transform: scale(0.95); filter: brightness(0.88);
   }
-  .card:not(.expanded):not(.fullscreen):not(:has(button:active)):active { transform: scale(0.98); filter: brightness(0.96); }
   .seg .chip:active, .period-btn:active { opacity: 0.6; }
-  /* 다크 모드: 초승달 아이콘만. OFF = 회색 윤곽, ON = 안이 흰색으로 채워진 초승달(포트폴리오·현금흐름과 같은 모양, kis-theme 키 공유) */
-  .theme-sw { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-left: 6px; padding: 0; border: 0; border-radius: 999px;
-    background: transparent; color: #8e8e93; cursor: pointer; flex-shrink: 0; }
-  .theme-sw svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: .15s; }
-  .theme-sw[aria-checked="true"] { color: #fff; }
-  .theme-sw[aria-checked="true"] svg { fill: none; }
-  @media (max-width: 560px) {
-    .topbar .btn { width: 32px; padding: 0; }
-    .topbar .btn .lbl { display: none; }
-  }
-  /* 접힘: 상단 바 가로 공간 확보 — 제목 숨김(아이콘 버튼만), 다크 모드 아이콘은 칸만 좁혀 한 줄에 */
-  @media (max-width: 480px) {
-    .topbar .logo { display: none; }
-    .theme-sw { margin-left: 0; width: 24px; }
-  }
-
-  /* 도움말: 페이지 안에 펼쳐지는 인라인 패널(모달 아님). 열려 있는 동안은 종목 목록을 숨겨 가이드만 보이게 한다. */
+  /* 도움말: 페이지 안에 펼쳐지는 인라인 패널(모달 아님). 열려 있는 동안은 목록·상세를 숨겨 가이드만 보이게 한다. */
   .help-overlay { display: none; margin: 4px 0 14px; scroll-margin-top: 64px; }
   .help-overlay.open { display: block; }
-  body.help-open .toolbar, body.help-open #mdd-alert-banner, body.help-open #banner,
-  body.help-open .grid-count, body.help-open #grid, body.help-open #footer { display: none; }
+  body.help-open .toolbar, body.help-open .panes { display: none !important; }
   .help-panel {
     background: var(--surface-1); border-radius: 16px; width: 100%;
     border: 0.5px solid var(--hairline);
@@ -253,7 +232,6 @@
     color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
   .help-foot { padding: 4px 14px 16px; text-align: center; }
-  #help-btn[aria-expanded="true"] { background: var(--accent); color: #fff; }
   .help-body { padding: 4px 14px 18px; }
   .help-body section { margin-top: 14px; }
   .help-body h3 {
@@ -266,7 +244,7 @@
   .help-body .note { font-size: 12px; color: var(--text-muted); }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
 
-  /* 툴바 - 흰 카드 안에 검색·정렬, 단계 세그먼트, 분류 칩 */
+  /* 툴바 - 검색·정렬, 단계 세그먼트, 분류 칩(한 칸 화면은 흰 카드 안, 두 칸 화면은 바탕 위 두 줄) */
   .toolbar {
     display: flex; flex-direction: column; gap: 10px;
     margin: 0 0 16px; padding: 12px; background: var(--surface-1);
@@ -308,47 +286,6 @@
   }
   .chip-group .chip.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 
-  /* 신규 신호 배너 */
-  #banner { margin-bottom: 16px; }
-  .banner-empty {
-    padding: 12px 16px; background: var(--surface-1); border: 0.5px solid var(--hairline);
-    border-radius: var(--radius); color: var(--text-muted); font-size: 13px; text-align: center;
-  }
-  .banner-title {
-    font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 2px 8px;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .banner-title .ic { color: var(--status-crit); }
-  .banner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-  .card.banner-card { border: 1px solid color-mix(in srgb, var(--status-crit) 38%, transparent); }
-
-  /* 지수 낙폭 경보(SPY/QQQ/DIA/SOXX, 장기 매수 참고용) - 단계가 깊을수록 색 아이콘이 진해진다.
-     예전엔 채도 높은 단색 타일이었는데, iOS 설정 앱처럼 "틴트 배경 + 색 원 아이콘 행"으로 바꿨다. */
-  #mdd-alert-banner { margin-bottom: 16px; }
-  .mdd-alert-box {
-    padding: 14px; border-radius: var(--radius); border: 0.5px solid var(--hairline);
-    background: var(--surface-1); box-shadow: var(--shadow-card);
-  }
-  .mdd-alert-title { font-size: 13px; font-weight: 700; margin: 0 2px 10px; display: flex; align-items: center; gap: 6px; }
-  .mdd-alert-title .ic { color: var(--stage-2); }
-  .mdd-alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
-  .mdd-alert-item {
-    --tier: var(--stage-1); --tier-text: var(--stage-1-text); --tier-ink: var(--on-yellow);
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
-    background: color-mix(in srgb, var(--tier) 13%, var(--surface-1));
-  }
-  .mdd-alert-item .mdd-ic {
-    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-    background: var(--tier); color: #fff; font-size: 16px;
-  }
-  .mdd-alert-item .mdd-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-  .mdd-alert-item .mdd-main { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
-  .mdd-alert-item .sub { font-size: 12px; font-weight: 500; color: var(--tier-text); }
-  .mdd-alert-item .chev { color: var(--text-muted); font-size: 14px; }
-  .mdd-alert-item.tier-mild { --tier: var(--stage-1); --tier-text: var(--stage-1-text); }
-  .mdd-alert-item.tier-mild .mdd-ic { color: var(--on-yellow); }
-  .mdd-alert-item.tier-mid { --tier: var(--stage-2); --tier-text: var(--stage-2); }
-  .mdd-alert-item.tier-severe { --tier: var(--stage-3); --tier-text: var(--stage-3); background: color-mix(in srgb, var(--tier) 16%, var(--surface-1)); }
   .mdd-badge, .record-badge {
     display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 12px; font-weight: 600;
     color: var(--status-crit); background: color-mix(in srgb, var(--status-crit) 13%, transparent);
@@ -361,13 +298,9 @@
   .grid-count .ic { color: var(--status-good); }
   .grid-count.flash { color: var(--accent); font-weight: 600; animation: gridCountFade 900ms ease-out; }
   @keyframes gridCountFade { 0% { color: var(--accent); } 100% { color: var(--text-muted); } }
-  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media (min-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-
   .card, .panel {
     background: var(--surface-1); border: 0.5px solid var(--hairline); border-radius: var(--radius);
-    box-shadow: var(--shadow-card); padding: 16px; cursor: pointer;
+    box-shadow: var(--shadow-card); padding: 16px;
   }
   .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .ticker-block .symb { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
@@ -393,9 +326,7 @@
   .chart-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
   .chart-label .sub { font-weight: 400; color: var(--text-muted); }
   .mini-chart-block { margin-top: 12px; }
-  .mini-chart-block svg { display: block; width: 100%; height: 40px; }
-  .mini-chart-block svg.gauge { height: auto; }
-  .spark-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .mini-chart-block svg { display: block; width: 100%; height: auto; }
 
   .tf-badges { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
   .tf-badge {
@@ -404,16 +335,6 @@
   }
   .tf-badge.near { color: var(--stage-2); background: color-mix(in srgb, var(--stage-2) 15%, transparent); font-weight: 600; }
   .tf-badge.confirmed { color: #fff; background: var(--status-crit); font-weight: 700; }
-
-  .new-flag {
-    display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff;
-    background: var(--status-crit); border-radius: 999px; padding: 2px 8px; margin-bottom: 8px;
-  }
-
-  /* 상세 확장 */
-  .detail { margin-top: 14px; padding-top: 14px; border-top: 0.5px solid var(--hairline); display: none; }
-  .card.expanded .detail { display: block; }
-  .card.expanded .spark-block { display: none; }   /* 펼치면 상세 차트(낙폭)가 같은 내용을 더 크게 보여준다 */
 
   .chart-block { margin-bottom: 12px; }
   .detail-chart { display: block; width: 100%; height: auto; font-variant-numeric: tabular-nums; }
@@ -461,10 +382,6 @@
   .period-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .detail-toolbar { margin-bottom: 0; }
 
-  /* 카드 우측 상단 "크게 보기" 캡슐(아이콘 + 글자) */
-  .top-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-  .corner-btn { height: 30px; padding: 0 12px; font-size: 12.5px; }
-
   /* 오실레이터(RSI·MFI) 패널 사이의 타임프레임 이름표 */
   .tf-tag { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
 
@@ -493,10 +410,11 @@
     max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 16px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .fs-title { min-width: 0; display: flex; align-items: baseline; gap: 8px; transition: opacity .18s; }
-  .fs-title.fs-title-hidden { opacity: 0; }   /* hero에 같은 이름이 보이는 동안은 숨김(큰 제목 → 인라인 제목) */
-  .fs-title .symb { font-size: 17px; font-weight: 700; }
-  .fs-title .name { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 이름은 머리글 한 곳 — 본문 첫 줄은 가격·단계 */
+  .fs-title-f { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.22; }
+  .fs-title-f > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fs-title-f b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .fs-title-f span { font-size: 11.5px; color: var(--text-secondary); }
 
   .fs-hero { padding: 18px 18px 16px; margin-bottom: 12px; cursor: default; }
   .fs-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 28px; }
@@ -584,7 +502,7 @@
   .sig-item.hit .sig-state { color: var(--status-crit); }
   .card.fullscreen .sell-note, .card.fullscreen .sig-item, .card.fullscreen .sell-table { font-size: 13.5px; }
 
-  /* 변경 알림 토스트 · 바뀐 카드 강조 */
+  /* 변경 알림 토스트 · 바뀐 단계 강조 */
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 1200;
     transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
@@ -593,7 +511,6 @@
     box-shadow: 0 6px 22px rgba(0,0,0,0.25); transition: opacity .2s, transform .2s;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .stage-delta { font-size: 11px; font-weight: 600; color: var(--accent); text-align: right; margin-bottom: 3px; white-space: nowrap; }
   .stage-badge.stage-changed { animation: stagePulse 900ms ease-out 2; }
   @keyframes stagePulse {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
@@ -636,7 +553,7 @@
   .sell-summary b.down { color: var(--loss); }
   .sell-summary b.up { color: var(--gain); }
   .card.fullscreen .sell-summary { font-size: 14px; }
-  /* 의견 요약(카드 맨 위 2~3줄) */
+  /* 의견 요약(맨 위 2~3줄) */
   .opinion { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary); }
   .opinion b { color: var(--text-primary); }
   .op-head { display: flex; gap: 8px; align-items: baseline; }
@@ -751,7 +668,7 @@
   .fs-mode { flex-shrink: 0; align-self: center; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
   .fs-mode.buy { color: #ff3b30; background: rgba(255, 59, 48, .12); }
   .fs-mode.sell { color: #0a84ff; background: rgba(10, 132, 255, .12); }
-  @media (max-width: 480px) {
+  @media (max-width: 699.98px) {
     .fs-tools .lbl-long { display: none; }
     .fs-tools .lbl-short { display: inline; }
   }
@@ -759,26 +676,26 @@
      보기·매수/매도·닫기는 바깥(포트폴리오) 바가 맡으므로 여기 닫기 버튼은 숨긴다. */
   html.embed .topbar, html.embed .wrap, html.embed .toast { display: none !important; }
   /* 헤더 띠는 없다 — 이름은 hero 한 곳, 모드는 바깥 바의 [매수|매도] 한 곳. 바깥 .cmp-pane이 흰 카드이므로
-     여기서는 카드 안의 섹션(hero·차트)을 헤어라인으로만 나눠 "하나의 카드"로 보이게 한다. */
+     여기서는 카드 안의 섹션(hero·차트)을 헤어라인으로만 나눠 "하나의 카드"로 보이게 한다. 두 칸 화면의 오른쪽 상세(.pane-view)도 같다. */
   html.embed body, html.embed .fullscreen-backdrop { background: var(--surface-1); }
   html.embed .fullscreen-header { display: none; }
   html.embed .card.fullscreen { max-width: none; padding: 14px 16px 24px; }
-  html.embed .fs-hero, html.embed .card.fullscreen .chart-block {
+  :is(html.embed, .pane-view) .fs-hero, :is(html.embed, .pane-view) .card.fullscreen .chart-block {
     background: transparent; border: 0; border-radius: 0; box-shadow: none; margin-bottom: 0;
     border-bottom: 0.5px solid var(--hairline);
   }
-  html.embed .fs-hero { padding: 0 0 14px; }
-  html.embed .card.fullscreen .chart-block { padding: 14px 0 10px; }
-  html.embed .card.fullscreen .chart-block:last-child { border-bottom: 0; }
-  html.embed .card.fullscreen .stack-group.snap-stack .stack-price { scroll-margin-top: 0; }
-  html.embed .card.fullscreen .stack-group { scroll-margin-top: 0; border-bottom: 0.5px solid var(--hairline); padding: 10px 0 4px; margin: 0; }
-  html.embed .card.fullscreen .chart-stack { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
-  html.embed .card.fullscreen .chart-stack > .chart-block { padding: 3px 0; border-bottom: 0; }
-  html.embed .card.fullscreen .fs-hero .symb { font-size: 17px; }
-  html.embed .card.fullscreen .fs-hero .name { font-size: 12.5px; }
-  html.embed .card.fullscreen .price-row { font-size: 20px; margin-top: 8px; }
-  html.embed .card.fullscreen .price-row .pct { font-size: 14px; }
-  html.embed .card.fullscreen .stage-badge { font-size: 13px; padding: 4px 10px; }
+  :is(html.embed, .pane-view) .fs-hero { padding: 0 0 14px; }
+  :is(html.embed, .pane-view) .card.fullscreen .chart-block { padding: 14px 0 10px; }
+  :is(html.embed, .pane-view) .card.fullscreen .chart-block:last-child { border-bottom: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .stack-group.snap-stack .stack-price { scroll-margin-top: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .stack-group { scroll-margin-top: 0; border-bottom: 0.5px solid var(--hairline); padding: 10px 0 4px; margin: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .chart-stack { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .chart-stack > .chart-block { padding: 3px 0; border-bottom: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .fs-hero .symb { font-size: 17px; }
+  :is(html.embed, .pane-view) .card.fullscreen .fs-hero .name { font-size: 12.5px; }
+  :is(html.embed, .pane-view) .card.fullscreen .price-row { font-size: 20px; margin-top: 8px; }
+  :is(html.embed, .pane-view) .card.fullscreen .price-row .pct { font-size: 14px; }
+  :is(html.embed, .pane-view) .card.fullscreen .stage-badge { font-size: 13px; padding: 4px 10px; }
   html.embed .fs-hero-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   html.embed .fs-hero-side select.sort-select.fs-lookback { height: 28px; font-size: 12px; line-height: 28px; }
   html.embed [data-action="close-fullscreen"] { display: none; }
@@ -800,12 +717,12 @@
     text-align: center; color: var(--text-muted); font-size: 13px; padding: 24px; }
   .embed-empty b { color: var(--text-primary); font-size: 14px; font-weight: 600; }
 
-  /* ===== 접힘(≤480px)이 주 화면 (2026-12-25, portfolio/DESIGN_GUIDELINES.md 34절) =====
-     목록 = 한 종목 두 줄(rowHtml) → 누르면 크게 보기. 새 알림은 카드 배너 대신 NEW 칩, 지수 경보는 한 줄.
-     상단 바 = [매수|매도] + ⋯(홈·포트폴리오·현금흐름·데이터 읽는 법·다크 모드). 카드(cardHtml)는 펼침 전용. */
-  @media not all and (max-width: 480px) { .fold-only { display: none !important; } }
-  html.embed .fold-only { display: none !important; }
-  .fold-menu { top: 52px; right: 8px; width: 228px; padding: 5px; --ox: 92%; }
+  /* ===== 화면 두 가지 (2026-12-25, portfolio/DESIGN_GUIDELINES.md 34·35절) =====
+     한 칸(<700px, 접힘이 주 화면) = 두 줄 목록(rowHtml) → 누르면 크게 보기.
+     두 칸(≥700px, 펼침·90도) = 왼쪽 같은 목록 + 오른쪽 상세(.pane-view). 화면은 안 움직이고 두 칸이 따로 스크롤한다.
+     새 알림은 NEW 칩으로 거르고, 지수 경보는 한 줄. */
+  .pane-view, .fs-sub-f { display: none; }
+  .fold-menu { top: 56px; right: 12px; width: 228px; padding: 5px; --ox: 92%; }
   .fold-menu .ios-menu-item { justify-content: flex-start; gap: 12px; min-height: 46px; text-decoration: none; }
   .fold-menu .ios-menu-item > .ic { width: 19px; height: 19px; color: var(--text-secondary); }
   .fold-menu .ios-menu-item > span { flex: 1 1 auto; }
@@ -851,38 +768,33 @@
   .mdd-f b { margin-left: 2px; font-weight: 700; color: var(--tier-text); }
   .mdd-f.tier-mid { --tier: var(--stage-2); --tier-text: var(--stage-2); }
   .mdd-f.tier-severe { --tier: var(--stage-3); --tier-text: var(--stage-3); }
-  @media (max-width: 480px) {
+  html:not(.embed) .chip[hidden] { display: none; }
+  html:not(.embed) #chip-new:not(.active) b { color: var(--status-crit); }
+  html:not(.embed) #chip-new.none { opacity: .5; }
+  html:not(.embed) #chip-new.none b { color: inherit; }
+  html:not(.embed) #mdd-alert-banner:empty { display: none; }
+  /* 종목 수는 첫 분류 이름과 같은 줄 오른쪽(왼쪽 = 분류 이름) */
+  html:not(.embed) .grid-count { justify-content: flex-end; height: 18px; margin: 0 4px 6px; line-height: 18px; }
+  html:not(.embed) .grid.grouped { margin-top: -24px; }
+  html:not(.embed) .grid.grouped > .sg-head:first-child { width: max-content; height: 18px; line-height: 18px; }
+  html:not(.embed) .grid > .sg-head:first-child { margin-top: 0; }
+  html:not(.embed) .recovery-line, html:not(.embed) .sell-note { word-break: keep-all; text-wrap: balance; }
+  html:not(.embed) .recovery-line .nw { white-space: nowrap; }
+  @media (max-width: 699.98px) {
     html:not(.embed) .topbar-inner { padding: 0 12px; }
-    html:not(.embed) .topbar-actions > :not(.btn-more) { display: none; }
-    html:not(.embed) .topbar .btn-more { width: 38px; height: 34px; }
-    html:not(.embed) .topbar .seg .chip { flex: none; padding: 7px 15px; }
+    html:not(.embed) .topbar .seg { margin-left: 0; }   /* 접힘: 왼쪽 = [매수|매도], 오른쪽 = ⋯ */
+    html:not(.embed) .topbar-actions { margin-left: auto; }
+    .topbar .btn-more { height: 34px; }
+    .fold-menu { top: 52px; right: 8px; }
     html:not(.embed) .wrap { padding: 62px 12px 40px; }
     html:not(.embed) .meta-row { flex-wrap: nowrap; min-height: 18px; margin: 0 4px 8px; }
     html:not(.embed) .meta-row .meta { order: -1; font-size: 11.5px; line-height: 1.35; white-space: normal; word-break: keep-all; text-wrap: balance; }
-    html:not(.embed) #help-btn { display: none; }
     html:not(.embed) .toolbar { gap: 8px; margin-bottom: 10px; padding: 10px; }
     /* 분류 칩: NEW + 모든분류 + 8개 = 5칸 두 줄(가로로 미는 줄은 화면 넘기기와 부딪친다). 매도는 NEW가 없어 5+4 */
     html:not(.embed) #filter-category { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; }
     html:not(.embed) #filter-category .chip { padding: 7px 0; font-size: 11.5px; text-align: center; line-height: 1.4; }
-    html:not(.embed) #filter-category .chip[hidden] { display: none; }
-    html:not(.embed) #chip-new:not(.active) b { color: var(--status-crit); }
-    html:not(.embed) #chip-new.none { opacity: .5; }
-    html:not(.embed) #chip-new.none b { color: inherit; }
     html:not(.embed) #mdd-alert-banner { margin-bottom: 8px; }
-    html:not(.embed) #mdd-alert-banner:empty, html:not(.embed) #banner { display: none; }
-    /* 종목 수는 첫 분류 이름과 같은 줄 오른쪽(왼쪽 = 분류 이름) */
-    html:not(.embed) .grid-count { justify-content: flex-end; height: 18px; margin: 0 4px 6px; line-height: 18px; }
-    html:not(.embed) .grid.grouped { margin-top: -24px; }
-    html:not(.embed) .grid.grouped > .sg-head:first-child { width: max-content; height: 18px; line-height: 18px; }
-    html:not(.embed) .grid { display: block; }
-    html:not(.embed) .grid > .sg-head:first-child { margin-top: 0; }
-    /* 크게 보기: 이름은 머리글 한 곳, 본문 첫 줄은 가격·단계 */
     html:not(.embed) .fullscreen-header-inner { padding: 0 12px; gap: 8px; }
-    html:not(.embed) .fs-title { display: none; }
-    .fs-title-f { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.22; }
-    .fs-title-f > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fs-title-f b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-    .fs-title-f span { font-size: 11.5px; color: var(--text-secondary); }
     html:not(.embed) .fs-tools { gap: 6px; }
     html:not(.embed) .fs-tools [data-action="close-fullscreen"] { width: 34px; padding: 0; }
     html:not(.embed) .card.fullscreen { padding: 62px 12px 32px; }
@@ -893,13 +805,91 @@
     html:not(.embed) .fs-hero > .card-top { order: -1; flex: 0 0 auto; }
     html:not(.embed) .fs-hero .ticker-block { display: none; }
     html:not(.embed) .fs-hero .stage-badge { font-size: 12.5px; padding: 4px 10px; }
-    html:not(.embed) .recovery-line, html:not(.embed) .sell-note { word-break: keep-all; text-wrap: balance; }
-    html:not(.embed) .recovery-line .nw { white-space: nowrap; }
     html:not(.embed) .card.fullscreen .tf-badges { gap: 5px 4px; }
     html:not(.embed) .card.fullscreen .tf-badge { font-size: 11.5px; padding: 4px 8px; }
     html:not(.embed) .stack-tools .period-btn { min-height: 28px; }
     html:not(.embed) .sell-table.buy-perf th small { font-size: 10.5px; }
-    .fs-sub-f { flex: 1 1 100%; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--text-secondary); }
+    html:not(.embed) .fs-sub-f { display: block; flex: 1 1 100%; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--text-secondary); }
+  }
+  /* 두 칸(≥700px): 위 = 거르기 두 줄(카드 없이 바탕 위), 아래 = 목록 | 상세 */
+  @media (min-width: 700px) {
+    html:not(.embed) body { overflow: hidden; }
+    html:not(.embed) .wrap { max-width: 1280px; height: 100vh; height: 100dvh; padding: 60px 16px 10px; display: flex; flex-direction: column; }
+    html:not(.embed) .meta-row { display: none; }   /* 기준일은 상단 바 빈 자리로, 신고가 기준은 정렬 옆으로 옮긴다(placeParts) */
+    html:not(.embed) .toolbar { flex: none; flex-flow: row wrap; gap: 8px; margin: 0 0 10px; padding: 0; background: none; border: 0; box-shadow: none; }
+    html:not(.embed) .toolbar-row { display: contents; }
+    html:not(.embed) .search { flex: 1 1 150px; }
+    html:not(.embed) #filter-stage { order: 1; flex: 0 1 auto; align-items: center; }
+    html:not(.embed) #filter-stage .chip { padding: 7px 13px; }
+    html:not(.embed) .lookback-wrap { order: 2; }
+    html:not(.embed) #sort-select { order: 3; }
+    html:not(.embed) #filter-category { order: 4; flex: 1 1 100%; flex-wrap: nowrap; gap: 5px; }
+    html:not(.embed) #filter-category .chip { flex: 1 1 auto; padding: 6px 4px; text-align: center; }
+    html:not(.embed) .help-overlay { flex: 1 1 0; min-height: 0; margin: 0; overflow-y: auto; overscroll-behavior: contain; }
+    html:not(.embed) .panes { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: clamp(272px, 37.5%, 360px) minmax(0, 1fr); gap: 10px; }
+    html:not(.embed) .pane-list, .pv-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    html:not(.embed) .pane-list { padding-bottom: 4px; }
+    .topbar .seg .chip { padding: 5.5px 15px; }   /* 앱 전환·⋯과 같은 높이 32 */
+    html:not(.embed) .topbar .meta { margin-left: 6px; font-size: 11.5px; line-height: 1.35; white-space: normal; word-break: keep-all; text-wrap: balance; }
+    html:not(.embed) .pane-list #mdd-alert-banner { margin-bottom: 10px; }
+    html:not(.embed) .pane-list .mdd-line { gap: 5px; padding: 0 1px; }
+    html:not(.embed) .pane-list .mdd-f { height: 27px; padding: 0 9px; font-size: 11.5px; }
+    .pane-list .sg-head { margin: 11px 4px 5px; }
+    .pane-list .sg-row { min-height: 54px; padding: 6px 12px; }
+    .pane-list .sg-row + .sg-row::before { left: 12px; }
+    .pane-list .sg-row > .ic { display: none; }
+    .pane-list .sg-main { gap: 2px; }
+    .pane-list .sg-a.kr + .sg-b { display: none; }   /* 한국·일본은 이름이 먼저 — 숫자 코드는 오른쪽 상세에 */
+    .pane-list .sg-row.stage-changed .sg-b { display: block; }
+    .pane-list .sg-row[aria-current="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface-1)); }
+    .panes.failed .pane-view { visibility: hidden; }
+    html:not(.embed) footer { margin: 14px 6px 6px; word-break: keep-all; text-wrap: balance; }
+    html:not(.embed) .pane-view { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+      background: var(--surface-1); border: 0.5px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow-card); }
+    /* 상세 머리는 스크롤하는 본문 밖에 둔다(sticky로 붙이면 안드로이드 크롬에서 지나간 글자가 잔상으로 남는다) */
+    .pv-head { flex: none; padding: 11px 14px 10px; border-bottom: 0.5px solid var(--hairline); }
+    .pv-top { display: flex; align-items: center; gap: 6px; }
+    .pv-name { flex: 1 1 auto; min-width: 0; margin: 0; display: flex; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 400; white-space: nowrap; }
+    .pv-name > * { overflow: hidden; text-overflow: ellipsis; }
+    .pv-name b { flex: 0 1 auto; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .pv-name span { flex: 1 1 0; min-width: 0; color: var(--text-secondary); }
+    .pv-top .btn { height: 28px; padding: 0 11px; font-size: 12px; }
+    .pv-body { flex: 1 1 0; min-height: 0; scroll-snap-type: y proximity; }
+    .pane-view .card.fullscreen { padding: 0 14px 16px; }
+    .pane-view .card .fs-hero { padding-top: 12px; }
+    .pane-view .stats-col:first-child > :first-child { margin-top: 0; }
+    /* 판단 박스: '알아두실 점' 스위치는 마지막 문장과 같은 줄 오른쪽 아래(문장이 길면 다음 줄로) */
+    html:not(.embed) .opinion:has(.op-foot) { display: flex; flex-wrap: wrap; gap: 0 10px; }
+    html:not(.embed) .opinion > * { flex: 1 1 100%; min-width: 0; }
+    html:not(.embed) .opinion > .op-l3 { flex: 1 1 0; min-width: min-content; }
+    html:not(.embed) .opinion > .op-foot { flex: 0 0 auto; align-self: flex-end; margin-left: auto; }
+    .pane-view .pv-wait { min-height: 100%; }
+    /* 가격 줄(상세 머리·크게 보기 공용): 가격 · 등락 · 낙폭 ……… 단계 */
+    .px-line { display: flex; align-items: baseline; gap: 0 9px; white-space: nowrap; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+    .px-line .up { color: var(--price-up); } .px-line .down { color: var(--price-down); }
+    .px-line .dd { font-weight: 500; letter-spacing: 0; color: var(--text-secondary); }
+    .px-line .stage-badge { margin-left: auto; align-self: center; letter-spacing: 0; }
+    .pv-head .px-line { margin-top: 5px; font-size: 20px; line-height: 1.3; }
+    .pv-head .px-line .pct { font-size: 14px; }
+    .pv-head .px-line .dd { font-size: 12.5px; }
+    .pv-head .stage-badge { font-size: 12px; padding: 4px 10px; }
+    /* 크게 보기: 이름은 머리글 한 줄, 가격·단계 한 줄, 판단 | 기간별 흐름·낙폭 위치 두 칸 → 그래프가 위로 올라온다 */
+    html:not(.embed) .fullscreen-header-inner { max-width: 1280px; }
+    html:not(.embed) .fullscreen-header .fs-title-f { flex-direction: row; align-items: baseline; gap: 8px; }
+    html:not(.embed) .fs-title-f b { flex: none; font-size: 17px; }
+    html:not(.embed) .fs-title-f span { font-size: 12.5px; }
+    html:not(.embed) .fullscreen-backdrop .card.fullscreen { max-width: 1280px; padding: 62px 16px 24px; }
+    html:not(.embed) .fullscreen-backdrop .fs-hero { padding: 12px 16px 14px; margin-bottom: 10px; }
+    .fullscreen-backdrop .px-line { font-size: 22px; line-height: 1.3; }
+    .fullscreen-backdrop .px-line .pct { font-size: 15px; }
+    .fullscreen-backdrop .px-line .dd { font-size: 13px; }
+    html:not(.embed) .fullscreen-backdrop .stage-badge { font-size: 13px; padding: 4px 11px; }
+    html:not(.embed) .fullscreen-backdrop .fs-stats { margin-top: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+    html:not(.embed) .fullscreen-backdrop .stats-col { display: flex; flex-direction: column; }
+    html:not(.embed) .fullscreen-backdrop .stats-col > :first-child { margin-top: 0; }
+    html:not(.embed) .fullscreen-backdrop .stats-col > .opinion { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: center; }   /* 판단 박스가 오른쪽 칸 높이까지 */
+    .fs-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+    .fs-badges > * { margin-top: 0 !important; }
   }
 </style>
 </head>
@@ -910,11 +900,9 @@
   <symbol id="ic-chart-bar" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
   <symbol id="ic-calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01" stroke-width="2.4"/></symbol>
   <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
-  <symbol id="ic-trend-down" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></symbol>
   <symbol id="ic-warning" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
   <symbol id="ic-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.4 12.6l3 3 6.2-6.6" stroke="#fff" stroke-width="2.3"/></symbol>
   <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-  <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="ic-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></symbol>
   <symbol id="ic-xmark" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="ic-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
@@ -925,23 +913,20 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <h1 class="logo">매매 전략</h1>
+    <h1 class="logo app-name">매매 전략</h1>
+    <nav class="app-seg" data-app="signals"></nav><script src="../shared/app-bar.js?v=20261225"></script>
+    <div class="seg" id="mode-seg" role="tablist" aria-label="전략 모드">
+      <span class="chip active" data-mode="buy" role="tab">매수 전략</span>
+      <span class="chip" data-mode="sell" role="tab">매도 전략</span>
+    </div>
     <div class="topbar-actions">
-      <a href="../" class="btn btn-gray" aria-label="홈" title="홈" style="width:32px;padding:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-house"/></svg></a>
-      <a href="../portfolio/" class="btn btn-gray" aria-label="포트폴리오"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chart-bar"/></svg><span class="lbl">포트폴리오</span></a>
-      <a href="../retirement/" class="btn btn-gray" aria-label="현금흐름"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calculator"/></svg><span class="lbl">현금흐름</span></a>
-      <button id="theme-btn" class="theme-sw" role="switch" aria-checked="false" aria-label="다크 모드 켜기/끄기" title="다크 모드 켜기/끄기 (모든 화면에 적용)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-      <button type="button" class="btn btn-gray btn-more fold-only" id="more-btn" aria-label="더보기" title="더보기" aria-haspopup="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-more"/></svg></button>
+      <button type="button" class="btn btn-gray btn-more" id="more-btn" aria-label="더보기" title="더보기" aria-haspopup="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-more"/></svg></button>
     </div>
   </div>
 </header>
 
 <div class="wrap">
   <div class="meta-row">
-    <div class="seg" id="mode-seg" role="tablist" aria-label="전략 모드">
-      <span class="chip active" data-mode="buy" role="tab">매수 전략</span>
-      <span class="chip" data-mode="sell" role="tab">매도 전략</span>
-    </div>
     <label class="lookback-wrap" id="lookback-wrap" hidden>신고가 기준
       <select class="sort-select" id="lookback-select" aria-label="신고가 기준">
         <option value="60">60일</option>
@@ -951,7 +936,6 @@
       </select>
     </label>
     <div class="meta" id="meta-line">불러오는 중...</div>
-    <button id="help-btn" class="btn btn-gray" aria-label="데이터 읽는 법 열기" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-book"/></svg><span class="lbl">데이터 읽는 법</span></button>
   </div>
 
 <div id="help-overlay" class="help-overlay">
@@ -1030,24 +1014,24 @@
         </div>
       </section>
       <section>
-        <h3>카드를 펼치면 나오는 차트들은요?</h3>
+        <h3>종목을 누르면 나오는 차트들은요?</h3>
         <div class="help-group">
         <p><b>가격</b> — 가격 위에 지금까지의 최고가선(점선)을 겹쳐, 지금이 그 선에서 얼마나 떨어졌는지 보여줍니다. 빨간 점은 강세 다이버전스 감지일입니다. 선 색은 <b>선택 기간의 시작가</b>(기간 시작일 종가, 휴장이면 그 직전 거래일 — 1Y는 1년 전 그날, YTD는 작년 마지막 날) 기준으로 위면 초록, 아래면 빨강이고, 짧은 점선이 그 시작가입니다. 그래프 머리 오른쪽에 <b>시작가 → 현재가 · 수익률</b>(고른 기간 동안의 수익률 — 기간 버튼을 바꾸면 함께 바뀜)이 있고(좁은 화면은 시작·현재 낱말을 빼거나 한 줄 아래로), 수익률 색도 선과 같습니다. <b>주황 선은 200일선</b>(최근 200거래일 종가 평균)으로, 가격이 이 선 위면 긴 흐름이 오르는 중, 아래면 내리는 중으로 봅니다.</p>
-        <p><b>차트 묶음</b> — 크게 보기의 가격 · RSI·MFI·공포지수 · 낙폭 · 낙폭 국면 히스토그램은 같은 날짜 축의 한 카드입니다. 위아래 시점을 맞춰 보도록 옅은 세로 격자를 같은 날짜에 긋고, 날짜 글자는 맨 아래 히스토그램에만 적습니다. 펼친 화면에서는 기간 버튼~히스토그램이 한 화면에 들어가게 높이를 화면에 맞춥니다(아주 짧은 화면은 기간 버튼이 위로 지나가고, 그래도 모자라면 글자가 작아지지 않게 조금 스크롤됩니다).</p>
+        <p><b>차트 묶음</b> — 가격 · RSI·MFI·공포지수 · 낙폭 · 낙폭 국면 히스토그램은 같은 날짜 축의 한 카드입니다. 위아래 시점을 맞춰 보도록 옅은 세로 격자를 같은 날짜에 긋고, 날짜 글자는 맨 아래 히스토그램에만 적습니다. 펼친 화면에서는 기간 버튼~히스토그램이 한 화면에 들어가게 높이를 화면에 맞춥니다(아주 짧은 화면은 기간 버튼이 위로 지나가고, 그래도 모자라면 글자가 작아지지 않게 조금 스크롤됩니다).</p>
         <p><b>연준 기준금리</b> — 가격 그래프 뒤 옅은 면은 금리 <b>추세 구간</b>입니다: 연준이 금리를 올리던 기간(인상기)은 빨강, 내리던 기간(인하기)은 파랑, 1년 넘게 그대로면 색이 없습니다(같은 방향 결정이 12개월 안에 이어지면 한 사이클로 봅니다. 마지막 결정 뒤 12개월이 안 지났으면 오늘까지 칠해 지금 추세를 보여 줍니다). 아래쪽 계단선은 기준금리(FOMC 목표 범위 상단) 자체로 오른 단은 빨강·내린 단은 파랑이고, 오른쪽 끝에 지금 값(<b>금리 4.00%</b>처럼, 색 = 지금 추세)이 있습니다. 인상기·인하기의 <b>시작에는 출발 금리, 끝에는 도달 금리</b>를 그 계단선 위의 <b>둥근 캡슐(큰 글자, 예: 5.50%)</b>로 적고(지금 이어지는 사이클의 끝은 오른쪽 값), 0.5%p 이상 큰 결정은 캡슐 없는 <b>작은 글자로 이름과 폭</b>을 붙입니다 — <b>빅스텝·빅컷 ±0.5%p · 자이언트 ±0.75%p · 울트라 ±1%p</b>(같은 폭이 연달아면 ×N, 예: 자이언트스텝 +0.75%p ×4). 캡슐 = 그때의 금리 수준(%), 작은 글자 = 한 번에 바꾼 폭(%p)이라 두 숫자가 헷갈리지 않습니다. 그래프 위 경계의 작은 표시는 FOMC 결정일입니다: <b>▲인상(빨강) · ▼인하(파랑) · •동결(회색)</b>, 화살표 개수가 폭입니다(▲ 0.25%p 스몰 · ▲▲ 0.5%p 빅 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p), 그 날짜에 아주 옅은 세로 점선(마우스를 올리면 날짜·폭·결정 뒤 범위). 기간이 길어 촘촘하면 동결 표시부터 생략합니다. 금리 사이클과 주가 흐름을 같은 날짜 축으로 견줘 보는 용도입니다. 자료: FRED·뉴욕 연은(금리), 연준 회의 일정(결정일).</p>
         <p><b>낙폭</b> — 낙폭%를 시간순으로 그린 그래프입니다. 0%(신고가) 아래로 얼마나, 얼마나 오래 내려가 있었는지 보여줍니다. 기본은 회색이고, 아래 히스토그램에서 박스를 고르면 그 국면의 하락 구간은 빨강, 회복 구간은 초록으로 강조됩니다. 앰버 점선은 코로나19·2022 금리인상 같은 시장 전체 충격 시기, 또는 종목별 큰 낙폭(-25% 이상)의 조사된 원인입니다 — 이름은 바로 위 가격 그래프에 한 번만 적고 여기에는 점선과 저점 값만 둡니다(마우스를 올리면 설명). 원인을 못 찾으면 "확인 안 됨"으로 표시했고 아직 조사 안 된 국면도 있으니 참고용으로만 보세요.</p>
         <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 P50/P25/P10, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 설명 박스도 카드 안 히스토그램 바로 아래에 나옵니다. 같은 박스를 다시 누르면 해제됩니다.</p>
         <p><b>RSI·MFI·공포지수</b> — 가격 바로 아래 낮은 칸입니다(0~100). 주황 = RSI, 초록 = MFI, 회보라 = CNN 공포·탐욕 지수이고 오른쪽에 지금 값(공포지수는 공포·중립·탐욕 + 점수, 극단 구간 25 이하·75 이상이면 <b>(극)</b> — 예: 공포 10(극))이 있습니다. 왼쪽 숫자 30/20은 과매도 기준선(RSI 30, MFI 20)이고 그 위 글자가 봉 단위입니다. 공포지수가 <b>극단적 공포(25 이하)인 기간은 보라 세로 띠, 극단적 탐욕(75 이상)인 기간은 금색 세로 띠</b>로 칠해 위 가격과 바로 견줄 수 있고, 보라 띠마다 그 기간의 가장 낮은 공포지수를 점 아래 숫자로 적습니다(지금이 바닥이면 오른쪽 값과 같아 생략). 선택 기간이 3년 이하면 일봉 칸이 가격 아래에, 주·월봉 칸은 맨 아래에 붙고, 3~15년이면 주봉, 15년 초과면 월봉입니다(길수록 일봉이 빽빽해져 자동 전환). 공포지수 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
-        <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 카드 안의 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
+        <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
         <p><b>과거에 이런 하락에서 샀다면</b> — 하락 종류(드물게 깊은 하락·깊은 조정·깊지만 흔한 깊이·급등 뒤 하락·1단계 조정·얕은 조정·사상 최대 낙폭)별로 그런 날 샀다면 1년 뒤 수익률과 손해(100번 중 N번)가 어땠는지, 맨 아래 <b>아무 때나</b>(비교 기준)와 견주는 한 표입니다. 왼쪽 열 묶음이 회색 박스 판단에 쓴 자료(<b>판단에 씀</b>), 오른쪽이 견줘 볼 다른 자료(이 종목 또는 비슷한 묶음 — 묶음에 든 종목은 표 아래 한 줄)입니다. 지금 단계 줄은 판단에 쓴 쪽이 파랑, 다른 쪽이 회색으로 칠해져 같은 단계를 나란히 볼 수 있습니다. 맨 위 한 줄이 결론, 초록 칸은 아무 때나보다 나았던 칸, 빨강은 못했던 칸, 회색 글자는 과거 사례 5번 미만이라 판단에 쓰지 않는 칸입니다. 하락 종류는 과거 매일 그날까지의 자료만으로 나눴습니다.</p>
-        <p><b>크게 보기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-expand"/></svg></b> — 카드를 전체 화면으로 열어 요약과 큰 차트를 봅니다. 오른쪽 위 "닫기"(또는 Esc)로 돌아옵니다.<span class="fold-only"> 접힌 화면에서는 종목 줄을 누르면 열리고, 휴대폰의 뒤로 가기로도 닫힙니다.</span></p>
+        <p><b>크게 보기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-expand"/></svg></b> — 한 종목의 요약과 차트를 화면 전체로 봅니다. 펼친 화면은 목록에서 고른 종목이 오른쪽에 바로 나오고 그 위 "크게 보기"로 넓히며, 접힌 화면은 종목 줄을 누르면 열립니다. "닫기"·Esc·기기의 뒤로 가기로 돌아옵니다.</p>
         </div>
       </section>
       <section>
         <h3>화면에 나오는 다른 용어들도 궁금해요</h3>
         <div class="help-group">
         <p><b>낙폭국면</b> — 신고가를 찍은 시점부터 떨어졌다가 다시 신고가로 돌아오기까지의 한 구간(하락→회복 사이클).</p>
-        <p><b>NEW</b> — 오늘 처음 생긴 신호 표시(MDD 단계 상승 · RSI·MFI 과매도 진입 · 다이버전스).<span class="fold-only"> 접힌 화면에서는 분류 칩 맨 앞의 NEW를 누르면 새 신호만 모아 봅니다.</span></p>
+        <p><b>NEW</b> — 오늘 처음 생긴 신호 표시(MDD 단계 상승 · RSI·MFI 과매도 진입 · 다이버전스). 분류 칩 맨 앞의 NEW를 누르면 새 신호만 모아 봅니다.</p>
         <p><b>데이터 부족</b> — 최근 상장 등으로 과거 낙폭 국면이 5개 미만이면 단계 판정을 생략합니다.</p>
         <p><b>필터 칩</b> — 분류 칩(미국지수·한국지수·미국ETF·한국ETF·미국주식·한국주식·일본주식·비트코인)은 여러 개를 함께 고를 수 있고, "모든분류"를 누르면 초기화됩니다. 미국지수는 S&amp;P500·나스닥100·다우·러셀2000 대표 ETF(SPY·QQQ·DIA·IWM), 한국지수는 코스피200·코스닥150 대표 ETF(KODEX 200·KODEX 코스닥150), 비트코인은 현물(코인베이스, 달러)과 미국 현물 ETF(IBIT)입니다. 단계 칩은 "1단계+"=1단계 이상, "3단계"=3단계만 보여줍니다.</p>
         <p><b>정렬</b> — "분류순"은 위 분류 순서(같은 분류 안은 시가총액순), "매수판단순"은 3차 매수 → 2차 → 1차 → 더 기다리기 → 추가 매수 보류 → 판단 보류 순이고, 같은 상태 안은 판단이 깊은 순(드물게 깊은 하락 → 깊은 조정 → 깊지만 흔한 깊이 → 급등 뒤 하락 → …)입니다.</p>
@@ -1062,7 +1046,7 @@
       </div>
       <div class="help-pane" data-pane="sell" hidden>
       <section>
-        <h3>카드 맨 위 "의견 요약"은 뭔가요?</h3>
+        <h3>맨 위 "의견 요약"은 뭔가요?</h3>
         <div class="help-group">
         <p>이 박스는 <b>천정 대비 낙폭 단계</b>와 <b>보강 신호 개수</b>를 규칙대로 요약한 참고용입니다.</p>
         <p><b>경계</b> — 경고 단계 이상 + 보강 신호 2개 이상. <b>점검</b> — 경고 이상인데 보강 신호가 적음(단순 조정일 수 있음). <b>관찰</b> — 주의 단계이거나, 낙폭은 정상인데 보강 신호가 2개 이상. <b>정상</b> — 낙폭이 정상 범위. <b>참고</b> — 주요 지수.</p>
@@ -1100,7 +1084,7 @@
       <section>
         <h3>보강 신호 6개 — 눌러서 자세히</h3>
         <div class="help-group">
-        <p>카드의 <b>"보강 신호 N/M"</b>은 아래 6개 중 지금 해당하는 수입니다(M=데이터 있는 신호 수). 등급은 낙폭으로만 정해지고, 보강 신호는 그 낙폭이 단순 조정인지 추세 약화인지 가늠하는 참고입니다. <span class="src-badge video">영상 개념</span>은 하승훈 영상의 개념, <span class="src-badge sys">시스템 보조 기준</span>은 이 앱이 덧붙인 기준입니다.</p>
+        <p><b>"보강 신호 N/M"</b>은 아래 6개 중 지금 해당하는 수입니다(M=데이터 있는 신호 수). 등급은 낙폭으로만 정해지고, 보강 신호는 그 낙폭이 단순 조정인지 추세 약화인지 가늠하는 참고입니다. <span class="src-badge video">영상 개념</span>은 하승훈 영상의 개념, <span class="src-badge sys">시스템 보조 기준</span>은 이 앱이 덧붙인 기준입니다.</p>
         <details class="sig-card" open>
           <summary><span class="sig-no">1</span><span class="sig-ttl">되돌림률</span><span class="src-badge video">영상 개념</span></summary>
           <div class="sig-body">
@@ -1210,11 +1194,15 @@
     <div class="chip-group" id="filter-category"></div><!-- 칩은 CATS 한 곳에서 만든다(renderCategoryChips) -->
   </div>
 
-  <div id="mdd-alert-banner"></div>
-  <div id="banner"></div>
-  <div class="grid-count" id="grid-count"></div>
-  <div class="grid" id="grid"></div>
-  <footer id="footer"></footer>
+  <div class="panes">
+    <div class="pane-list" id="pane-list">
+      <div id="mdd-alert-banner"></div>
+      <div class="grid-count" id="grid-count"></div>
+      <div class="grid" id="grid"></div>
+      <footer id="footer"></footer>
+    </div>
+    <section class="pane-view" id="pane-view" aria-label="종목 상세"></section>
+  </div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1226,14 +1214,15 @@
 <script>
 let DATA = null;
 let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", search: "", mode: "buy", lookback: "250", onlyNew: false };
-const detailCache = {};
 let fullscreenSymb = null;
 // 포트폴리오 비교 화면 안에서 열린 경우(?embed=1&symb=…&mode=buy|sell) — 그 종목 크게 보기만 보여주고, 바깥과 postMessage로 주고받는다
 const URLQ = new URLSearchParams(location.search);
 const EMBED = URLQ.get("embed") === "1";
-// 접힘(≤480px) = 두 줄 목록 화면. 비교 화면 안(embed)은 폭이 좁아도 접힘 배치를 쓰지 않는다
-const foldMq = window.matchMedia("(max-width: 480px)");
-const isFold = () => !EMBED && foldMq.matches;
+// 화면 두 가지: 두 칸(≥700px, 펼침·90도 — 목록 | 상세)과 한 칸(그 아래, 접힘이 주 화면 — 목록 → 크게 보기).
+// 비교 화면 안(embed)은 폭과 상관없이 그 종목 상세 한 장이라 둘 다 아니다
+const wideMq = window.matchMedia("(min-width: 700px)");
+const isWide = () => !EMBED && wideMq.matches;
+const isFold = () => !EMBED && !wideMq.matches;
 function postParent(msg) { if (EMBED && window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (e) { /* 무시 */ } } }
 
 // 오버솔드 기준 - "근접"은 확정 기준보다 살짝 위(RSI+5/MFI+5)로 잡아서, 확정
@@ -1406,9 +1395,9 @@ function fmtDays(days) {
   return `약 ${(days / 21).toFixed(1)}개월`;
 }
 
-// 회복기간 세 값. 접힘은 두 줄이 되므로 구절 단위로만 끊는다(펼침은 한 줄이라 그대로)
+// 회복기간 세 값 — 폭이 좁으면 두 줄이 되므로 구절 단위로만 끊는다
 function recoverySpan(min, med, max) {
-  return [`최소 ${fmtDays(min)}`, `중간 ${fmtDays(med)}`, `최장 ${fmtDays(max)}`].map(x => (isFold() ? `<span class="nw">${x}</span>` : x)).join(" · ");
+  return [`최소 ${fmtDays(min)}`, `중간 ${fmtDays(med)}`, `최장 ${fmtDays(max)}`].map(x => (EMBED ? x : `<span class="nw">${x}</span>`)).join(" · ");
 }
 
 // 단계 배지는 깊이 사실만 말한다(과거 조정 대비 P50/P25/P10). "살 때인가"는 회색 판단 박스의 칩이 따로 말한다 — 같은 낱말을 쓰지 않는다.
@@ -1416,50 +1405,30 @@ function stageLabel(stage) {
   return { 0: "신호없음", 1: "1단계·평소 조정", 2: "2단계·깊은 조정", 3: "3단계·매우 깊음" }[stage] || "신호없음";
 }
 
-// ---- 미니 차트 ----
-
-function underwaterSparkSvg(points, height) {
-  const h = height || 40;
-  if (!points || points.length < 2) return '<div class="spark-note">데이터 누적 중</div>';
-  const w = 280, pad = 2;
-  const vals = points.map(p => p.depth).filter(v => v != null);
-  if (!vals.length) return '<div class="spark-note">데이터 없음</div>';
-  const min = Math.min(...vals, 0), max = 0;
-  const range = (max - min) || 1;
-  const x = i => pad + (i / (points.length - 1)) * (w - pad * 2);
-  const y = v => pad + ((max - v) / range) * (h - pad * 2);
-  const y0 = y(0);
-  let top = "", bottom = "";
-  points.forEach((p, i) => { top += (i === 0 ? "M" : "L") + x(i) + "," + y(p.depth == null ? 0 : p.depth) + " "; });
-  for (let i = points.length - 1; i >= 0; i--) bottom += "L" + x(i) + "," + y0 + " ";
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <line x1="0" x2="${w}" y1="${y0}" y2="${y0}" stroke="var(--grid)" stroke-width="1"/>
-    <path d="${top}${bottom}Z" fill="var(--price-down)" opacity="0.16" stroke="none"/>
-    <path d="${top}" fill="none" stroke="var(--price-down)" stroke-width="1.5"/>
-  </svg>`;
-}
+// ---- 낙폭 위치 막대 ----
 
 // 낙폭 위치 막대(매수·매도 공용): 0%(오른쪽 끝)에서 지금 낙폭만큼 채우고, 채움 색은 지금 단계(정상=회색·1=노랑·2=주황·3=빨강)를 연하게 쓴다.
 // 구간 경계 세로선은 같은 계열의 진한 색 + 흰 테두리로 막대 색과 구분되게 그린다.
 // items: [{value, label}] 1·2·3단계 순서(더 깊은 값이 뒤).
 function gaugeSvg(depth, items, zeroLabel) {
-  const W = 280, H = 50, margin = { left: 6, right: 6, top: 22, bottom: 13 };
+  const W = 280, margin = { left: 6, right: 6, top: 22, bottom: 13 };
   const innerW = W - margin.left - margin.right;
   let domainMin = Math.min(depth, items.length ? items[items.length - 1].value : 0, -0.05) * 1.15;
   if (domainMin >= 0) domainMin = -0.1;
   const x = v => margin.left + ((v - domainMin) / (0 - domainMin)) * innerW;
-  const barY = margin.top, barH = H - margin.top - margin.bottom;
+  const lines = ["", "var(--stage-1-line)", "var(--stage-2-line)", "var(--stage-3-line)"];
+  const laid = layoutLabelsByExtent(items.map((it, i) => ({ color: lines[i + 1], label: it.label, x: x(it.value), w: textW(it.label, 8) })), 0, W, 3, null, true);
+  margin.top += [0, 1, 11][Math.max(0, ...laid.map(it => it.row))];   // 라벨이 몰리면 두 줄·세 줄 — 그만큼만 위로 늘린다
+  const barY = margin.top, barH = 15, H = margin.top + barH + margin.bottom;
   const stageNow = items.filter(it => depth <= it.value).length;
   const fills = ["var(--text-muted)", "var(--stage-1)", "var(--stage-2)", "var(--stage-3)"];
-  const lines = ["", "var(--stage-1-line)", "var(--stage-2-line)", "var(--stage-3-line)"];
   let svg = `<svg class="gauge" viewBox="0 0 ${W} ${H}">`;
   svg += `<rect x="${margin.left}" y="${barY}" width="${innerW}" height="${barH}" style="fill:var(--fill)" rx="5"/>`;
   svg += `<rect x="${x(depth)}" y="${barY}" width="${Math.max(0, W - margin.right - x(depth))}" height="${barH}" fill="${fills[stageNow]}" rx="5" opacity="0.5"/>`;
-  const laid = layoutLabelsByExtent(items.map((it, i) => ({ color: lines[i + 1], label: it.label, x: x(it.value), w: textW(it.label, 8) })), 0, W, 2, null, true);
   laid.forEach(it => {
     svg += `<line x1="${it.x}" x2="${it.x}" y1="${barY - 4}" y2="${barY + barH + 4}" stroke="var(--surface-1)" stroke-width="5" stroke-linecap="round"/>`;
     svg += `<line x1="${it.x}" x2="${it.x}" y1="${barY - 4}" y2="${barY + barH + 4}" stroke="${it.color}" stroke-width="2" stroke-linecap="round"/>`;
-    const ty = it.row === 1 ? barY - 13 : barY - 5;
+    const ty = barY - 5 - 10 * it.row;
     svg += `<text x="${it.x}" y="${ty}" font-size="8" font-weight="600" text-anchor="${it.anchor}" fill="${it.color}">${it.label}</text>`;
   });
   svg += `<text x="${margin.left}" y="${H - 2}" font-size="9" fill="var(--text-muted)">${(domainMin * 100).toFixed(0)}%</text>`;
@@ -1547,11 +1516,8 @@ function episodeNotesToEvents(notes) {
 // 축마다 다르게 늘어나는 왜곡이 없다. 가격/낙폭/오실레이터/히스토그램 네 차트는 같은 좌우 여백
 // (marginLeft/marginRight)을 공유해서 같은 날짜가 항상 같은 x좌표에 온다.
 
-// 글자 크기(viewBox 단위 = px). 크게 보기가 인라인 카드보다 한 단계 크다.
-const CHART_FONT = {
-  large: { small: 11, reg: 12, rowGap: 13, nowGap: 14 },
-  small: { small: 9, reg: 10, rowGap: 11, nowGap: 12 },
-};
+// 글자 크기(viewBox 단위 = px)
+const CHART_FONT = { small: 11, reg: 12, rowGap: 13, nowGap: 14 };
 
 // SVG 글자는 실제 폭을 미리 잴 수 없어 추정한다 - 한글·한자는 글자 크기와 거의 같은 폭, 숫자·영문은 약 0.64배.
 function textW(s, fs, bold) {
@@ -1669,8 +1635,7 @@ function lineChartSvg(records, opts) {
   if (opts.yFloor != null) yMin = Math.max(yMin, Math.min(opts.yFloor, ...vals));
   const yMid = (yMax + yMin) / 2;
 
-  // 크게 보기(opts.large)에서는 차트 안 글자도 한 단계 크게.
-  const F = opts.large ? CHART_FONT.large : CHART_FONT.small;
+  const F = CHART_FONT;
   const fSmall = F.small, fReg = F.reg, rowGap = F.rowGap, nowRowGap = F.nowGap;
 
   const axisLabels = [yFmt(yMax), yFmt(yMid), yFmt(yMin)].map(String);
@@ -2597,7 +2562,6 @@ function priceReturnCorner(records, currency, baseRec) {
 }
 
 function priceChartBlock(records, currency, eventMarkers, chartOpts) {
-  const large = chartOpts && chartOpts.large;
   const W = (chartOpts && chartOpts.width) || 320;
   const H = (chartOpts && chartOpts.height) || 130;
   const chart = lineChartSvg(records, {
@@ -2606,7 +2570,6 @@ function priceChartBlock(records, currency, eventMarkers, chartOpts) {
     marginRight: chartOpts && chartOpts.marginRight,
     domainStart: chartOpts && chartOpts.domainStart,
     domainEnd: chartOpts && chartOpts.domainEnd,
-    large,
     yFloor: 0,
     yFormat: v => fmtAxisPrice(v, currency),
     nowFormat: v => fmtExactPrice(v, currency),
@@ -2614,7 +2577,7 @@ function priceChartBlock(records, currency, eventMarkers, chartOpts) {
       { key: "rolling_high", color: "var(--text-muted)", width: 1.2, dashed: true },
       MA_SERIES,
       // split: 기간 시작가 위=초록(--gain), 아래=빨강(--loss) - 포트폴리오 종목 가격 그래프와 동일.
-      { key: "close", color: "var(--gain)", width: large ? 2.2 : 1.8, labelCurrent: true, split: true },
+      { key: "close", color: "var(--gain)", width: 2.2, labelCurrent: true, split: true },
     ],
     markerKey: "divergence",
     eventMarkers,
@@ -2633,7 +2596,6 @@ function priceChartBlock(records, currency, eventMarkers, chartOpts) {
 // RSI·MFI·공포지수 압축 칸(0~100): 가격 바로 아래. 날짜 축 없음(묶음 맨 아래 히스토그램에), 기준선 숫자·시간축 이름은 왼쪽 여백,
 // 지금 값은 오른쪽 거터("RSI 25"·"MFI 17"·"공포 10(극)"). 공포지수는 극단 구간을 세로 띠로(보라 공포/금색 탐욕).
 function oscillatorChartBlock(records, tag, chartOpts, eventMarkers) {
-  const large = chartOpts && chartOpts.large;
   const W = (chartOpts && chartOpts.width) || 320;
   const H = (chartOpts && chartOpts.height) || 64;
   const sellMode = !!(chartOpts && chartOpts.sell);
@@ -2645,7 +2607,6 @@ function oscillatorChartBlock(records, tag, chartOpts, eventMarkers) {
     marginRight: chartOpts && chartOpts.marginRight,
     domainStart: chartOpts && chartOpts.domainStart,
     domainEnd: chartOpts && chartOpts.domainEnd,
-    large,
     yMin: 0, yMax: 100,
     compact: true,
     thresholdLabels: false,
@@ -2657,8 +2618,8 @@ function oscillatorChartBlock(records, tag, chartOpts, eventMarkers) {
     leftTag: tag,
     series: [
       ...(hasFng ? [FNG_SERIES] : []),
-      { key: "rsi", color: "var(--series-2)", width: large ? 1.6 : 1.4, labelCurrent: true, nowTag: "RSI" },
-      { key: "mfi", color: "var(--series-3)", width: large ? 1.6 : 1.4, labelCurrent: true, nowTag: "MFI" },
+      { key: "rsi", color: "var(--series-2)", width: 1.6, labelCurrent: true, nowTag: "RSI" },
+      { key: "mfi", color: "var(--series-3)", width: 1.6, labelCurrent: true, nowTag: "MFI" },
     ],
     // 히스토그램에서 고른 국면의 바닥 날짜는 점선만(값은 선과 거터에서 읽힌다 — 글자 줄을 따로 쓰지 않는다).
     eventMarkers,
@@ -2671,7 +2632,6 @@ function oscillatorChartBlock(records, tag, chartOpts, eventMarkers) {
 }
 
 function underwaterDetailBlock(records, eventMarkers, chartOpts) {
-  const large = chartOpts && chartOpts.large;
   const W = (chartOpts && chartOpts.width) || 320;
   const H = (chartOpts && chartOpts.height) || 110;
   const chart = lineChartSvg(records, {
@@ -2680,11 +2640,10 @@ function underwaterDetailBlock(records, eventMarkers, chartOpts) {
     marginRight: chartOpts && chartOpts.marginRight,
     domainStart: chartOpts && chartOpts.domainStart,
     domainEnd: chartOpts && chartOpts.domainEnd,
-    large,
     yFormat: v => Math.round(v * 100) + "%",
     yCeil: 0, yFloor: -1,
     // 기본은 검정 선 + 회색 그라데이션 영역, 선택한 국면 구간만 강조색(lineChartSvg의 opts.highlightSegs).
-    series: [{ key: "depth", color: "var(--depth-line)", width: large ? 2.2 : 1.8, labelCurrent: true, area: "zero-grad" }],
+    series: [{ key: "depth", color: "var(--depth-line)", width: 2.2, labelCurrent: true, area: "zero-grad" }],
     highlightSegs: chartOpts && chartOpts.highlightSegs,
     noBandFill: true,
     thresholds: [{ value: 0, label: "신고가", color: "var(--text-muted)" }],
@@ -2711,13 +2670,13 @@ function stackTickDates(domainStart, domainEnd, innerW) {
 
 // 크게 보기 차트 묶음 높이 — 폭이 아니라 화면 높이 기준(기간 탭~히스토그램이 헤더 아래 한 화면에 들어가게).
 // fit.over = 묶음 안 차트가 아닌 부분(기간 탭·히스토그램 머리·요약 줄·여백)의 실측 높이(1차 렌더 뒤 renderDetailInto가 잰다).
-// 최소 높이 아래로는 줄이지 않는다(시인성 우선 — 짧은 화면은 조금 스크롤). 접힘(≤480)·작은 카드는 예전 고정·폭 기준.
-function stackHeights(large, sell, chartW, fit, hasUp) {
-  if (!large) return { price: 130, osc: 64, uw: sell ? 120 : 110, hist: sell && hasUp ? 196 : 140, evRows: 3 };
+// 최소 높이 아래로는 줄이지 않는다(시인성 우선 — 짧은 화면은 조금 스크롤).
+// fit.room = 묶음이 들어갈 칸의 높이(stackRoom — 크게 보기는 머리글 아래, 두 칸 화면은 오른쪽 상세 본문).
+function stackHeights(sell, chartW, fit, hasUp) {
   // 실기기 펼침은 크롬 탭 줄·주소창·작업 표시줄 때문에 높이가 650(기본)·576(90도) 안팎 — 그 높이에서도 기간 탭까지 한 화면에.
-  const avail = (EMBED ? window.innerHeight : window.innerHeight - 52) - 4;
-  const tb = fit && fit.tb != null ? fit.tb : (window.innerWidth < 620 ? 66 : 36);
-  const over = fit && fit.over != null ? fit.over : (sell ? 76 : 58);
+  const avail = fit.room - 4;
+  const tb = fit.tb != null ? fit.tb : (window.innerWidth < 620 ? 66 : 36);
+  const over = fit.over != null ? fit.over : (sell ? 76 : 58);
   const wt = sell ? { price: 0.35, osc: 0.11, uw: 0.18, hist: 0.36 } : { price: 0.36, osc: 0.11, uw: 0.22, hist: 0.31 };
   // 최소 높이(글자·라벨이 겹치지 않는 선): RSI칸 48 = 거터 세 줄(RSI·MFI·공포)이 들어가는 높이
   const oscMin = FNG ? 58 : 48;   // 공포지수가 있으면 바닥 숫자 자리(아래 여백)만큼 더
@@ -2790,8 +2749,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
   const visible = filterEpisodesToDomain(episodes, domainStart, domainEnd);
   const candidate = chartOpts && chartOpts.candidate;
   if (!visible.length && !candidate) return '<div class="chart-loading">이 기간에는 낙폭 국면 데이터가 없습니다.</div>';
-  const large = chartOpts && chartOpts.large;
-  const F = large ? CHART_FONT.large : CHART_FONT.small;
+  const F = CHART_FONT;
   const fs = F.reg;
   const W = (chartOpts && chartOpts.width) || 320, H = (chartOpts && chartOpts.height) || 140;
   // 좌우 여백은 가격/낙폭 차트와 통일해서 넘겨받는다(같은 날짜가 세 차트에서 정확히 같은 x좌표가 되도록 -
@@ -3278,7 +3236,9 @@ function buildSelectionMarkers(kind, records, troughDates, episode) {
 // 거시이벤트 라벨과 항상 같은 겹침방지 배치를 공유해 구조적으로 겹치지 않는다.
 // 크게 보기에서 차트 카드(.chart-block)의 좌우 padding(px) - CSS `.card.fullscreen .chart-block`의
 // padding과 같은 값이어야 차트 폭 계산이 맞는다.
-const LARGE_PANEL_PAD = EMBED ? 0 : 14;   // embed는 차트 블록이 카드 테두리·안쪽 여백 없이 하나의 카드 안에 이어진다
+const LARGE_PANEL_PAD = 14;
+// 비교 화면 안(embed)과 두 칸 화면의 상세 칸은 차트 블록이 카드 테두리·안쪽 여백 없이 하나의 카드 안에 이어진다
+const isFlat = container => EMBED || !!container.closest(".pane-view");
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // 낙폭 국면 목록을 매일 데이터로 보정: 엔진의 episodes는 월 1회 baseline 값이라 진행중 국면 깊이·바닥 날짜가 멈춰 있을 수 있다
@@ -3321,8 +3281,8 @@ function stackGutterStrings(domainEnd, oscRecs) {
   return out;
 }
 
-function detailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
-  if (isSell()) return sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit);
+function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
+  if (isSell()) return sellDetailContentHtml(t, detail, selectedEpisode, availW, fit);
   const fullUnderwater = detail.underwater || [];
   const episodesAll = freshEpisodes(detail);
   const asOfDate = fullUnderwater.length ? fullUnderwater[fullUnderwater.length - 1].date : null;
@@ -3337,9 +3297,9 @@ function detailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
   const oscSets = tfPlan.map(([key, label]) => ({ key, label, recs: withFng(sliceByPeriod(seriesForTf[key], state.period), key) }));
 
   // 차트 폭은 컨테이너에서 잰 실제 폭(availW, px)을 그대로 viewBox 폭으로 쓴다(viewBox 1단위 = 화면 1px).
-  const chartW = Math.max(240, Math.round(availW > 0 ? availW : (large ? 640 : 320)));
-  const hs = stackHeights(large, false, chartW, fit, false);
-  const F = large ? CHART_FONT.large : CHART_FONT.small;
+  const chartW = Math.max(240, Math.round(availW > 0 ? availW : 640));
+  const hs = stackHeights(false, chartW, fit, false);
+  const F = CHART_FONT;
 
   // 가격/RSI칸/낙폭/히스토그램이 모두 같은 domainStart~domainEnd를 공유해야 같은 날짜 = 같은 x좌표가 된다.
   const domainStart = underwaterSlice.length ? underwaterSlice[0].date : (fullUnderwater[0] && fullUnderwater[0].date);
@@ -3380,7 +3340,7 @@ function detailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
   const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
 
-  const common = { width: chartW, large, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
+  const common = { width: chartW, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
   const bigChart = { ...common, height: hs.price, noXAxis: true, evRows: hs.evRows };
   const bigUw = { ...common, height: hs.uw, noXAxis: true };
   const bigOsc = { ...common, height: hs.osc, noXAxis: true };
@@ -3481,16 +3441,12 @@ function episodeDetailHtml(episode, cause, trough) {
   </div>`;
 }
 
-function wireDetailContainer(container, t, detail, large) {
+function wireDetailContainer(container, t, detail) {
   container.querySelectorAll(".period-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      // 이 버튼은 카드(.detail) 안에 있어서, 클릭이 카드 바깥의 "펼치기/접기"
-      // 리스너까지 버블링되면 기간을 바꾸자마자 카드가 접혀버리는 문제가
-      // 있었다 - 여기서 막아준다.
-      e.stopPropagation();
+    btn.addEventListener("click", () => {
       if (btn.disabled) return;
       state.period = btn.dataset.period;
-      renderDetailInto(container, t, detail, large);
+      renderDetailInto(container, t, detail);
     });
   });
 
@@ -3499,7 +3455,6 @@ function wireDetailContainer(container, t, detail, large) {
   // 탭 x를 포함하면 그 국면(여럿이면 가장 좁은 것), 없으면 14px 안에서 가장 가까운 국면. 같은 국면을 다시 누르면 해제.
   const hsvg = container.querySelector("svg.hist-svg");
   if (hsvg) hsvg.addEventListener("click", (e) => {
-    e.stopPropagation();   // 카드 안이라 펼치기/접기로 번지지 않게
     const rc = hsvg.getBoundingClientRect(), vb = hsvg.viewBox.baseVal;
     if (!rc.width || !vb || !vb.width) return;
     const sx = vb.width / rc.width, x = (e.clientX - rc.left) * sx, tol = 14 * sx;
@@ -3528,31 +3483,35 @@ function wireDetailContainer(container, t, detail, large) {
       isComplete: bar.dataset.complete === "1",
       depth: parseFloat(bar.dataset.depth),
     };
-    renderDetailInto(container, t, detail, large);
+    renderDetailInto(container, t, detail);
   });
 }
 
 // 차트에 쓸 수 있는 가로 폭(px) - 컨테이너 폭에서 (크게 보기의) 차트 카드 좌우 padding을 뺀 값.
 // 컨테이너가 숨겨져 있으면(display:none) 0이 나오고, 그때는 detailContentHtml이 예전 기본 폭으로 그린다.
-function measureChartWidth(container, large) {
+function measureChartWidth(container) {
   const w = container.clientWidth;
-  return w ? w - (large && !EMBED ? LARGE_PANEL_PAD * 2 + 1 : 0) : 0; // +1 = 차트 카드 테두리(.5px×2)
+  return w ? w - (isFlat(container) ? 0 : LARGE_PANEL_PAD * 2 + 1) : 0; // +1 = 차트 카드 테두리(.5px×2)
+}
+// 차트 묶음이 한 화면에 들어가야 할 높이(px)
+function stackRoom(container) {
+  const pane = container.closest(".pv-body");
+  return pane ? pane.clientHeight : EMBED ? window.innerHeight : window.innerHeight - 52;
 }
 
-function renderDetailInto(container, t, detail, large) {
+function renderDetailInto(container, t, detail) {
   // 다시 그릴 때 필요한 정보와 그때의 폭·높이를 기억해둔다(아래 rerenderChartsIfResized가 사용).
-  container._ctx = { t, detail, large, w: container.clientWidth, h: window.innerHeight };
+  const room = stackRoom(container);
+  container._ctx = { t, detail, w: container.clientWidth, h: room };
   const draw = () => {
-    container.innerHTML = detailContentHtml(t, detail, large, container._selectedEpisode, measureChartWidth(container, large), container._fit);
-    wireDetailContainer(container, t, detail, large);
+    container.innerHTML = detailContentHtml(t, detail, container._selectedEpisode, measureChartWidth(container), { ...container._fit, room });
+    wireDetailContainer(container, t, detail);
   };
   draw();
-  // 크게 보기: 묶음(기간 탭~히스토그램)에서 차트가 아닌 부분(기간 탭·히스토그램 머리·요약 줄·여백)을 실측해, 높이 계산에 쓴
+  // 묶음(기간 탭~히스토그램)에서 차트가 아닌 부분(기간 탭·히스토그램 머리·요약 줄·여백)을 실측해, 높이 계산에 쓴
   // 값과 4px 넘게 다르면 한 번 더 그린다 → 묶음이 헤더 아래 한 화면에 꼭 맞는다(최소 높이에 걸리면 그대로).
-  if (large) {
-    const m = measureStackOver(container);
-    if (m && (!container._fit || Math.abs(m.over - container._fit.over) > 4 || Math.abs(m.tb - container._fit.tb) > 4)) { container._fit = m; draw(); }
-  }
+  const m = measureStackOver(container);
+  if (m && (!container._fit || Math.abs(m.over - container._fit.over) > 4 || Math.abs(m.tb - container._fit.tb) > 4)) { container._fit = m; draw(); }
 }
 // → { over: 카드 안에서 그림·기간 줄이 아닌 높이(히스토그램 머리·요약 줄·안쪽 여백), tb: 카드 안 기간 줄(그 위 끝~첫 그림 위 끝) }
 function measureStackOver(container) {
@@ -3569,13 +3528,13 @@ function measureStackOver(container) {
 // 기간·선택 국면은 컨테이너에 저장돼 있어서 그대로 유지된다. 6px 미만 변화는 무시(스크롤바 등).
 let chartResizeTimer = null;
 function rerenderChartsIfResized() {
-  document.querySelectorAll(".charts-holder, .fullscreen-charts").forEach(c => {
+  document.querySelectorAll(".fullscreen-charts").forEach(c => {
     const ctx = c._ctx;
     if (!ctx) return;
     const w = c.clientWidth;
-    // 폭이 6px 넘게 바뀌었거나, 크게 보기에서 화면 높이가 바뀌면(회전·나란히 칸 전환) 묶음 높이를 다시 맞춘다
-    if (!w || (Math.abs(w - ctx.w) < 6 && !(ctx.large && Math.abs(window.innerHeight - ctx.h) > 24))) return;
-    renderDetailInto(c, ctx.t, ctx.detail, ctx.large);
+    // 폭이 6px 넘게 바뀌었거나 칸 높이가 바뀌면(회전·나란히 칸 전환) 묶음 높이를 다시 맞춘다
+    if (!w || (Math.abs(w - ctx.w) < 6 && Math.abs(stackRoom(c) - ctx.h) <= 24)) return;
+    renderDetailInto(c, ctx.t, ctx.detail);
   });
 }
 window.addEventListener("resize", () => {
@@ -3583,29 +3542,76 @@ window.addEventListener("resize", () => {
   chartResizeTimer = setTimeout(rerenderChartsIfResized, 120);
 });
 
-// 종목 카드 상단(우측)의 "크게 보기" 토글을 눌렀을 때 - 그래프만 키우는 게 아니라 그 종목 박스
-// 내용 전체(가격 정보 + 모든 차트)를 화면 전체로 넓혀서, 위에는 요약 · 아래로 큰 차트들이 쌓이는
-// 한 줄기 화면으로 보여준다(폴드 펼침·가로에서도 좌우로 나누지 않는다).
-let fsTitleObs = null;
+// ---- 종목 상세 데이터(detail/<티커>.json, 하나에 최대 1.6MB) ----
+// 받은 것은 최근 20종목만 들고 있는다. 같은 종목을 두 곳(상세 칸·크게 보기)에서 찾으면 한 번만 받는다.
+const DETAIL_KEEP = 20;
+const detailCache = {}, detailWait = {};
+function fetchDetail(symb) {
+  if (detailCache[symb]) return Promise.resolve(detailCache[symb]);
+  if (detailWait[symb]) return detailWait[symb].p;
+  const ac = new AbortController(), base = DATA;
+  const w = detailWait[symb] = { ac };
+  w.p = fetch(`detail/${symb}.json`, { cache: "no-store", signal: ac.signal })
+    .then(r => { if (!r.ok) throw new Error("상세 데이터 없음 (" + r.status + ")"); return r.json(); })
+    .then(d => {
+      if (DATA !== base) return d;   // 받는 동안 새 데이터로 바뀌었으면 담아 두지 않는다
+      detailCache[symb] = d;
+      const old = Object.keys(detailCache).filter(k => k !== paneSymb && k !== fullscreenSymb && k !== symb);
+      old.slice(0, Math.max(0, Object.keys(detailCache).length - DETAIL_KEEP)).forEach(k => { delete detailCache[k]; });
+      return d;
+    })
+    .finally(() => { if (detailWait[symb] === w) delete detailWait[symb]; });
+  return w.p;
+}
+function dropDetailWait(symb) { if (detailWait[symb] && symb !== fullscreenSymb) detailWait[symb].ac.abort(); }
+function clearDetails() {
+  Object.keys(detailCache).forEach(k => { delete detailCache[k]; });
+  Object.keys(detailWait).forEach(k => { detailWait[k].ac.abort(); delete detailWait[k]; });
+}
+const tickerOf = symb => (DATA && DATA.tickers.find(x => x.symb === symb)) || null;
+const chartNote = txt => `<div class="chart-block"><div class="chart-loading">${txt}</div></div>`;
+
+// ---- 상세 머리에 쓰는 조각(크게 보기·두 칸 화면의 상세 칸 공용) ----
+// 가격 한 줄: 가격 · 등락 · 낙폭 ……… 단계
+function pxLineHtml(t, withCat) {
+  const sub = [ddTextHtml(t), withCat ? escapeHtml(catLabel(t.category)) : ""].filter(Boolean).join(" · ");
+  return `<div class="px-line"><span>${fmtPrice(t)}</span><span class="pct ${t.pct_chg >= 0 ? "up" : "down"}">${t.pct_chg >= 0 ? "+" : ""}${t.pct_chg.toFixed(2)}%</span>${sub ? `<span class="dd">${sub}</span>` : ""}${stageBadgeHtml(t)}</div>`;
+}
+// 포트폴리오에서 보유 중이면 나란히 보기로 가는 버튼
+function heldLinkHtml(t, label) {
+  const href = heldPortfolioLink(t.symb);
+  return href ? `<a class="btn btn-tint fs-held" href="${href}" title="포트폴리오의 내 보유 종목 상세와 나란히 비교">${ic("columns")}${label}</a>` : "";
+}
+// 나란히 보기에서 돌아왔을 때 같은 자리(크게 보기 또는 상세 칸)로 — reopenFromReturn이 읽는다
+function wireHeldLink(root, symb, pane) {
+  const a = root.querySelector("a.fs-held");
+  if (a) a.addEventListener("click", () => {
+    try { sessionStorage.setItem(FS_RETURN_KEY, JSON.stringify({ symb, t: Date.now(), pane })); } catch (e) { /* 무시 */ }
+  });
+}
+
+// "크게 보기" — 그 종목 내용 전체(요약 + 모든 차트)를 화면 전체로. 위에는 요약, 아래로 큰 차트들이 쌓이는 한 줄기 화면이다.
+// 두 칸이 되는 폭(펼침·90도)에서는 요약만 두 칸(판단 | 기간별 흐름·낙폭 위치)으로 놓아 그래프가 위로 올라온다.
 function openFullscreen(symb, detail) {
-  const t = (DATA && DATA.tickers.find(x => x.symb === symb)) || {};
+  const t = tickerOf(symb) || {};
   fullscreenSymb = symb;
+  if (!EMBED) rememberTicker(symb);
   const pctClass = t.pct_chg >= 0 ? "up" : "down";
   const pctSign = t.pct_chg >= 0 ? "+" : "";
   const card = document.getElementById("fullscreen-card");
-  card.innerHTML = `
+  const other = isSell() ? "매수" : "매도";
+  const header = EMBED ? "" : `
     <div class="fullscreen-header">
       <div class="fullscreen-header-inner">
-        <div class="fs-title" id="fs-title"><span class="symb">${escapeHtml(t.symb)}</span><span class="name">${escapeHtml(t.name)}</span></div>
-        <div class="fs-title-f fold-only"><b>${escapeHtml(rowTitle(t)[0])}</b><span>${escapeHtml(rowTitle(t)[1])}</span></div>
+        <div class="fs-title-f"><b>${escapeHtml(rowTitle(t)[0])}</b><span>${escapeHtml(rowTitle(t)[1])}</span></div>
         <div class="fs-tools">
-          ${!EMBED ? `<button type="button" class="btn fs-mode-to ${isSell() ? "to-buy" : "to-sell"}" data-action="switch-mode" title="${isSell() ? "매수" : "매도"} 전략으로 바로 보기"><span class="lbl-long">${isSell() ? "매수" : "매도"} 전략</span><span class="lbl-short">${isSell() ? "매수" : "매도"}</span>${ic("chevron")}</button>` : ""}
-          ${!EMBED && heldPortfolioLink(t.symb) ? `<a class="btn btn-tint fs-held" href="${heldPortfolioLink(t.symb)}" title="포트폴리오의 내 보유 종목 상세와 나란히 비교">${ic("columns")}<span class="lbl-long">내 보유 상세 나란히</span><span class="lbl-short">내 보유</span></a>` : ""}
+          <button type="button" class="btn fs-mode-to ${isSell() ? "to-buy" : "to-sell"}" data-action="switch-mode" title="${other} 전략으로 바로 보기"><span class="lbl-long">${other} 전략</span><span class="lbl-short">${other}</span>${ic("chevron")}</button>
+          ${heldLinkHtml(t, `<span class="lbl-long">내 보유 상세 나란히</span><span class="lbl-short">내 보유</span>`)}
           <button type="button" class="btn btn-tint" data-action="close-fullscreen" aria-label="닫기" title="원본으로 보기">${ic("xmark")}<span class="lbl-long">닫기</span></button>
         </div>
       </div>
-    </div>
-    <section class="panel fs-hero">
+    </div>`;
+  const hero = isWide() ? `${pxLineHtml(t, true)}${statsBlockHtml(t, true)}` : `
       <div class="card-top">
         <div class="ticker-block">
           <div class="symb">${escapeHtml(t.symb)}</div>
@@ -3620,40 +3626,24 @@ function openFullscreen(symb, detail) {
         <span>${fmtPrice(t)}</span>
         <span class="pct ${pctClass}">${pctSign}${t.pct_chg.toFixed(2)}%</span>
         ${ddTextHtml(t) ? `<span class="dd">${ddTextHtml(t)}</span>` : ""}
-        <span class="fs-sub-f fold-only">${[ddTextHtml(t), escapeHtml(catLabel(t.category))].filter(Boolean).join(" · ")}</span>
+        <span class="fs-sub-f">${[ddTextHtml(t), escapeHtml(catLabel(t.category))].filter(Boolean).join(" · ")}</span>
       </div>
-      ${statsBlockHtml(t, { skipSpark: true, large: true })}
+      ${statsBlockHtml(t)}`;
+  card.innerHTML = `${header}
+    <section class="panel fs-hero">${hero}
     </section>
     <div class="fullscreen-charts"></div>
   `;
-  // 큰 제목 패턴: hero(이름)가 화면에 보이는 동안 헤더 제목은 숨기고, 스크롤로 hero가 위로 사라지면 헤더에 나타난다
-  if (fsTitleObs) { fsTitleObs.disconnect(); fsTitleObs = null; }
-  const fsTitle = card.querySelector("#fs-title"), fsBlock = card.querySelector(".fs-hero .ticker-block");
-  if (!EMBED && fsTitle && fsBlock && "IntersectionObserver" in window) {
-    fsTitle.classList.add("fs-title-hidden");
-    fsTitleObs = new IntersectionObserver(([en]) => fsTitle.classList.toggle("fs-title-hidden", en.isIntersecting),
-      { root: document.getElementById("fullscreen-backdrop"), rootMargin: "-52px 0px 0px 0px", threshold: 0 });
-    fsTitleObs.observe(fsBlock);
-  }
-  // 매수 ↔ 매도 바로가기: 목록 상단 [매수|매도]와 같은 길(저장·목록 갱신)로 바꾸고 같은 종목 크게 보기를 다시 연다.
-  // 차트 묶음을 보던 중이면 바뀐 모드에서도 묶음 위치로.
+  // 매수 ↔ 매도 바로가기: 상단 [매수|매도]와 같은 길(저장·목록 갱신)로 바꾸고 같은 종목을 다시 연다
   const modeBtn = card.querySelector('[data-action="switch-mode"]');
   if (modeBtn) modeBtn.addEventListener("click", () => {
-    const bd = document.getElementById("fullscreen-backdrop"), g0 = card.querySelector(".stack-group");
-    const atCharts = !!g0 && g0.getBoundingClientRect().top < 160;
-    const to = isSell() ? "buy" : "sell";
-    const chip = document.querySelector(`#mode-seg .chip[data-mode="${to}"]`);
-    if (chip) chip.click(); else { state.mode = to; applyModeUI(); render(); }
-    openFullscreen(symb, detail || detailCache[symb]);
-    const g1 = card.querySelector(".stack-group");
-    if (atCharts && g1) bd.scrollTop = g1.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - 52;
+    document.querySelector(`#mode-seg .chip[data-mode="${isSell() ? "buy" : "sell"}"]`).click();
+    refreshFullscreen();
   });
-  const held = card.querySelector("a.fs-held");
-  if (held) held.addEventListener("click", () => {
-    try { sessionStorage.setItem(FS_RETURN_KEY, JSON.stringify({ symb, t: Date.now() })); } catch (e) { /* 무시 */ }
-  });
+  wireHeldLink(card, symb, false);
   // 닫기 버튼은 누르면 화면이 바로 사라져서 눌린 모습이 안 보이므로, 눌림 표시를 보여준 뒤 닫는다.
-  card.querySelector('[data-action="close-fullscreen"]').addEventListener("click", (e) => {
+  const closeBtn = card.querySelector('[data-action="close-fullscreen"]');
+  if (closeBtn) closeBtn.addEventListener("click", (e) => {
     e.currentTarget.classList.add("pressed-flash");
     setTimeout(requestCloseFullscreen, 150);
   });
@@ -3661,11 +3651,11 @@ function openFullscreen(symb, detail) {
   document.getElementById("fullscreen-backdrop").classList.add("open");
   document.body.classList.add("fullscreen-open");
   const charts = card.querySelector(".fullscreen-charts");
-  if (detail) renderDetailInto(charts, t, detail, true);
-  else charts.innerHTML = '<div class="chart-block"><div class="chart-loading">차트 불러오는 중...</div></div>';   // 접힘: 요약을 먼저 띄우고 openFullscreenFor가 채운다
+  if (detail) renderDetailInto(charts, t, detail);
+  else charts.innerHTML = chartNote("차트 불러오는 중...");   // 요약을 먼저 띄우고 openFullscreenFor가 채운다
   document.getElementById("fullscreen-backdrop").scrollTop = 0;
-  // 접힘: 목록에서 한 화면 들어온 것이라 휴대폰의 뒤로 가기가 이 화면만 닫아야 한다(없으면 매매전략을 통째로 나가 버린다)
-  if (isFold() && !fsHistory()) { try { history.pushState({ kisFs: 1 }, ""); } catch (e) { /* 무시 */ } }
+  // 목록에서 한 화면 들어온 것이라 기기의 뒤로 가기가 이 화면만 닫아야 한다(없으면 매매전략을 통째로 나가 버린다)
+  if (!EMBED && !fsHistory()) { try { history.pushState({ kisFs: 1 }, ""); } catch (e) { /* 무시 */ } }
   const lbSel = card.querySelector(".fs-lookback");
   if (lbSel) lbSel.addEventListener("change", (e) => {
     state.lookback = e.target.value;
@@ -3673,6 +3663,107 @@ function openFullscreen(symb, detail) {
     openFullscreen(symb, detail);
   });
   postParent({ type: "kis:shown", symb, mode: state.mode });
+}
+// 열려 있는 크게 보기를 지금 모드·데이터·화면 폭으로 다시 그린다. 차트 묶음을 보던 중이면 그 자리로.
+function refreshFullscreen() {
+  const symb = fullscreenSymb, bd = document.getElementById("fullscreen-backdrop"), card = document.getElementById("fullscreen-card");
+  if (!symb) return;
+  if (!detailCache[symb]) { openFullscreenFor(symb); return; }
+  const g0 = card.querySelector(".stack-group"), atCharts = !!g0 && g0.getBoundingClientRect().top < 160;
+  openFullscreen(symb, detailCache[symb]);
+  const g1 = card.querySelector(".stack-group");
+  if (atCharts && g1) bd.scrollTop = g1.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - 52;
+}
+// 요약부터 바로 띄우고 차트를 나중에 채운다(휴대폰 회선에서 받는 동안 아무 반응이 없으면 안 눌린 것처럼 보인다)
+async function openFullscreenFor(symb) {
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // 검색 중이면 키보드를 내린다
+  openFullscreen(symb, detailCache[symb] || null);
+  if (detailCache[symb]) return;
+  const box = document.querySelector("#fullscreen-card .fullscreen-charts");
+  try {
+    const d = await fetchDetail(symb);
+    if (box.isConnected) renderDetailInto(box, tickerOf(symb) || {}, d);   // 기다리는 동안 닫았거나 다른 종목을 열었으면 그리지 않는다
+  } catch (e) {
+    if (box.isConnected) box.innerHTML = chartNote("차트를 불러오지 못했습니다. 닫고 다시 눌러 주세요.");
+  }
+}
+
+// ---- 두 칸 화면(펼침·90도)의 오른쪽 상세 ----
+const PANE_KEY = "kis-last-ticker";   // 마지막에 본 종목(같은 탭 안에서)
+let paneSymb = null, paneDrawn = "", paneAtCharts = false, paneTimer = null, lastPick = 0, dataRev = 0;
+function rememberTicker(symb) {
+  paneSymb = symb;
+  try { sessionStorage.setItem(PANE_KEY, symb); } catch (e) { /* 무시 */ }
+}
+function markPaneRow(reveal) {
+  const list = document.getElementById("pane-list");
+  let cur = null;
+  list.querySelectorAll(".sg-row").forEach(r => {
+    if (r.dataset.symb === paneSymb) { r.setAttribute("aria-current", "true"); cur = r; } else r.removeAttribute("aria-current");
+  });
+  if (!reveal || !cur) return;
+  const a = list.getBoundingClientRect(), b = cur.getBoundingClientRect();   // 목록 칸 안에서만 움직인다(화면 전체는 그대로)
+  if (b.top < a.top + 4 || b.bottom > a.bottom - 4) list.scrollTop += b.top - a.top - (a.height - b.height) / 2;
+}
+// 요약은 바로, 차트는 받는 대로. 여러 줄을 빠르게 누르면 마지막 종목만 받는다.
+// 차트를 보던 중이면 종목·모드를 바꿔도 차트 자리를 유지한다(종목끼리 그래프를 넘겨 보는 동작).
+function showInPane(symb, reveal) {
+  const t = tickerOf(symb), view = document.getElementById("pane-view");
+  if (!t) return;
+  const key = [symb, state.mode, state.lookback, dataRev].join("|");
+  if (paneSymb !== symb) dropDetailWait(paneSymb);
+  rememberTicker(symb);
+  markPaneRow(reveal);
+  if (key === paneDrawn) return;
+  const body0 = view.querySelector(".pv-body"), g0 = body0 && body0.querySelector(".stack-group");
+  if (g0) paneAtCharts = g0.getBoundingClientRect().top - body0.getBoundingClientRect().top < 110;
+  paneDrawn = key;
+  const [a, b] = rowTitle(t);
+  view.innerHTML = `
+    <div class="pv-head">
+      <div class="pv-top"><h2 class="pv-name"><b>${escapeHtml(a)}</b><span>${escapeHtml(b)}</span></h2>${heldLinkHtml(t, "나란히")}
+        <button type="button" class="btn btn-tint" data-action="fullscreen">${ic("expand")}크게 보기</button></div>
+      ${pxLineHtml(t)}
+    </div>
+    <div class="pv-body"><div class="card fullscreen">
+      <section class="panel fs-hero">${statsBlockHtml(t)}</section>
+      <div class="fullscreen-charts"></div>
+    </div></div>`;
+  wireHeldLink(view, symb, true);
+  view.querySelector('[data-action="fullscreen"]').addEventListener("click", (e) => {
+    e.currentTarget.classList.add("pressed-flash");
+    const btn = e.currentTarget;
+    setTimeout(() => { btn.classList.remove("pressed-flash"); openFullscreenFor(symb); }, 120);
+  });
+  const body = view.querySelector(".pv-body"), charts = view.querySelector(".fullscreen-charts");
+  const toCharts = () => { if (paneAtCharts) body.scrollTop = charts.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop; };
+  const draw = d => { charts.classList.remove("pv-wait"); renderDetailInto(charts, t, d); toCharts(); };
+  clearTimeout(paneTimer);
+  if (detailCache[symb]) { draw(detailCache[symb]); return; }
+  charts.classList.add("pv-wait");
+  charts.innerHTML = chartNote("차트 불러오는 중...");
+  toCharts();
+  const now = performance.now(), wait = now - lastPick < 400 ? 220 : 0;
+  lastPick = now;
+  paneTimer = setTimeout(async () => {
+    try {
+      const d = await fetchDetail(symb);
+      if (charts.isConnected) draw(d);
+    } catch (e) {
+      if (!charts.isConnected || e.name === "AbortError") return;
+      charts.innerHTML = `<div class="chart-block"><div class="chart-loading">차트를 불러오지 못했습니다. <button type="button" class="btn btn-gray">다시 시도</button></div></div>`;
+      charts.querySelector("button").addEventListener("click", () => { paneDrawn = ""; showInPane(symb); });
+    }
+  }, wait);
+}
+// 목록을 다시 그린 뒤: 거른 결과가 한 종목이면 그 종목, 아니면 보던 종목(없으면 목록 첫 종목)
+function syncPane(list, filterActive) {
+  if (!isWide()) return;
+  let symb = paneSymb;
+  if (!symb) { try { symb = sessionStorage.getItem(PANE_KEY); } catch (e) { /* 무시 */ } }
+  if (!tickerOf(symb)) symb = (list[0] || DATA.tickers[0]).symb;
+  if (filterActive && list.length === 1) symb = list[0].symb;
+  showInPane(symb);
 }
 
 // 보유 종목 → 전략 종목: 직접(티커 일치) 또는 기초지수·유사 ETF 규칙(DATA.proxies — 포트폴리오 화면과 같은 목록).
@@ -3714,15 +3805,8 @@ async function embedOpen(symb) {
     postParent({ type: "kis:shown", symb, mode: state.mode });
   };
   if (!t) return showEmpty("매매전략 대상이 아닌 종목입니다", "지수·주요 종목만 계산합니다");
-  let detail = detailCache[symb];
-  if (!detail) {
-    try {
-      const res = await fetch(`detail/${symb}.json`, { cache: "no-store" });
-      if (!res.ok) throw new Error(res.status);
-      detail = await res.json();
-      detailCache[symb] = detail;
-    } catch (e) { return showEmpty("전략 데이터를 불러오지 못했습니다", "잠시 후 다시 열어 주세요"); }
-  }
+  let detail;
+  try { detail = await fetchDetail(symb); } catch (e) { return showEmpty("전략 데이터를 불러오지 못했습니다", "잠시 후 다시 열어 주세요"); }
   openFullscreen(symb, detail);
 }
 window.addEventListener("message", (e) => {
@@ -3749,7 +3833,7 @@ if (EMBED) document.addEventListener("keydown", (e) => {
   if (/^[123sSbBdD]$/.test(e.key) || e.key === "Escape") { e.preventDefault(); postParent({ type: "kis:key", key: e.key }); }
 });
 
-// 나란히 보기(포트폴리오)에서 '‹ 매매전략'으로 돌아왔을 때 같은 종목 크게 보기로.
+// 나란히 보기(포트폴리오)에서 '‹ 매매전략'으로 돌아왔을 때 떠난 자리(크게 보기 또는 상세 칸)의 같은 종목으로.
 // 뒤로 가기(bfcache)면 화면이 그대로 복원되고, 새로 불러오면 아래 reopenFromReturn이 연다('‹ 매매전략'이 남긴 표시가 있을 때만).
 const FS_RETURN_KEY = "kis-fs-return", FS_BACK_KEY = "kis-fs-back";   // 둘 다 같은 탭 sessionStorage(포트폴리오와 같은 origin)
 async function reopenFromReturn() {
@@ -3761,12 +3845,9 @@ async function reopenFromReturn() {
   } catch (e) { return; }
   // 나란히 보기의 '‹ 매매전략'을 방금(1분 안) 눌러 온 경우만 — 다른 길로 매매전략을 열 때는 다시 열지 않는다
   if (!rec || !rec.symb || Date.now() - rec.t > 60 * 60 * 1000 || !back || Date.now() - back > 60 * 1000) return;
-  if (!DATA || !DATA.tickers.some(x => x.symb === rec.symb)) return;
-  let detail = detailCache[rec.symb];
-  if (!detail) {
-    try { const r = await fetch(`detail/${rec.symb}.json`, { cache: "no-store" }); if (!r.ok) return; detail = await r.json(); detailCache[rec.symb] = detail; } catch (e) { return; }
-  }
-  openFullscreen(rec.symb, detail);
+  if (!tickerOf(rec.symb)) return;
+  if (rec.pane && isWide()) { showInPane(rec.symb, true); return; }
+  await openFullscreenFor(rec.symb);
 }
 // 열어 둔 화면으로 돌아오면(폰에서 탭을 오래 열어 둔 경우) 그 사이 새 데이터가 배포됐는지 확인해 다시 그린다.
 // 배포본에만 있는 _source.json의 data_sha를 비교한다(작은 파일) — 파일이 없으면(로컬 등) 이 기능은 쉰다.
@@ -3793,16 +3874,14 @@ async function refreshIfNewData() {
     await Promise.all([loadRates(), loadFng()]);
     DATA = next;
     SOURCE_SHA = sha;
-    for (const k of Object.keys(detailCache)) delete detailCache[k];
+    dataRev++;
+    clearDetails();
     setMetaLine();
     render();
     const fs = fullscreenSymb;   // 크게 보기가 열려 있으면 그 종목도 새 데이터로
-    if (fs && !DATA.tickers.some(x => x.symb === fs)) closeFullscreen();
+    if (fs && !tickerOf(fs)) requestCloseFullscreen();
     else if (fs) {
-      try {
-        const r = await fetch(`detail/${fs}.json`, { cache: "no-store" });
-        if (r.ok) { detailCache[fs] = await r.json(); if (fullscreenSymb === fs) openFullscreen(fs, detailCache[fs]); }
-      } catch (e) { /* 열린 화면은 그대로 둔다 */ }
+      try { await fetchDetail(fs); if (fullscreenSymb === fs) refreshFullscreen(); } catch (e) { /* 열린 화면은 그대로 둔다 */ }
     }
   } catch (e) { /* 다음에 돌아올 때 다시 확인 */ } finally { refreshing = false; }
 }
@@ -3818,11 +3897,11 @@ window.addEventListener("pageshow", (e) => {
     state.mode = m;
     applyModeUI();
     render();
-    if (fullscreenSymb && detailCache[fullscreenSymb]) openFullscreen(fullscreenSymb, detailCache[fullscreenSymb]);
+    refreshFullscreen();
   }
 });
 
-// 접힘에서 연 크게 보기는 기록 한 칸(kisFs)을 쌓는다 → ✕도 뒤로 가기와 같은 길로 닫아 기록이 남지 않게 한다
+// 크게 보기는 기록 한 칸(kisFs)을 쌓는다 → ✕도 뒤로 가기와 같은 길로 닫아 기록이 남지 않게 한다
 const fsHistory = () => !!(history.state && history.state.kisFs);
 function requestCloseFullscreen() { if (!EMBED && fsHistory()) history.back(); else closeFullscreen(); }
 window.addEventListener("popstate", () => { if (!EMBED && fullscreenSymb && !fsHistory()) closeFullscreen(); });
@@ -3832,31 +3911,14 @@ function closeFullscreen() {
   document.body.classList.remove("fullscreen-open");
   document.getElementById("fullscreen-card").innerHTML = "";
   fullscreenSymb = null;
+  if (isWide() && DATA) showInPane(paneSymb, true);   // 크게 보기에서 보던 종목이 상세 칸에도 그대로
 }
-
-async function ensureDetailCharts(symb, cardEl) {
-  const holder = cardEl.querySelector(".charts-holder");
-  if (!holder) return;
-  const t = (DATA && DATA.tickers.find(x => x.symb === symb)) || {};
-  if (detailCache[symb]) { renderDetailInto(holder, t, detailCache[symb], false); return; }
-  holder.innerHTML = '<div class="chart-loading">차트 불러오는 중...</div>';
-  try {
-    const res = await fetch(`detail/${symb}.json`, { cache: "no-store" });
-    if (!res.ok) throw new Error("상세 데이터 없음 (" + res.status + ")");
-    const detail = await res.json();
-    detailCache[symb] = detail;
-    renderDetailInto(holder, t, detail, false);
-  } catch (e) {
-    holder.innerHTML = `<div class="chart-loading">차트를 불러오지 못했습니다: ${e.message}</div>`;
-  }
-}
-
 
 // ---- 매도 전략 모드 ----
 const SELL_STAGE_NAME = { 0: "정상", 1: "주의", 2: "경고", 3: "매도검토" };
 const LOOKBACK_LABELS = { "60": "60일", "120": "120일", "250": "52주", "0": "사상최고" };
 const SELL_TAG_NOTE = {
-  core: "주요 지수: 계속 모아가는 대상이라 같은 계산이지만 참고용으로만 봅니다.",
+  core: "계속 모아가는 대상이라 같은 계산이지만 참고용으로만 봅니다.",
   theme: "섹터/테마: 추세가 꺾이면 회복이 오래 걸릴 수 있어 경고 단계부터 부분 축소를 검토해 볼 대상입니다.",
 };
 
@@ -3872,7 +3934,7 @@ const CAT_LABEL = Object.fromEntries(CATS);
 const CAT_ORDER = Object.fromEntries(CATS.map(([c], i) => [c, i]));
 function catLabel(c) { return CAT_LABEL[c] || c; }
 function renderCategoryChips() {
-  document.getElementById("filter-category").innerHTML = `<span class="chip fold-only" id="chip-new" role="switch">NEW <b>0</b></span><span class="chip active" data-cat="all">모든분류</span>`
+  document.getElementById("filter-category").innerHTML = `<span class="chip" id="chip-new" role="switch">NEW <b>0</b></span><span class="chip active" data-cat="all">모든분류</span>`
     + CATS.map(([c, label]) => `<span class="chip" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</span>`).join("");
 }
 
@@ -3930,7 +3992,7 @@ function sellTimeframeBadgesHtml(tfSummary) {
   }).join("");
 }
 
-// ---- 의견 요약(카드 맨 위 2~3줄) ----
+// ---- 의견 요약(맨 위 2~3줄) ----
 // 매수는 전략 저장소가 정한 판단(t.buy)과 근거 숫자·과거 결과를, 매도는 천정 대비 낙폭 단계와 보강 신호를 정해진 규칙대로
 // 요약한다. 지시가 아니라 참고다.
 function opinionBox(kind, label, l1, l2, l3, more, hint, foot) {
@@ -4150,7 +4212,7 @@ function planPriceHtml(p, t) {
     const c = p.cond || {};
     return c.kind === "rare"
       ? `${nw(`다시 볼 가격 ${fmtLevel(c.price, t)}`)} ${nw(`(드물게 깊은 수준 · ${absPct(c.gap)} 아래)`)}`
-      : `낙폭 기준 추가 매수 근거 없음${sep}${nw("정기 적립만")}`;
+      : `${nw("낙폭 기준 추가 매수 근거 없음")}${sep}${nw("정기 적립만")}`;
   }
   if (p.state === "wait") {
     const c = p.cond || {};
@@ -4240,7 +4302,7 @@ function planNotes(p, t) {
   return picked.length ? picked.concat([[null, "망한 종목은 빠진 결과라 실제보다 좋게 나옴"]]) : [];
 }
 
-// 알아두실 점 스위치(이름 고정, 켜면 파랑) + 내용 — 클릭은 문서 캡처 단계에서 받아 카드 펼침으로 번지지 않게 한다(wireNotesSwitch)
+// 알아두실 점 스위치(이름 고정, 켜면 파랑) + 내용 — 클릭은 문서 캡처 단계에서 받는다(wireNotesSwitch)
 function notesSwitchHtml(symb, notes) {
   if (!notes.length) return "";
   const on = NOTES_OPEN.has(symb);
@@ -4410,11 +4472,10 @@ function sellOpinion(t) {
   const pct = v => (v * 100).toFixed(1) + "%";
   const names = s.names || [];
   const sig = `보강 신호 <b>${s.hits}/${s.avail}</b>` + (names.length ? `(${escapeHtml(names.join(", "))})` : "");
-  const next = s.stage < 3
+  // 지금 단계와 낙폭은 바로 위 단계 배지가 말한다 — 여기서는 다음 단계까지 남은 거리만
+  const l2 = s.stage < 3
     ? `${SELL_STAGE_NAME[s.stage + 1]}(${pct(s.levels[s.stage])})까지 ${((s.depth - s.levels[s.stage]) * 100).toFixed(1)}%p 남음`
-    : "매도검토 구간";
-  // 천정 대비 낙폭 수치는 단계 배지(정상이면 가격 줄)가 이미 보여준다 — 여기서는 단계와 다음 단계까지만
-  const l2 = `${s.stage === 0 ? "정상 범위" : SELL_STAGE_NAME[s.stage] + " 단계"}, ${next}.`;
+    : `기준(${pct(s.levels[2])})보다 ${((s.levels[2] - s.depth) * 100).toFixed(1)}%p 더 내려감`;
   // 주요 지수의 "계속 모아가는 대상이라 참고용" 설명은 아래 .sell-note가 한 번만 한다
   const c = sellChip(s);
   return opinionBox(c.kind, c.label, c.l1, l2, c.kind === "ok" && !s.hits ? "" : sig, false, c.hint);
@@ -4422,34 +4483,26 @@ function sellOpinion(t) {
 
 function opinionHtml(t) { return isSell() ? sellOpinion(t) : buyOpinion(t); }
 
-function sellStatsBlockHtml(t, opts) {
+function sellStatsBlockHtml(t, two) {
   const biz = t.business_summary ? `<div class="biz-summary">${escapeHtml(t.business_summary)}</div>` : "";
   const s = sellInfo(t);
   if (!s) {
     const none = `<div class="recovery-line">매도 분석 데이터 부족(상장 1년 미만)</div>`;
-    return opts && opts.large ? `<div class="fs-stats"><div class="stats-col">${biz}${none}</div></div>` : `${biz}${none}`;
+    return `<div class="fs-stats"><div class="stats-col">${biz}${none}</div></div>`;
   }
   const gauge = `
     <div class="mini-chart-block">
-      <div class="chart-label">천정 대비 낙폭${EMBED ? "" : ` <span class="sub">· 신고가 기준 ${LOOKBACK_LABELS[state.lookback]}</span>`}</div>
+      <div class="chart-label">천정 대비 낙폭${EMBED || (isWide() && !two) ? "" : ` <span class="sub">· 신고가 기준 ${LOOKBACK_LABELS[state.lookback]}</span>`}</div>
       ${sellGaugeSvg(s.depth, s.levels)}
     </div>`;
-  const count = "";   // 보강 신호 N/M은 위 의견 박스(l3)가 이미 말한다
   const fb = s.fallback ? `<div class="sell-note">과거 표본이 부족해 기본 기준(-10/-17/-30%)을 씁니다.</div>` : "";
   const note = SELL_TAG_NOTE[s.tag] ? `<div class="sell-note">${SELL_TAG_NOTE[s.tag]}</div>` : "";
   const recovery = sellRecoveryLineHtml(s.rec);
   const badges = t.is_record_drawdown ? `<div class="record-badge">${ic("warning")}사상 최대 낙폭</div>` : "";
-  const spark = (opts && opts.skipSpark) ? "" : `
-    <div class="mini-chart-block spark-block">
-      <div class="chart-label">천정 대비 낙폭 추이(최근 1년)</div>
-      ${underwaterSparkSvg((s.spark || []).map(d => ({ depth: d })))}
-    </div>`;
   const tfb = `<div class="tf-badges">${sellTimeframeBadgesHtml(t.sell && t.sell.tf)}</div>`;
   const op = sellOpinion(t);
-  if (opts && opts.large) {
-    return `<div class="fs-stats"><div class="stats-col">${op}${biz}${note}${fb}${recovery}${badges}</div><div class="stats-col">${gauge}${count}${tfb}</div></div>`;
-  }
-  return `${op}${biz}${gauge}${count}${recovery}${badges}${spark}${tfb}${note}${fb}`;
+  if (two) return `<div class="fs-stats"><div class="stats-col">${op}${biz}${note}${fb}</div><div class="stats-col">${gauge}</div></div>${recovery}<div class="fs-badges">${badges}${tfb}</div>`;
+  return `<div class="fs-stats"><div class="stats-col">${op}${biz}${note}${fb}${recovery}${badges}</div><div class="stats-col">${gauge}${tfb}</div></div>`;
 }
 
 // 백엔드 정의와 동일: i번째 봉을 포함한 직전 n봉 최고 종가(n=0이면 전체 누적). 결과는 detail에 캐시한다.
@@ -4557,7 +4610,7 @@ function sellCycleLineHtml(series, by, nowEv, candidate, levels, domainEnd) {
   return "";
 }
 
-function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
+function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const sell = detail.sell;
   const by = sell && sell.byLookback ? sell.byLookback[state.lookback] : null;
   if (!by) return `<div class="chart-loading">매도 분석 데이터 부족(상장 1년 미만)</div>`;
@@ -4573,8 +4626,8 @@ function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
   const seriesForTf = { daily: detail.daily, weekly: detail.weekly, monthly: detail.monthly };
   const tfPlan = timeframesForSpan(spanDays(slice));
   const oscSets = tfPlan.map(([key, label]) => ({ key, label, recs: withFng(sliceByPeriod(seriesForTf[key], state.period), key) }));
-  const chartW = Math.max(240, Math.round(availW > 0 ? availW : (large ? 640 : 320)));
-  const F = large ? CHART_FONT.large : CHART_FONT.small;
+  const chartW = Math.max(240, Math.round(availW > 0 ? availW : 640));
+  const F = CHART_FONT;
 
   // 히스토그램용 에피소드: 천정일 = 시작, 종료일(회복/창 이탈) = 끝, 낙폭 = 천정 대비 저점. 진행중 1건만 is_complete=false.
   const episodes = evs.map(e => ({ start_date: e.peak, recovery_date: e.end, depth: e.trough_depth, is_complete: e.recovered !== null, box_end: e.trough, recovered: e.recovered }));
@@ -4609,7 +4662,7 @@ function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
     riseAll.push({ start: cur0.breakout, end: cur0.high_date, gain: cur0.high_price / cur0.breakout_price - 1, key: null });
   }
   const riseBars = riseAll.filter(r => r.end >= domainStart);
-  const hs = stackHeights(large, true, chartW, fit, riseBars.length > 0);
+  const hs = stackHeights(true, chartW, fit, riseBars.length > 0);
   // 위(상승) 영역 높이 상한 = 히스토그램 그림 높이의 34%(아래 낙폭 영역의 절반쯤). 실제 높이는 히스토그램이 같은 1%당 픽셀로 정하고,
   // 넘는 상승 막대는 끝을 물결로 끊어 수치를 적는다. 전체 높이(hs.hist)는 고정.
   const upH = riseBars.length ? Math.round((hs.hist - 10 - F.reg - 22 - F.reg - 8) * 0.34) : 0;
@@ -4637,7 +4690,7 @@ function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
   if ((nowEv || candidate) && nowDepth != null) rightStrings.push(`지금 ${pctTxt(nowDepth)}`);
   const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
-  const common = { width: chartW, large, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
+  const common = { width: chartW, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
 
   // 선택한 사이클(없으면 지금 진행 중인 사이클)의 상승(초록)·하락(빨강) 구간 - 가격/낙폭 차트에 띠와 "상승 +32% · 38일" 라벨로 표시.
   // 선택한 박스(천정 시작일로 사례를 찾는다)의 저점 날짜는 가격/낙폭/RSI·MFI 모든 차트가 같은 세로선으로 공유한다.
@@ -4691,18 +4744,18 @@ function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
     series: [
       { key: "rolling_high", color: "var(--text-muted)", width: 1.2, dashed: true },
       MA_SERIES,
-      { key: "close", color: "var(--gain)", width: large ? 2.2 : 1.8, labelCurrent: true, split: true },
+      { key: "close", color: "var(--gain)", width: 2.2, labelCurrent: true, split: true },
     ],
     markerKey: "divergence_bear", markerMinGap: 14, arrowSeriesKey: "close",
     arrowMarkers: withCycArrows(sellMarkers(evs, domainStart, true)), pointMarks,
-    eventMarkers: priceMarkers, maxEventRows: large ? hs.evRows : 5,
+    eventMarkers: priceMarkers, maxEventRows: hs.evRows,
     rates: true,
   });
   const uwChart = lineChartSvg(slice, {
     ...common, height: hs.uw, noXAxis: true, eventLabels: false,
     cornerTitle: [{ text: "천정 대비 낙폭", bold: true, color: "var(--text-secondary)" }],
     yFormat: v => Math.round(v * 100) + "%", yCeil: 0, yFloor: -1,
-    series: [{ key: "depth", color: "var(--depth-line)", width: large ? 2.2 : 1.8, labelCurrent: true, area: "zero-grad" }],
+    series: [{ key: "depth", color: "var(--depth-line)", width: 2.2, labelCurrent: true, area: "zero-grad" }],
     // 선택한 사이클: 상승(돌파→천정)=초록, 하락(천정→바닥)=빨강 - 가격 차트 띠·히스토그램 색과 같다.
     highlightSegs: selEv ? [
       ...((selEv.breakout && selEv.breakout < selEv.peak) ? [{ start: selEv.breakout, end: selEv.peak, color: "var(--gain)" }] : []),
@@ -4766,7 +4819,7 @@ function sellDetailContentHtml(t, detail, large, selectedEpisode, availW, fit) {
 
 
 
-// ---- 변경 알림(토스트) · 바뀐 카드 강조 ----
+// ---- 변경 알림(토스트) · 바뀐 단계 강조 ----
 let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -4784,11 +4837,11 @@ function stageSnapshot() {
   return m;
 }
 
-// render() 직후 호출: 단계가 달라진 카드 배지에 잠깐 테두리 펄스 + "이전 → 현재" 문구를 붙이고 바뀐 종목 수를 돌려준다.
+// render() 직후 호출: 단계가 달라진 줄을 잠깐 칠하고 "이전 → 현재"를 보여 준다. 바뀐 종목 수를 돌려준다.
 function markStageChanges(before) {
   let changed = 0;
   DATA.tickers.forEach(t => { if (before[t.symb] !== curStage(t)) changed++; });
-  document.querySelectorAll("#grid .sg-row").forEach(row => {   // 접힘: 줄을 잠깐 칠하고 이름 자리에 "이전 → 현재"
+  document.querySelectorAll("#grid .sg-row").forEach(row => {
     const t = DATA.tickers.find(x => x.symb === row.dataset.symb), nm = row.querySelector(".sg-b");
     if (!t || !nm || before[t.symb] === curStage(t)) return;
     const old = nm.textContent;
@@ -4796,19 +4849,8 @@ function markStageChanges(before) {
     nm.textContent = `${SELL_STAGE_NAME[before[t.symb]]} → ${SELL_STAGE_NAME[curStage(t)]}`;
     setTimeout(() => { row.classList.remove("stage-changed"); nm.textContent = old; }, 2400);
   });
-  document.querySelectorAll("#grid .card").forEach(card => {
-    const t = DATA.tickers.find(x => x.symb === card.dataset.symb);
-    if (!t || before[t.symb] === curStage(t)) return;
-    const badge = card.querySelector(".stage-badge");
-    if (!badge) return;
-    badge.classList.add("stage-changed");
-    badge.insertAdjacentHTML("beforebegin", `<div class="stage-delta">${SELL_STAGE_NAME[before[t.symb]]} → ${SELL_STAGE_NAME[curStage(t)]}</div>`);
-    setTimeout(() => {
-      badge.classList.remove("stage-changed");
-      const d = card.querySelector(".stage-delta");
-      if (d) d.remove();
-    }, 2400);
-  });
+  const pb = paneSymb && isWide() && document.querySelector("#pane-view .stage-badge"), pt = tickerOf(paneSymb);   // 두 칸: 오른쪽 상세의 단계 배지도
+  if (pb && pt && before[paneSymb] !== curStage(pt)) pb.classList.add("stage-changed");
   return changed;
 }
 
@@ -4863,7 +4905,7 @@ function applyModeUI() {
   if (sell && state.sort === "buy") { state.sort = "stage"; document.getElementById("sort-select").value = "stage"; }
 }
 
-// ---- 카드 렌더 ----
+// ---- 종목 요약 ----
 
 function recoveryLineHtml(p, pctFrom) {
   if (!p) return `<div class="recovery-line">베이스라인 데이터 부족(과거 국면 5개 미만) - 신호 계산 생략</div>`;
@@ -4871,12 +4913,10 @@ function recoveryLineHtml(p, pctFrom) {
   return `<div class="recovery-line">${src}과거 낙폭 국면(${p.count}회) 회복기간: ${recoverySpan(p.recovery_days_min, p.recovery_days_median, p.recovery_days_max)}</div>`;
 }
 
-// 카드/전체화면 둘 다 쓰는 통계 요약 블록(사업요약·낙폭게이지·회복기간·배지) -
-// 전체화면 정보란에서는 낙폭 스파크라인만 뺀다(같은 정보를 담은 큰 낙폭 차트가
-// 차트 영역에 이미 있어서 중복).
-function statsBlockHtml(t, opts) {
-  if (isSell()) return sellStatsBlockHtml(t, opts);
-  const skipSpark = opts && opts.skipSpark;
+// 종목 요약 묶음(판단 박스·회사 소개·기간별 흐름·낙폭 위치·회복기간·배지). two = 크게 보기의 두 칸 배치(판단 | 흐름·위치 — 두 칸 높이를 맞춘 묶음).
+// 한 줄기로 쌓이는 곳(접힘·상세 칸·비교 화면)은 순서가 같다.
+function statsBlockHtml(t, two) {
+  if (isSell()) return sellStatsBlockHtml(t, two);
   const biz = t.business_summary ? `<div class="biz-summary">${escapeHtml(t.business_summary)}</div>` : "";
   const gauge = `
     <div class="mini-chart-block">
@@ -4886,49 +4926,11 @@ function statsBlockHtml(t, opts) {
   const recovery = recoveryLineHtml(t.percentiles, t.buy && t.buy.pct_from);
   const badges = `${t.is_record_drawdown ? `<div class="record-badge">${ic("warning")}사상 최대 낙폭</div>` : ""}
     ${t.mdd_alert ? `<div class="mdd-badge">${ic("bell")}${escapeHtml(t.mdd_alert.label)}</div>` : ""}`;
-  // 기간별 흐름(시작→최고·최고→지금·시작→지금)이 낙폭 경로를 숫자로 보여주므로 카드의 1년 낙폭 스파크는 뺐다(같은 경로는 펼친 화면의 큰 낙폭 차트).
-  // 새 데이터가 없는 옛 scores.json에서만 예전 스파크를 그대로 둔다.
   const moves = movesTableHtml(t);
-  const spark = (skipSpark || moves) ? "" : `
-    <div class="mini-chart-block spark-block">
-      <div class="chart-label">낙폭 추이(최근 1년)</div>
-      ${underwaterSparkSvg(t.underwater_spark)}
-    </div>`;
   const tf = `<div class="tf-badges">${timeframeBadgesHtml(t.timeframes)}</div>`;
-  // 크게 보기 요약은 넓은 화면에서 두 묶음(판단·흐름 / 게이지·배지)이 나란히 놓이고, 좁으면 자동으로 세로로 쌓인다.
   const op = buyOpinion(t);
-  if (opts && opts.large) {
-    return `<div class="fs-stats"><div class="stats-col">${op}${biz}${moves}</div><div class="stats-col">${gauge}${recovery}${badges}${tf}</div></div>`;
-  }
-  return `${op}${biz}${moves}${gauge}${recovery}${badges}${spark}${tf}`;
-}
-
-function cardHtml(t) {
-  const pctClass = t.pct_chg >= 0 ? "up" : "down";
-  const pctSign = t.pct_chg >= 0 ? "+" : "";
-  return `
-    ${t.is_new ? '<div class="new-flag">NEW 신호</div><br>' : ""}
-    <div class="card-top">
-      <div class="ticker-block">
-        <div class="symb">${escapeHtml(t.symb)}</div>
-        <div class="name">${escapeHtml(t.name)}</div>
-        <div class="cat-tag">${escapeHtml(catLabel(t.category))}</div>
-      </div>
-      <div class="top-actions">
-        <button type="button" class="btn btn-tint corner-btn" data-action="fullscreen" aria-label="크게 보기" title="크게 보기">${ic("expand")}크게 보기</button>
-        ${stageBadgeHtml(t)}
-      </div>
-    </div>
-    <div class="price-row">
-      <span>${fmtPrice(t)}</span>
-      <span class="pct ${pctClass}">${pctSign}${t.pct_chg.toFixed(2)}%</span>
-      ${ddTextHtml(t) ? `<span class="dd">${ddTextHtml(t)}</span>` : ""}
-    </div>
-    ${statsBlockHtml(t)}
-    <div class="detail">
-      <div class="charts-holder"><div class="chart-loading">카드를 펼치면 차트를 불러옵니다...</div></div>
-    </div>
-  `;
+  if (two) return `<div class="fs-stats"><div class="stats-col">${op}${biz}</div><div class="stats-col">${moves}${gauge}</div></div>${recovery}<div class="fs-badges">${badges}${tf}</div>`;
+  return `<div class="fs-stats"><div class="stats-col">${op}${biz}${moves}</div><div class="stats-col">${gauge}${recovery}${badges}${tf}</div></div>`;
 }
 
 // SPY/QQQ/DIA/SOXX 절대 낙폭 구간 경보(장기 매수 참고용) - 기존 MDD 0~3단계(종목별
@@ -4941,52 +4943,20 @@ function mddAlertTierClass(threshold) {
   return "tier-mild";
 }
 
-function mddAlertBannerHtml(tickers) {
-  const alerting = tickers.filter(t => t.mdd_alert);
-  if (!alerting.length) return "";
-  alerting.sort((a, b) => b.mdd_alert.threshold - a.mdd_alert.threshold);
-  return `
-    <div class="mdd-alert-box">
-      <div class="mdd-alert-title">${ic("bell")}주요 지수 낙폭 경보 - 장기 매수 참고(매도 신호 아님)</div>
-      <div class="mdd-alert-grid">
-        ${alerting.map(t => `
-          <div class="mdd-alert-item ${mddAlertTierClass(t.mdd_alert.threshold)}" data-symb="${escapeHtml(t.symb)}" title="탭하면 ${escapeHtml(t.symb)} 카드로 이동합니다">
-            <span class="mdd-ic">${ic("trend-down")}</span>
-            <span class="mdd-txt">
-              <span class="mdd-main">${escapeHtml(t.symb)} · 낙폭 ${(t.depth * 100).toFixed(1)}%</span>
-              <span class="sub">${escapeHtml(t.mdd_alert.label)}</span>
-            </span>
-            <span class="chev">${ic("chevron")}</span>
-          </div>
-        `).join("")}
-      </div>
-    </div>
-  `;
-}
-
-function bannerHtml(newOnes) {
-  if (!newOnes.length) return '<div class="banner-empty">오늘 신규 알림 대상 없음</div>';
-  return `
-    <div class="banner-title">${ic("bell")}오늘의 신규 알림 (${newOnes.length}개) · 카드를 눌러 자세히 보기</div>
-    <div class="banner-grid">
-      ${newOnes.map(t => `<div class="card banner-card" data-symb="${escapeHtml(t.symb)}">${cardHtml(t)}</div>`).join("")}
-    </div>
-  `;
-}
-
-// ---- 접힘 목록(두 줄) ----
-const onlyNewOn = () => state.onlyNew && isFold() && !isSell();   // NEW는 매수 신호라 매도에서는 거르지 않는다
+// ---- 종목 목록(한 종목 두 줄) — 한 칸·두 칸 화면 공용 ----
+const onlyNewOn = () => state.onlyNew && !isSell();   // NEW는 매수 신호라 매도에서는 거르지 않는다
 // 상장 종류·법인 꼬리표는 줄에서 뺀다("Palantir Technologies Inc. Class A Common Stock" → "Palantir Technologies"). 검색은 원래 이름으로 한다
 function shortName(name) {
   return String(name).replace(/\s+(Class [A-Z]\s+)?Common Stock.*$/i, "").replace(/\s+Class [A-Z]$/i, "").replace(/,?\s+(Inc\.?|Corp\.?|Corporation|Incorporated|Company|Holdings Corporation|NV|& Co\.?,? ?(Inc\.?)?)$/i, "") || name;
 }
 // [굵게, 옆에 작게] — 한국·일본은 숫자 코드보다 이름이 먼저 읽힌다
 function rowTitle(t) { return /^\d/.test(t.symb) ? [t.name, t.symb] : [t.symb, shortName(t.name)]; }
+// 두 칸 화면의 목록은 폭이 좁아 매도도 짧은 말(낙폭)로 쓴다 — "천정 대비"는 오른쪽 상세에 있다
 function rowStageHtml(t) {
   if (!isSell()) return `${t.stage > 0 ? `<b class="st-${t.stage}">${t.stage}단계</b> ` : ""}낙폭 ${(t.depth * 100).toFixed(1)}%`;
   const s = sellInfo(t);
   if (!s) return "상장 1년 미만";
-  return `${s.stage > 0 && s.tag !== "core" ? `<b class="st-${s.stage}">${SELL_STAGE_NAME[s.stage]}</b> ` : ""}천정 대비 ${(s.depth * 100).toFixed(1)}%`;
+  return `${s.stage > 0 && s.tag !== "core" ? `<b class="st-${s.stage}">${SELL_STAGE_NAME[s.stage]}</b> ` : ""}${isWide() ? "낙폭" : "천정 대비"} ${(s.depth * 100).toFixed(1)}%`;
 }
 function rowHtml(t) {
   const [a, b] = rowTitle(t), s = isSell() ? sellInfo(t) : null;
@@ -5004,14 +4974,14 @@ function rowsHtml(list) {
   list.forEach(t => { const g = groups[groups.length - 1]; if (g && g[0].category === t.category) g.push(t); else groups.push([t]); });
   return groups.length === 1 ? box(list) : groups.map(g => `<div class="sg-head">${escapeHtml(catLabel(g[0].category))}<small>${g.length}</small></div>${box(g)}`).join("");
 }
-// 지수 경보 한 줄 — 누르면 그 종목 크게 보기(구간 이름·설명은 거기와 도움말에 있다)
+// 지수 경보 한 줄 — 누르면 그 종목 상세(구간 이름·설명은 거기와 도움말에 있다)
 function mddAlertLineHtml(tickers) {
   const a = tickers.filter(t => t.mdd_alert).sort((x, y) => y.mdd_alert.threshold - x.mdd_alert.threshold);
   return a.length ? `<div class="mdd-line"><span>${ic("bell")}지수 경보</span>${a.map(t =>
     `<button type="button" class="mdd-f ${mddAlertTierClass(t.mdd_alert.threshold)}" data-symb="${escapeHtml(t.symb)}" title="${escapeHtml(t.mdd_alert.label)}">${escapeHtml(t.symb)} <b>${(t.depth * 100).toFixed(1)}%</b></button>`).join("")}</div>` : "";
 }
 
-// ---- 접힘 ⋯ 메뉴(모양은 풀다운 메뉴 shared/ios-select.js의 .ios-menu, 스와이프 막기도 그 이름으로 걸린다) ----
+// ---- ⋯ 메뉴(모양은 풀다운 메뉴 shared/ios-select.js의 .ios-menu, 스와이프 막기도 그 이름으로 걸린다) ----
 let foldPop = null;
 function closeFoldPop() {
   if (!foldPop) return;
@@ -5023,13 +4993,13 @@ function closeFoldPop() {
 function openMoreMenu() {
   if (foldPop) { closeFoldPop(); return; }
   const el = document.createElement("div"), dim = document.createElement("div"), t0 = performance.now();
-  const themeBtn = document.getElementById("theme-btn");
   el.className = "ios-menu fold-menu"; el.setAttribute("role", "menu"); dim.className = "ios-menu-dim";
   dim.style.background = "rgba(0,0,0,.08)";
   const link = (href, name, t) => `<a class="ios-menu-item" role="menuitem" href="${href}">${ic(name)}<span>${t}</span></a>`;
-  el.innerHTML = link("../", "house", "홈") + link("../portfolio/", "chart-bar", "포트폴리오") + link("../retirement/", "calculator", "현금흐름") + "<hr>"
+  el.innerHTML = link("../", "house", "홈")
+    + (appBar.shown() ? "" : link("../portfolio/", "chart-bar", "포트폴리오") + link("../retirement/", "calculator", "현금흐름")) + "<hr>"   // 상단 바에 이미 보이는 앱 이동은 뺀다
     + `<button type="button" class="ios-menu-item" role="menuitem" data-act="help">${ic("book")}<span>데이터 읽는 법</span></button>`
-    + `<button type="button" class="ios-menu-item" role="menuitemcheckbox" data-act="dark" aria-checked="${themeBtn.getAttribute("aria-checked")}">${ic("moon")}<span>다크 모드</span><b class="sw"></b></button>`;
+    + `<button type="button" class="ios-menu-item" role="menuitemcheckbox" data-act="dark" aria-checked="${theme.dark()}">${ic("moon")}<span>다크 모드</span><b class="sw"></b></button>`;
   document.body.append(dim, el);
   foldPop = { el, dim };
   el.style.pointerEvents = "none"; setTimeout(() => { if (foldPop && foldPop.el === el) el.style.pointerEvents = ""; }, 260);   // 두 번 두드리면 둘째 탭이 막 열린 항목을 누르지 않게
@@ -5037,19 +5007,20 @@ function openMoreMenu() {
     const b = e.target.closest("[data-act]");
     if (!b) return;
     if (b.dataset.act === "help") { closeFoldPop(); setHelpOpen(true); }
-    else { themeBtn.click(); b.setAttribute("aria-checked", themeBtn.getAttribute("aria-checked")); }
+    else { theme.toggle(); b.setAttribute("aria-checked", theme.dark()); }
   });
   dim.addEventListener("click", () => { if (performance.now() - t0 > 300) closeFoldPop(); });
   requestAnimationFrame(() => requestAnimationFrame(() => { dim.classList.add("in"); el.classList.add("in"); }));
 }
-// [매수|매도]는 접힘에서 상단 바로 옮긴다 — 긴 목록을 내려가도 바로 바꿀 수 있고 줄 하나가 준다
-function placeModeSeg() {
-  const seg = document.getElementById("mode-seg"), row = document.querySelector(".meta-row");
-  if (isFold()) document.querySelector(".topbar-inner").insertBefore(seg, document.querySelector(".topbar-actions"));
-  else if (seg.parentNode !== row) row.insertBefore(seg, row.firstChild);
+// 두 칸 화면: 기준일은 상단 바 빈 자리로, 신고가 기준은 정렬 옆으로(위 줄 하나가 준다). 한 칸 화면은 둘이 한 줄(.meta-row)
+function placeParts() {
+  if (EMBED) return;
+  const meta = document.getElementById("meta-line"), lb = document.getElementById("lookback-wrap"), row = document.querySelector(".meta-row");
+  if (isWide()) { document.getElementById("mode-seg").before(meta); document.getElementById("sort-select").before(lb); }
+  else row.append(lb, meta);
 }
-// 접었다 펴면 목록 모양(두 줄 ↔ 카드)이 바뀌므로 다시 그린다
-foldMq.addEventListener("change", () => { if (EMBED) return; closeFoldPop(); state.onlyNew = false; placeModeSeg(); render(); });
+// 접었다 펴거나 돌려서 한 칸 ↔ 두 칸이 바뀌면 다시 그린다(크게 보기가 열려 있으면 그것도)
+wideMq.addEventListener("change", () => { if (EMBED || !DATA) return; closeFoldPop(); placeParts(); paneDrawn = ""; render(); refreshFullscreen(); });
 
 function applyFilters(tickers) {
   const q = state.search.trim().toLowerCase();
@@ -5070,57 +5041,12 @@ function applyFilters(tickers) {
   return list;
 }
 
-// 지수 낙폭 경보를 탭하면 그 종목 카드로 이동한다. 경보는 필터/검색과 무관하게 항상
-// 전체 데이터 기준으로 뜨므로, 지금 걸려있는 필터 때문에 그리드에서 그 종목이 안
-// 보이는 상태일 수 있다 - 검색어를 그 종목 심볼로 세팅하고 나머지 필터(단계/분류)는
-// 초기화해서 무조건 카드가 보이게 만든 뒤 펼치고 스크롤한다.
-function goToTicker(symb) {
-  state.search = symb;
-  state.stage = "all";
-  state.category.clear();
-
-  const searchInput = document.getElementById("ticker-search");
-  if (searchInput) searchInput.value = symb;
-  document.querySelectorAll("#filter-stage .chip").forEach(c => c.classList.toggle("active", c.dataset.stage === "all"));
-  updateCategoryChipUI();
-
-  render();
-  if (!EMBED && !fullscreenSymb) openFullscreenFor(symb, null);
-}
-
-// 종목을 누르면 바로 크게 보기. 펼침은 상세 데이터를 받은 뒤 열고(실패하면 카드를 펼쳐 알린다),
-// 접힘은 요약부터 바로 띄우고 차트를 나중에 채운다(휴대폰 회선에서 받는 동안 아무 반응이 없으면 안 눌린 것처럼 보인다).
-async function openFullscreenFor(symb, cardEl) {
-  const fold = isFold();
-  if (fold) {
-    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // 검색 중이면 키보드를 내린다
-    if (!detailCache[symb]) openFullscreen(symb, null);
-  }
-  if (!detailCache[symb]) {
-    try { const r = await fetch(`detail/${symb}.json`, { cache: "no-store" }); if (r.ok) detailCache[symb] = await r.json(); } catch (e) { /* 아래 대체 */ }
-    if (fold) {
-      const box = fullscreenSymb === symb && document.querySelector("#fullscreen-card .fullscreen-charts");
-      if (!box) return;   // 기다리는 동안 닫았거나 다른 종목을 열었다
-      if (detailCache[symb]) renderDetailInto(box, DATA.tickers.find(x => x.symb === symb) || {}, detailCache[symb], true);
-      else box.innerHTML = '<div class="chart-block"><div class="chart-loading">차트를 불러오지 못했습니다. 닫고 다시 눌러 주세요.</div></div>';
-      return;
-    }
-  }
-  if (detailCache[symb]) openFullscreen(symb, detailCache[symb]);
-  else if (cardEl) { cardEl.classList.add("expanded"); ensureDetailCharts(symb, cardEl); }
-}
 let autoFsSymb = null;   // 필터 결과 1종목으로 자동으로 연 종목 — 닫은 뒤 같은 결과로 다시 그려도 또 열지 않는다
 
 function render() {
   if (!DATA) return;
 
-  // 배너("오늘의 신규 알림")도 필터(단계/분류)를 따르게 해서, 예를 들어
-  // "한국지수"를 선택했는데 배너에는 그대로 미국 종목이 계속 보여서
-  // "필터가 안 먹힌다"고 느껴지는 문제를 해결한다.
   const list = applyFilters(DATA.tickers);
-  const fold = isFold();
-  const newOnes = list.filter(t => t.is_new);
-  document.getElementById("banner").innerHTML = isSell() || fold ? "" : bannerHtml(newOnes);   // 접힘은 아래 NEW 칩으로 거른다
   const newChip = document.getElementById("chip-new"), newN = DATA.tickers.filter(t => t.is_new).length;
   newChip.hidden = isSell();
   newChip.querySelector("b").textContent = newN;
@@ -5129,16 +5055,14 @@ function render() {
   newChip.setAttribute("aria-checked", String(onlyNewOn()));
   // 지수 낙폭 경보는 그리드 필터/검색과 무관하게(전체 데이터 기준) 항상 표시 -
   // "지금 시장 전체가 어느 낙폭 구간인지"를 놓치지 않게 하기 위함.
-  document.getElementById("mdd-alert-banner").innerHTML = isSell() ? "" : fold ? mddAlertLineHtml(DATA.tickers) : mddAlertBannerHtml(DATA.tickers);
-  document.querySelectorAll("#mdd-alert-banner .mdd-f").forEach(el => el.addEventListener("click", () => openFullscreenFor(el.dataset.symb, null)));
-  document.querySelectorAll("#mdd-alert-banner .mdd-alert-item").forEach(el => {
-    el.addEventListener("click", () => goToTicker(el.dataset.symb));
-  });
+  document.getElementById("mdd-alert-banner").innerHTML = isSell() ? "" : mddAlertLineHtml(DATA.tickers);
+  document.querySelectorAll("#mdd-alert-banner .mdd-f").forEach(el => el.addEventListener("click", () => openTicker(el.dataset.symb, true)));
 
   const filterActive = state.stage !== "all" || state.category.size > 0 || state.search.trim() !== "" || onlyNewOn();
   const countEl = document.getElementById("grid-count");
   countEl.innerHTML = (filterActive
-    ? `${ic("check-circle")}<span>필터 적용 · ${list.length}종목 (전체 ${DATA.tickers.length}종목)`
+    ? isWide() ? `${ic("check-circle")}<span>${list.length} / 전체 ${DATA.tickers.length}종목`   // 목록 칸은 좁다 — 거르는 중임은 위 칩과 ✓가 말한다
+      : `${ic("check-circle")}<span>필터 적용 · ${list.length}종목 (전체 ${DATA.tickers.length}종목)`
     : `<span>전체 ${list.length}종목`) + `</span>`;   // 정렬 기준은 바로 옆 정렬 선택이 보여준다
   // 뭔가 바뀔 때마다 잠깐 강조색으로 반짝여서 "적용됐다"는 걸 눈에 띄게 함.
   countEl.classList.remove("flash");
@@ -5148,45 +5072,23 @@ function render() {
   grid.classList.remove("grouped");
   if (!list.length) {
     grid.innerHTML = '<div class="empty-state">선택한 조건에 맞는 종목이 없습니다.</div>';
-  } else if (fold) {
+  } else {
     grid.innerHTML = rowsHtml(list);
     grid.classList.toggle("grouped", !!grid.querySelector(".sg-head"));
-    grid.querySelectorAll(".sg-row").forEach(el => el.addEventListener("click", () => openFullscreenFor(el.dataset.symb, null)));
-  } else {
-    grid.innerHTML = list.map(t => `<div class="card" data-symb="${escapeHtml(t.symb)}">${cardHtml(t)}</div>`).join("");
+    grid.querySelectorAll(".sg-row").forEach(el => el.addEventListener("click", () => openTicker(el.dataset.symb)));
   }
+  syncPane(list, filterActive);
 
-  document.querySelectorAll("#banner .card, #grid .card").forEach(el => {
-    el.addEventListener("click", (e) => {
-      // 카드 안 버튼·링크·스위치(근거 보기 등)는 제 동작만
-      if (e.target.closest("button, a, select, input, label, summary, [role='switch'], .op-notes-sw")) return;
-      openFullscreenFor(el.dataset.symb, el);
-    });
-    const cornerBtn = el.querySelector('[data-action="fullscreen"]');
-    if (cornerBtn) {
-      cornerBtn.addEventListener("click", async (e) => {
-        // 카드 전체의 펼치기/접기 클릭으로 버블링되지 않게 막는다 - 안 그러면
-        // "크게 보기"를 누르자마자 카드가 접혀버리는 것처럼 보인다.
-        e.stopPropagation();
-        const symb = el.dataset.symb;
-        if (!detailCache[symb]) {
-          el.classList.add("expanded");
-          await ensureDetailCharts(symb, el);
-        }
-        if (detailCache[symb]) openFullscreen(symb, detailCache[symb]);
-        flashFeedback(cornerBtn);
-      });
-    }
-  });
-
-  // 필터(검색·단계·분류) 결과가 한 종목이면 바로 크게 보기
-  if (list.length === 1 && filterActive && !EMBED) {
+  // 한 칸 화면: 필터(검색·단계·분류) 결과가 한 종목이면 바로 크게 보기(두 칸 화면은 syncPane이 오른쪽에 띄운다)
+  if (list.length === 1 && filterActive && isFold()) {
     if (!fullscreenSymb && autoFsSymb !== list[0].symb) {
       autoFsSymb = list[0].symb;
-      openFullscreenFor(list[0].symb, document.querySelector(`#grid .card[data-symb="${CSS.escape(list[0].symb)}"]`));
+      openFullscreenFor(list[0].symb);
     }
   } else autoFsSymb = null;
 }
+// 종목을 눌렀을 때: 두 칸 화면은 오른쪽 상세, 한 칸 화면은 크게 보기
+function openTicker(symb, reveal) { if (isWide()) showInPane(symb, reveal); else openFullscreenFor(symb); }
 
 // 도움말: 매수/매도 패널 전환. 열 때는 항상 지금 화면 모드의 패널로 시작하고, 위 토글로 언제든 바꿀 수 있다.
 function setHelpPane(mode) {
@@ -5194,15 +5096,14 @@ function setHelpPane(mode) {
   document.querySelectorAll("#help-seg .chip").forEach(c => c.classList.toggle("active", c.dataset.pane === mode));
 }
 
-// 도움말 인라인 패널 열기/닫기(버튼 토글). 열 때는 지금 화면 모드의 패널로 시작하고 패널 위치로 스크롤한다.
+// 도움말 인라인 패널 열기/닫기(⋯ 메뉴에서 연다). 열 때는 지금 화면 모드의 패널로 시작하고 패널 위치로 스크롤한다.
 function setHelpOpen(open) {
   const ov = document.getElementById("help-overlay");
-  const btn = document.getElementById("help-btn");
   ov.classList.toggle("open", open);
   document.body.classList.toggle("help-open", open);
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
   if (open) {
     setHelpPane(state.mode);
+    ov.scrollTop = 0;   // 두 칸 화면은 도움말 안에서 스크롤한다
     ov.scrollIntoView({ block: "start" });
     window.scrollBy(0, -60);
   }
@@ -5210,7 +5111,6 @@ function setHelpOpen(open) {
 
 function wireHelp() {
   const isOpen = () => document.getElementById("help-overlay").classList.contains("open");
-  document.getElementById("help-btn").addEventListener("click", () => setHelpOpen(!isOpen()));
   document.getElementById("help-close").addEventListener("click", () => setHelpOpen(false));
   document.getElementById("help-back").addEventListener("click", () => { setHelpOpen(false); window.scrollTo(0, 0); });
   document.querySelectorAll("#help-seg .chip").forEach(chip => {
@@ -5250,7 +5150,7 @@ function wireToolbar() {
     state.lookback = e.target.value;
     try { localStorage.setItem("kis-lookback", state.lookback); } catch (err) { /* 무시 */ }
     render();
-    // 선택이 끝나면 포커스를 풀어 파란 외곽선이 계속 남지 않게 하고, 무엇이 바뀌었는지 알린다(토스트 + 바뀐 카드 펄스).
+    // 선택이 끝나면 포커스를 풀어 파란 외곽선이 계속 남지 않게 하고, 무엇이 바뀌었는지 알린다(토스트 + 바뀐 줄 강조).
     e.target.blur();
     const changed = markStageChanges(before);
     showToast(`신고가 기준 ${prevLabel} → ${LOOKBACK_LABELS[state.lookback]} · ${changed ? changed + "종목 단계 변경" : "단계 변경 없음"}`);
@@ -5261,6 +5161,7 @@ function wireToolbar() {
       chip.classList.add("active");
       state.stage = chip.dataset.stage;
       render();
+      listTop();
     });
   });
   // 분류(지수/종목) 칩은 다중선택 - "전체"는 선택 초기화, 나머지는 각각 켜고 끌 수 있다.
@@ -5273,26 +5174,32 @@ function wireToolbar() {
       updateCategoryChipUI();
       flashFeedback(chip);
       render();
+      listTop();
     });
   });
-  // 접힘: 새 알림만 보기(펼침의 "오늘의 신규 알림" 카드 자리)
+  // 새 알림만 보기
   document.getElementById("chip-new").addEventListener("click", (e) => {
     if (!state.onlyNew && e.currentTarget.classList.contains("none")) { showToast("오늘 새 알림이 없습니다"); return; }
     state.onlyNew = !state.onlyNew;
     flashFeedback(e.currentTarget);
     render();
+    listTop();
   });
   document.getElementById("more-btn").addEventListener("click", openMoreMenu);
   document.getElementById("sort-select").addEventListener("change", (e) => {
     state.sort = e.target.value;
     render(); // grid-count가 매 render()마다 알아서 반짝여서 "적용됨"을 알려줌
+    listTop();
     e.target.blur(); // 선택 후 파란 포커스 외곽선이 남지 않게
   });
   document.getElementById("ticker-search").addEventListener("input", (e) => {
     state.search = e.target.value;
     render();
+    listTop();
   });
 }
+// 두 칸 화면: 거르거나 정렬을 바꾸면 목록 칸을 맨 위로(매수↔매도는 같은 자리에서 비교하도록 그대로 둔다)
+function listTop() { if (isWide()) document.getElementById("pane-list").scrollTop = 0; }
 
 async function init() {
   try {
@@ -5302,7 +5209,7 @@ async function init() {
   } catch (e) { /* 저장값 없이 기본(매수/52주)으로 */ }
   if (EMBED && (URLQ.get("mode") === "buy" || URLQ.get("mode") === "sell")) state.mode = URLQ.get("mode");
   renderCategoryChips();
-  placeModeSeg();
+  placeParts();
   wireToolbar();
   applyModeUI();
   wireHelp();
@@ -5320,6 +5227,7 @@ async function init() {
       "평일 미국장 마감 직후(한국시간 06시대, 서머타임 05시대) 자동 갱신, 미국 확정 종가로 10:30(서머타임 09:30) 한 번 더 · 조회 전용 시스템(자동매매 없음) · " +
       "MDD/RSI/MFI/다이버전스는 참고 지표이며 최종 매수판단은 사용자가 직접 합니다";
     render();
+    if (isWide()) markPaneRow(true);
     if (EMBED) { await embedOpen(URLQ.get("symb") || ""); postParent({ type: "kis:ready", symb: fullscreenSymb || URLQ.get("symb"), mode: state.mode }); }
     else {
       await reopenFromReturn();
@@ -5329,41 +5237,26 @@ async function init() {
     document.getElementById("meta-line").textContent = "데이터 로드 실패";
     document.getElementById("grid").innerHTML =
       `<div class="empty-state">scores.json을 불러오지 못했습니다.<br>${e.message}</div>`;
+    document.querySelector(".panes").classList.add("failed");
   }
 }
 
-// 상단 바 버튼(홈·포트폴리오·현금흐름·데이터 읽는 법): 눌린 모습(작아지며 어두워짐)이 보이도록 동작을 150ms 늦춘다.
-// 누르자마자 페이지가 이동하거나 창이 열려 버리면 눌린 모습이 그려지기도 전에 사라진다(현금흐름 화면 shared/icons.js와
-// 같은 방식). Ctrl/Cmd/Shift/중간 클릭, 새 탭 링크는 지연 없이 브라우저 기본 동작에 맡긴다.
-// 라이트/다크 토글 - 처음엔 기기(시스템) 설정을 따르고, 버튼을 누르면 반대 모드로 바뀌며 이 기기에 저장돼 다음에도 유지된다.
-// 색은 전부 CSS 변수라 차트를 다시 그릴 필요 없이 즉시 바뀐다. 아이콘/이름은 "누르면 바뀔 모드"를 보여준다.
-(function wireTheme() {
-  const btn = document.getElementById("theme-btn");
-  const root = document.documentElement;
-  const mq = window.matchMedia("(prefers-color-scheme: dark)");
-  const current = () => root.dataset.theme || (mq.matches ? "dark" : "light");
-  function paint() {
-    const dark = current() === "dark";
-    btn.setAttribute("aria-checked", dark ? "true" : "false");
-    // 라이트 = 초승달(누르면 다크), 다크 = 햇살(누르면 라이트)
-    btn.querySelector("svg").innerHTML = dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
-    btn.title = dark ? "라이트 모드로 전환" : "다크 모드로 전환"; btn.setAttribute("aria-label", btn.title);
-  }
-  btn.addEventListener("click", () => {
-    root.dataset.theme = current() === "dark" ? "light" : "dark";
-    try { localStorage.setItem("kis-theme", root.dataset.theme); } catch (e) { /* 저장 불가(비공개 창 등)여도 이번 화면에서는 바뀐다 */ }
-    paint();
-  });
+// 다크 모드(⋯ 메뉴의 스위치) — 처음엔 기기(시스템) 설정을 따르고, 바꾸면 이 기기에 저장돼 모든 화면에 적용된다(kis-theme 키 공유).
+// 색은 전부 CSS 변수라 차트를 다시 그릴 필요 없이 즉시 바뀐다.
+const theme = (() => {
+  const root = document.documentElement, mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const dark = () => (root.dataset.theme || (mq.matches ? "dark" : "light")) === "dark";
   // 다른 화면(포트폴리오·현금흐름·홈)에서 바꾼 모드를 즉시 반영
   window.addEventListener("storage", (e) => {
-    if (e.key === "kis-theme" && (e.newValue === "dark" || e.newValue === "light")) { root.dataset.theme = e.newValue; paint(); }
+    if (e.key === "kis-theme" && (e.newValue === "dark" || e.newValue === "light")) root.dataset.theme = e.newValue;
   });
-  mq.addEventListener("change", paint);
-  paint();
+  return { dark, toggle() {
+    root.dataset.theme = dark() ? "light" : "dark";
+    try { localStorage.setItem("kis-theme", root.dataset.theme); } catch (e) { /* 저장 불가(비공개 창 등)여도 이번 화면에서는 바뀐다 */ }
+  } };
 })();
 
-// 알아두실 점 스위치: 문서 캡처 단계에서 받아 카드 펼침·크게 보기 클릭으로 번지지 않게 막고,
-// 같은 종목 박스(그리드·신규 알림 배너·크게 보기)를 함께 맞춘다. 켠 종목은 NOTES_OPEN에만 둔다(저장 안 함).
+// 알아두실 점 스위치: 문서 캡처 단계에서 받아 같은 종목 박스(상세 칸·크게 보기)를 함께 맞춘다. 켠 종목은 NOTES_OPEN에만 둔다(저장 안 함).
 (function wireNotesSwitch() {
   document.addEventListener("click", (e) => {
     const sw = e.target.closest && e.target.closest(".op-notes-sw");
@@ -5383,19 +5276,18 @@ async function init() {
   }, true);
 })();
 
+// 상단 바 버튼: 눌린 모습(작아지며 어두워짐)이 보이도록 동작을 150ms 늦춘다(현금흐름 화면 shared/icons.js와 같은 방식).
 (function wireTopbarPress() {
   const PRESS_DELAY = 150;
   document.addEventListener("click", (e) => {
-    const el = e.target.closest && e.target.closest(".topbar .btn, .meta-row .btn");
+    const el = e.target.closest && e.target.closest(".topbar .btn");
     if (!el) return;
     if (el.__pressReplay) { el.__pressReplay = false; return; }
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (el.tagName === "A" && el.target && el.target !== "_self") return;
     e.preventDefault(); e.stopPropagation();
     el.classList.add("pressed-flash");
     setTimeout(() => {
       el.classList.remove("pressed-flash");
-      if (el.tagName === "A") { window.location.href = el.href; return; }
       el.__pressReplay = true; el.click(); el.__pressReplay = false;
     }, PRESS_DELAY);
   }, true);
