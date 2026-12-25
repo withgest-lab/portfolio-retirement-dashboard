@@ -90,6 +90,7 @@ async function grid(browser, o, app, logs) {
     let t0 = 0, k0 = 0;
     for (let si = 0; si < steps.length; si++) {
       const st = steps[si], name = st.filter(Boolean).join('/');
+      if (o.part && si % o.part[1] !== o.part[0]) continue;   // --part 0/3: 화면을 셋으로 나눈 첫 몫(동시에 돌려 시간을 줄일 때)
       if (o.only && !name.startsWith(o.only)) continue;   // --only: 바꾼 화면만(부분 검증)
       await goStep(page, st); await sleep(app === 'retirement' && st[1] === 'tb-risk' ? 2500 : 500);
       // 가로로 밀리는 영역(표 감싸개 등)이 있으면 그 위의 스와이프는 영역 스크롤에 먼저 쓰여 한 번에 안 넘어간다 → 모든 폭에서 0이어야 한다
@@ -234,6 +235,10 @@ async function cases(browser, o, app, logs) {
     check('pf384 세로 끌기 → 세로 스크롤만', v > 50 && (await cur(page)) === 'portfolio', 'scrollTop=' + v);
     await drag(cdp, 250, 600, -70, -150, 250);
     check('pf384 대각선(가로 70·세로 150) → 그대로', (await cur(page)) === 'portfolio', await cur(page));
+    // 접힘 전용 ⋯ 메뉴·행 시트(DESIGN_GUIDELINES 34절): 시트 위에서도, 그 뒤 어두운 바탕에서도 뒤 화면이 넘어가지 않아야 한다
+    await overlayCase(page, cdp, 'pf384 ⋯ 더보기 메뉴', () => openMoreMenu(), '.fold-menu', () => closeFoldPop());
+    await overlayCase(page, cdp, 'pf384 보유종목 행 시트', () => openHoldingSheet(assets[0].id), '.row-sheet', () => closeFoldPop());
+    await overlayCase(page, cdp, 'pf384 행 시트 뒤 어두운 바탕', () => openHoldingSheet(assets[0].id), '.ios-menu-dim', () => closeFoldPop(), -150, [250, 160]);
     await ctx.close();
   }
   if (app === 'retirement') {
@@ -286,9 +291,9 @@ async function cases(browser, o, app, logs) {
 async function main() {
   const args = process.argv.slice(2);
   const val = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-  const flagVals = new Set(['--base', '--vps', '--only'].map(k => args.indexOf(k)).filter(n => n >= 0).map(n => n + 1));   // 플래그 값 자리(예: --only portfolio)는 앱 이름이 아니다
+  const flagVals = new Set(['--base', '--vps', '--only', '--part'].map(k => args.indexOf(k)).filter(n => n >= 0).map(n => n + 1));   // 플래그 값 자리(예: --only portfolio)는 앱 이름이 아니다
   const which = args.find((a, n) => !a.startsWith('--') && !flagVals.has(n)) || 'all';
-  const o = { only: val('--only'), base: (val('--base') || 'http://localhost:4173/').replace(/\/?$/, '/'), vps: val('--vps') ? val('--vps').split(',').map(s => s.split('x').map(Number)) : args.includes('--quick') ? QUICK_VPS : FULL_VPS };
+  const o = { only: val('--only'), part: val('--part') && val('--part').split('/').map(Number), base: (val('--base') || 'http://localhost:4173/').replace(/\/?$/, '/'), vps: val('--vps') ? val('--vps').split(',').map(s => s.split('x').map(Number)) : args.includes('--quick') ? QUICK_VPS : FULL_VPS };
   const doGrid = !args.includes('--cases'), doCases = !args.includes('--grid');
   const apps = which === 'all' ? Object.keys(APPS) : [which];
   const browser = await chromium.launch();

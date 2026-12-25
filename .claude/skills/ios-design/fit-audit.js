@@ -4,6 +4,7 @@
 //   node .claude/skills/ios-design/fit-audit.js retirement            # 현금흐름 4탭(1·2단계 설계/결과/세금 상식) + 결과 보기 6종(연 현금흐름·연 자산 흐름·요약·건보료 예상·근거·위기 점검&부족 대책, 자동 설계 확정 경로 포함)
 //   node .claude/skills/ios-design/fit-audit.js portfolio --seed      # 포트폴리오 전 화면(가상 데이터 25종목·매매 60건·스냅샷 30개를 심어서)
 //   node .claude/skills/ios-design/fit-audit.js home | signals | all
+//   --vps 750x832,412x860: 그 크기만(뷰포트를 나눠 동시에 돌릴 때. 접힘 동작 비교는 750x832가 함께 있어야 한다)
 //   옵션: --folded(접힘 384·412 추가: 가로 넘침 + 글자 겹침 0) --boxes(입력 박스 통일 검사 추가) --base http://localhost:4173/ --extra(이전 검증 폭 904/1003 등 7개 추가)
 // 사용(코드):  const fa = require('<이 파일>');  console.log(await fa.measureFit(page));  console.log(await fa.measureBoxes(page));
 //
@@ -14,6 +15,8 @@
 //   ④ 입력 박스 통일(--boxes): 같은 줄 컨트롤 높이 차 ≤ 1px, 높이 종류 ≤ 2, 폭 종류 ≤ 3, 어긋난 왼쪽 선(2~12px 차) 0
 //   ⑤ 겹침·두 줄(--boxes, DESIGN_GUIDELINES 22절): 같은 행의 입력·선택·단위(세·만·%)·라벨 사각형이 1px 넘게 겹침 0, 라벨·단위가 두 줄로 꺾임 0, 입력 값이 칸 밖으로 잘림 0
 //   ⑥ 글자 겹침(--boxes 또는 --folded, 모든 폭): 화면에 보이는 글자 줄 사각형끼리 겹침 0 — 카드 밖으로 삐져나온 글자·축소 사슬로 서로 눌린 글자를 잡는다(2026-10-10 시뮬레이션 접힘 사고 재발 방지)
+//   ⑦ 접힘이 주 화면(--folded, FOLD_DONE에 든 앱 — DESIGN_GUIDELINES 34절): 글자 10.5px 이상(예외 FOLD_SMALL_OK), 누르는 요소 높이 28px 이상,
+//      펼침 750×832에서 보이는 버튼·링크·선택칸은 접힘에서도 화면·⋯ 메뉴·행 시트 중 한 곳에 반드시 있다(이름으로 비교)
 // 예외(내용이 본질적으로 긴 화면): LONG 목록 — 가로 넘침 0만 검사. 접힘은 가로 0 + 글자 겹침 0.
 
 const MAX_BLANK = 20;
@@ -152,6 +155,46 @@ const IN_PAGE_TEXTOVERLAP = () => {
 };
 async function measureOverlap(page) { return page.evaluate(IN_PAGE_TEXTOVERLAP); }
 
+// ⑦ 접힘 전용 검사
+const FOLD_DONE = new Set(['portfolio']);   // 접힘 개편을 마친 앱 — 매매전략·현금흐름은 개편하면서 추가한다
+const FOLD_SMALL_OK = '.hold-mkt, .vbar-xaxis, .vbar-value, .fi-bar-cap, .fi-guide, .fi-m';   // 시장지표 8칸(사용자 요청)·차트 축 글자
+const IN_PAGE_SMALL = okSel => {
+  const small = {}, low = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const t = n.textContent.trim(), el = n.parentElement;
+    if (!t || !el || el.closest('script,style,option') || el.closest(okSel) || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
+    const f = parseFloat(getComputedStyle(el).fontSize);
+    if (f < 10.45) { const k = (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : el.tagName.toLowerCase()) + ' ' + f + 'px'; (small[k] = small[k] || []).push(t.slice(0, 10)); }
+  }
+  document.querySelectorAll('button,a[href],select,[role=switch]').forEach(e => {
+    const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || getComputedStyle(e).visibility === 'hidden' || r.height >= 27.5) return;
+    if (getComputedStyle(e, '::after').position === 'absolute' && parseFloat(getComputedStyle(e, '::after').top) < 0) return;   // 누르는 범위를 ::after로 넓힌 작은 아이콘(ⓘ)
+    const k = (e.id || e.className || e.tagName) + ' ' + Math.round(r.height) + 'px'; low[k] = (low[k] || 0) + 1;
+  });
+  return { small: Object.entries(small).map(([k, v]) => k + '×' + v.length + '(' + v[0] + ')'), low: Object.entries(low).map(([k, v]) => k + '×' + v) };
+};
+const measureFoldSmall = page => page.evaluate(IN_PAGE_SMALL, FOLD_SMALL_OK);
+const judgeFoldSmall = m => (m.small.length ? ['작은 글자 ' + m.small.slice(0, 5).join(', ')] : []).concat(m.low.length ? ['낮은 버튼 ' + m.low.slice(0, 5).join(', ')] : []);
+// 화면에 보이는 "할 수 있는 일"의 이름들. 숫자는 빼고 비교한다(건수·금액이 달라도 같은 동작)
+const IN_PAGE_ACTIONS = () => [...new Set([...document.querySelectorAll('button,a[href],select,[role=button],[role=switch]')]
+  .filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; })
+  .map(e => (e.tagName === 'SELECT' ? 'select:' + e.id : e.getAttribute('aria-label') || e.textContent.trim() || e.title || '').replace(/[\d.,%]+/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean))];
+// 접힘에서 이름이 다른 같은 동작
+const FOLD_ALIAS = { '종목별 가격 차트': '가격 차트 · 이력', '다크 모드로 전환': '다크 모드', '라이트 모드로 전환': '다크 모드' };
+const measureActions = async (page, folded) => {
+  const out = await page.evaluate(IN_PAGE_ACTIONS);
+  if (!folded) return out;
+  // ⋯ 메뉴와 첫 행 시트를 실제로 열어 그 안의 동작도 센다
+  for (const open of [() => typeof openMoreMenu === 'function' && openMoreMenu(), () => { const r = document.querySelector('.page.active tbody tr[onclick*="Sheet("]'); if (r) r.click(); }]) {
+    await page.evaluate(open); await page.waitForTimeout(350);
+    out.push(...await page.evaluate(() => [...document.querySelectorAll('.ios-menu .ios-menu-item, .ios-menu .btn')].map(e => e.textContent.replace(/\s+/g, ' ').trim())));
+    await page.evaluate(() => typeof closeFoldPop === 'function' && closeFoldPop()); await page.waitForTimeout(250);
+  }
+  return out;
+};
+const missingActions = (wide, fold) => wide.map(x => FOLD_ALIAS[x] || x).filter(x => !fold.includes(x));
+
 const judgeFit = (m, isLong) => {
   const f = [];
   if (m.hS > 0) f.push('가로 넘침 ' + m.hS);
@@ -252,11 +295,12 @@ const SCREENS = {
 };
 
 async function sweep(browser, preset, o) {
-  const cfg = SCREENS[preset], rows = [];
+  const cfg = SCREENS[preset], rows = [], wideActs = {};   // wideActs: 펼침에서 되는 동작(화면별) — 접힘과 비교
   const vps = VIEWPORTS.concat(o.extra ? EXTRA : []);
-  for (const [w, h] of vps.concat(o.folded ? FOLDEDS : [])) {
+  for (const [w, h] of vps.concat(o.folded ? FOLDEDS : []).filter(v => !o.vps || o.vps.includes(v.join('x')))) {
     const folded = w < 600;
     const page = await browser.newPage({ viewport: { width: w, height: h } });
+    if (o.folded && o.seed) await page.route(/^https?:/, r => /localhost|127\.0\.0\.1|jsdelivr|cdnjs|gstatic|googleapis/.test(new URL(r.request().url()).host) ? r.continue() : r.abort());   // 동작 비교는 시세·배당 응답에 따라 버튼이 달라지지 않게 바깥 요청을 막고 한다
     await page.goto(o.base + cfg.base, { waitUntil: 'load' });
     if (o.seed && cfg.seed) await page.evaluate(m => { try { Object.keys(m).forEach(k => localStorage.setItem(k, JSON.stringify(m[k]))); } catch (e) {} }, seedAll());
     else if (preset === 'retirement') await page.evaluate(s => { try { localStorage.clear(); localStorage.setItem('retirement_dashboard_v1', JSON.stringify(s)); } catch (e) {} }, o.big ? seedRetirementBig() : seedRetirement());
@@ -279,6 +323,10 @@ async function sweep(browser, preset, o) {
       if (o.boxes && !folded) { boxes = await measureBoxes(page); fails.push(...judgeBoxes(boxes)); }
       else if (o.big && folded) { const c = (await measureBoxes(page)).clipped; if (c.length) fails.push('잘림 ' + c.slice(0, 4).join(',')); }   // 접힘은 폭·정렬 판정 없이 잘림만
       if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)));
+      if (o.folded && FOLD_DONE.has(preset)) {
+        if (!folded) { if (!wideActs[name]) wideActs[name] = await measureActions(page, false); }
+        else { fails.push(...judgeFoldSmall(await measureFoldSmall(page))); const miss = wideActs[name] ? missingActions(wideActs[name], await measureActions(page, true)) : []; if (miss.length) fails.push('접힘에 없는 동작 ' + miss.slice(0, 6).join(', ')); }
+      }
       rows.push({ vp: w + '×' + h, name, fit, boxes, fails, isLong });
     }
     await page.close();
@@ -290,7 +338,7 @@ async function main() {
   const args = process.argv.slice(2);
   const preset = args.find(a => !a.startsWith('--')) || 'retirement';
   const val = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-  const o = { boxes: args.includes('--boxes'), extra: args.includes('--extra'), seed: args.includes('--seed'), folded: args.includes('--folded'), big: args.includes('--big'), base: (val('--base') || 'http://localhost:4173/').replace(/\/?$/, '/') };
+  const o = { boxes: args.includes('--boxes'), extra: args.includes('--extra'), seed: args.includes('--seed'), folded: args.includes('--folded'), big: args.includes('--big'), vps: val('--vps') && val('--vps').split(','), base: (val('--base') || 'http://localhost:4173/').replace(/\/?$/, '/') };
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const presets = preset === 'all' ? Object.keys(SCREENS) : [preset];
@@ -309,5 +357,5 @@ async function main() {
   process.exit(bad ? 1 : 0);
 }
 
-module.exports = { measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
+module.exports = { measureFoldSmall, judgeFoldSmall, measureActions, missingActions, measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(2); });
