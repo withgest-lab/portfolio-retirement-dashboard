@@ -300,7 +300,7 @@ async function sweep(browser, preset, o) {
   for (const [w, h] of vps.concat(o.folded ? FOLDEDS : []).filter(v => !o.vps || o.vps.includes(v.join('x')))) {
     const folded = w < 600;
     const page = await browser.newPage({ viewport: { width: w, height: h } });
-    if (o.folded && o.seed) await page.route(/^https?:/, r => /localhost|127\.0\.0\.1|jsdelivr|cdnjs|gstatic|googleapis/.test(new URL(r.request().url()).host) ? r.continue() : r.abort());   // 동작 비교는 시세·배당 응답에 따라 버튼이 달라지지 않게 바깥 요청을 막고 한다
+    if (o.folded && o.seed) await page.route(/^https?:/, r => { const h = new URL(r.request().url()).host; return h === new URL(o.base).host || /localhost|127\.0\.0\.1|jsdelivr|cdnjs|gstatic|googleapis/.test(h) ? r.continue() : r.abort(); });   // 동작 비교는 시세·배당 응답에 따라 버튼이 달라지지 않게 바깥 요청을 막고 한다(검사 주소 자신은 허용 — --base 배포 URL)
     await page.goto(o.base + cfg.base, { waitUntil: 'load' });
     if (o.seed && cfg.seed) await page.evaluate(m => { try { Object.keys(m).forEach(k => localStorage.setItem(k, JSON.stringify(m[k]))); } catch (e) {} }, seedAll());
     else if (preset === 'retirement') await page.evaluate(s => { try { localStorage.clear(); localStorage.setItem('retirement_dashboard_v1', JSON.stringify(s)); } catch (e) {} }, o.big ? seedRetirementBig() : seedRetirement());
