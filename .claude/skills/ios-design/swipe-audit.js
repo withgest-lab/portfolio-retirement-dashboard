@@ -313,7 +313,7 @@ async function cases(browser, o, app, logs) {
     await f.page.evaluate(() => swipeTabs._cfg.go(['buy', ''])); await sleep(400);
     await overlayCase(f.page, f.cdp, 'sig384 ⋯ 더보기 메뉴', () => openMoreMenu(), '.ios-menu.in', () => closeFoldPop(), -150, [290, 200]);
     await overlayCase(f.page, f.cdp, 'sig384 줄을 눌러 연 크게 보기', async () => { document.querySelector('#grid .sg-row').click(); for (let i = 0; i < 40 && !document.querySelector('#fullscreen-card svg.detail-chart'); i++) await new Promise(r => setTimeout(r, 250)); }, '#fullscreen-backdrop', () => closeFullscreen(), -150, [190, 420]);
-    // 크게 보기 안 차트: [일|주|월]·FOMC 화살표 줄이 탭을 받고, 그 위에서 시작한 밀기는 아무것도 바꾸지 않는다.
+    // 크게 보기 안 차트: [일/주/월]·FOMC 화살표 줄이 탭을 받고, 그 위에서 시작한 밀기는 아무것도 바꾸지 않는다.
     // 새 페이지에서 한다 — CDP로 민 다음의 첫 탭은 빈 페이지에서도 click이 안 나온다(브라우저 흉내의 특성, 앱 문제가 아님)
     await f.ctx.close();
     const g = await openPage(browser, o, app, 384, 800, []);
@@ -338,7 +338,23 @@ async function cases(browser, o, app, logs) {
       await drag(g.cdp, oPt[0], oPt[1], -140, 0); await sleep(300);
       check('sig384 RSI·MFI 칸 위에서 옆으로 밀기 → 그대로', (await oscSt()) === 'monthly//buy', await oscSt());
     }
+    // 히스토그램 막대를 누르면 맨 아래 설명만 바뀌고 네 그림의 높이는 그대로, 다시 누르면 원래 설명
     await g.ctx.close();
+    const k = await openPage(browser, o, app, 384, 800, []);
+    await k.page.evaluate(() => { document.querySelector('#grid .sg-row').click(); });
+    await k.page.waitForSelector('#fullscreen-card .hist-bar', { state: 'attached', timeout: 20000 }).catch(() => {});
+    await sleep(500);
+    const hSt = () => k.page.evaluate(() => { const c = document.querySelector('#fullscreen-card'); return [[...c.querySelectorAll('.chart-stack svg.detail-chart')].map(s => Math.round(s.getBoundingClientRect().height)).join('/'), c.querySelector('.hist-note > div:last-child').innerText.replace(/\s+/g, ' ')]; });
+    const hPt = () => k.page.evaluate(() => { const b = document.querySelector('#fullscreen-card .hist-bar'), r = b.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + Math.min(8, r.height / 2))]; });
+    await k.page.evaluate(() => document.querySelector('#fullscreen-card .stack-hist').scrollIntoView({ block: 'center' })); await sleep(500);
+    const h0 = await hSt(); let hp1 = await hPt();
+    await k.page.touchscreen.tap(hp1[0], hp1[1]); await sleep(400);
+    const h1 = await hSt(); hp1 = await hPt();
+    check('sig384 막대를 누름 → 설명만 바뀌고 그림 높이 그대로', h0[0] === h1[0] && h0[1] !== h1[1], `${h0[0]}→${h1[0]} · ${h1[1].slice(0, 40)}`);
+    await k.page.touchscreen.tap(hp1[0], hp1[1]); await sleep(400);
+    const h2 = await hSt();
+    check('sig384 같은 막대를 다시 누름 → 원래 설명', h2[1] === h0[1] && h2[0] === h0[0], h2[1].slice(0, 40));
+    await k.ctx.close();
   }
   res.forEach(r => logs.push(`  ${r.ok ? '✓' : '✗'} ${r.name}${r.extra ? ' — ' + r.extra : ''}`));
   return res;

@@ -344,25 +344,9 @@
   .chart-loading { font-size: 12px; color: var(--text-muted); padding: 8px 0; }
 
   rect.hist-bar.hist-bar-selected { stroke: var(--hl-sky); stroke-width: 2.5px; }
-  .episode-detail-box-inner {
-    margin-top: 4px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6;
-    color: var(--text-secondary); background: var(--fill); border-radius: 12px;
-  }
-  .episode-detail-box-inner strong { color: var(--text-primary); }
-  .ed-title { font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
-  .ed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 14px; }
-  .ed-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
-  .ed-wide { grid-column: 1 / -1; }
-  .ed-k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-  .ed-v { font-size: 12.5px; line-height: 1.5; }
   .recovery-line { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
   .regime-note { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
   .legend { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 400; color: var(--text-muted); }
-  .hist-now { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 8px; line-height: 1.6; }
-  .hist-now b { color: var(--text-primary); }
-  .hist-now b.up { color: var(--gain); }
-  .hist-now b.down { color: var(--loss); }
-  .card.fullscreen .hist-now { font-size: 13.5px; }
   .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -0.05em; }
   .ma-legend { display: inline-flex; margin-left: 6px; }
   .ma-legend i { width: 12px; height: 2px; border-radius: 1px; background: var(--series-2); vertical-align: 0.25em; }
@@ -436,15 +420,13 @@
     box-shadow: var(--shadow-card); padding: 14px 14px 8px; margin-bottom: 12px;
   }
   .card.fullscreen .chart-label .ttl { font-size: 14px; color: var(--text-primary); }
-  .card.fullscreen .episode-detail-box { margin-bottom: 12px; }
-  .card.fullscreen .episode-detail-box-inner { font-size: 13.5px; }
 
   /* 차트 묶음(기간 탭 + 가격·RSI칸·낙폭·히스토그램): 위아래로 시점을 맞춰 비교하는 한 덩어리라 크게 보기에서 한 장의 카드로,
      안쪽은 헤어라인으로만 나눈다(카드 사이 간격·카드마다 안쪽 여백·제목 줄을 아껴 헤더 아래 한 화면에 들어가게).
      제목은 그래프 안 위쪽 여백에(lineChartSvg opts.cornerTitle), 날짜 글자는 맨 아래 히스토그램에만. */
   .stack-group { margin-bottom: 12px; }
   /* 기간 버튼 = 카드 머리(바꾸는 대상인 아래 그림들과 한 카드) */
-  .stack-tools .period-group { margin: 2px 0 4px; }
+  .stack-tools .period-group { margin: 1px 0 2px; }
   .stack-tools .period-btn { padding: 4px 0; }
   .chart-stack > .chart-block { margin-bottom: 4px; }
   .card.fullscreen .stack-group { scroll-snap-align: start; scroll-margin-top: 52px; }
@@ -453,10 +435,10 @@
   .fullscreen-backdrop { scroll-snap-type: y proximity; }
   .card.fullscreen .chart-stack {
     background: var(--surface-1); border: 0.5px solid var(--hairline); border-radius: var(--radius);
-    box-shadow: var(--shadow-card); padding: 6px 14px 2px;
+    box-shadow: var(--shadow-card); padding: 3px 8px 3px;   /* 좌우 = STACK_PAD — 그림이 넓을수록 좋다 */
   }
   .card.fullscreen .chart-stack > .chart-block {
-    background: none; border: 0; border-radius: 0; box-shadow: none; padding: 2px 0; margin: 0;
+    background: none; border: 0; border-radius: 0; box-shadow: none; padding: 1px 0; margin: 0;
   }
   .card.fullscreen .chart-stack > .chart-block + .chart-block { border-top: 0.5px solid var(--hairline); }
   /* FOMC 화살표를 누르면 나오는 결정 내용 */
@@ -468,31 +450,35 @@
     font-size: 12px; font-weight: 600; line-height: 1.55; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-primary);
   }
   .fomc-tip .more { font-weight: 500; color: var(--text-secondary); }
-  /* RSI·MFI 칸 머리: 이름(선 색 = 범례) + 봉 고르기 */
-  .osc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0; }
-  .osc-head .ttl { font-size: 12px; font-weight: 700; color: var(--text-muted); }
-  .period-group.tf-group { grid-template-columns: repeat(3, 44px); margin: 0; }
-  .tf-group .period-btn { padding: 0; height: 28px; }
-  .hist-head { display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; margin: 2px 0; }
-  .hist-head .legend { gap: 2px 10px; font-size: 11.5px; }
-  .card.fullscreen .hist-head .ttl { font-size: 13px; }
-  .card.fullscreen .hist-head .legend { font-size: 12px; }
-  .hist-head .hist-now { font-weight: 400; color: var(--text-secondary); line-height: 1.45; word-break: keep-all; text-wrap: balance; margin: 0; }
-  .card.fullscreen .hist-head .hist-now { font-size: 13px; }
+  /* 봉 고르기[일/주/월]: RSI·MFI 칸 오른쪽 여백의 빈자리에 작게 세로로. 보이는 폭은 20px, 눌리는 곳은 값 글자 쪽과
+     위아래 그림 여백까지 넓힌 36px × 약 28px — 버튼 때문에 그림 폭·높이를 줄이지 않는다(RAIL_W와 맞춰야 함). */
+  .stack-osc { position: relative; }
+  .tf-rail { position: absolute; z-index: 2; right: 0; top: -6px; bottom: -6px; width: 36px; display: grid; grid-template-rows: repeat(3, 1fr); }
+  .tf-rail::before { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 20px; border-radius: 7px; background: var(--fill); }
+  .tf-btn { position: relative; font: inherit; font-size: 11px; font-weight: 600; line-height: 1; padding: 0; border: 0; background: none; color: var(--text-secondary); cursor: pointer; display: flex; justify-content: flex-end; align-items: center; }
+  .tf-btn > span { width: 16px; margin-right: 2px; height: calc(100% - 6px); max-height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; }
+  .tf-btn:first-child { padding-top: 8px; } .tf-btn:last-child { padding-bottom: 8px; }
+  .tf-btn.active { color: var(--text-primary); }
+  .tf-btn.active > span { background: var(--seg-active); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
+  .tf-btn:active { opacity: 0.6; }
+  .tf-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  /* 묶음의 설명은 맨 아래 한 자리: 이름·범례 + 지금 상태. 막대를 고르면 같은 자리의 글만 바뀐다 —
+     둘을 같은 칸에 겹쳐 두고 하나만 보여(평소 글이 자리를 지킴) 위 그림이 움직이지 않는다. */
+  .hist-note { display: grid; border-top: 0.5px solid var(--hairline); margin-top: 1px; padding-top: 3px; }
+  .hist-note > div { grid-area: 1 / 1; align-self: start; display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 10px; font-size: 12px; line-height: 1.45; color: var(--text-secondary); word-break: keep-all; font-variant-numeric: tabular-nums; }
+  .hist-note > .off { visibility: hidden; }
+  .hist-note .ttl { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+  .hist-note .legend { gap: 1px 10px; font-size: 11.5px; }
+  .hist-note .hist-now { text-wrap: balance; }
+  .card.fullscreen .hist-note > div { font-size: 12.5px; }
+  .card.fullscreen .hist-note .ttl { font-size: 13px; }
+  .card.fullscreen .hist-note .legend { font-size: 12px; }
+  .hist-note b { color: var(--text-primary); }
+  .hist-note b.up { color: var(--gain); }
+  .hist-note b.down { color: var(--loss); }
+  .hist-note b.crit { color: var(--status-crit); }
+  .hist-note .nw { white-space: nowrap; }
   svg.hist-svg { touch-action: manipulation; cursor: pointer; }
-  /* 선택한 국면 설명(회색 박스)도 카드 안 히스토그램 바로 아래 — 선택하면 그 높이까지 넣어 다시 맞춘다 */
-  .chart-stack .episode-detail-box, .card.fullscreen .chart-stack .episode-detail-box { margin: 2px 0 4px; }
-  .chart-stack .episode-detail-box-inner { margin: 0; padding: 7px 12px; line-height: 1.5; word-break: keep-all; }
-  .card.fullscreen .chart-stack .episode-detail-box-inner { font-size: 13px; }
-  .chart-stack .ed-title { margin-bottom: 3px; }
-  /* 매도 사이클 설명(상승·하락 칸)은 카드 안에서 한 줄로 이어 쓴다 — 줄이 모자라면 칸 단위로만 줄바꿈 */
-  .chart-stack .episode-detail-box-inner:has(.ed-grid) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-  .chart-stack .episode-detail-box-inner:has(.ed-grid) .ed-title { margin: 0; }
-  .chart-stack .ed-grid { display: contents; }
-  .chart-stack .ed-cell { flex-direction: row; align-items: baseline; gap: 5px; white-space: nowrap; }
-  .chart-stack .ed-v br { display: none; }
-  .chart-stack .ed-v br + .fwd::before { content: " · "; }
-
   /* 매도 전략 모드 */
   .lookback-wrap { display: flex; align-items: center; gap: 6px; flex: none; font-size: 12.5px; color: var(--text-secondary); }
   .lookback-wrap[hidden] { display: none; }
@@ -531,7 +517,6 @@
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
     100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
   }
-  .episode-detail-box-inner .fwd { color: var(--text-muted); font-weight: 500; }
 
   /* 데이터 읽는 법: 매수/매도 토글 · 보강 신호 카드 */
   .help-tabs { padding: 10px 14px 2px; }
@@ -608,7 +593,7 @@
   .op-strong .op-chip { background: var(--gain); }
   .op-split .op-chip { background: color-mix(in srgb, var(--gain) 16%, transparent); color: var(--gain); }
   .op-hot .op-chip { background: var(--stage-2); }
-  .hist-now .nw, .perf-block .nw { white-space: nowrap; }
+  .perf-block .nw { white-space: nowrap; }
   .op-notes p b { font-weight: 600; }
   /* 알아두실 점: 박스 오른쪽 아래 스위치(포트폴리오 .tgl-banner와 같은 모양, 이름 고정), 켜면 박스 안에 종목별 인사이트 */
   .opinion > .op-foot { flex: 0 0 auto; margin: 7px 0 0 auto; }
@@ -706,7 +691,7 @@
   :is(html.embed, .pane-view) .card.fullscreen .stack-group.snap-stack .stack-price { scroll-margin-top: 0; }
   :is(html.embed, .pane-view) .card.fullscreen .stack-group { scroll-margin-top: 0; border-bottom: 0.5px solid var(--hairline); padding: 10px 0 4px; margin: 0; }
   :is(html.embed, .pane-view) .card.fullscreen .chart-stack { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
-  :is(html.embed, .pane-view) .card.fullscreen .chart-stack > .chart-block { padding: 3px 0; border-bottom: 0; }
+  :is(html.embed, .pane-view) .card.fullscreen .chart-stack > .chart-block { padding: 1px 0; border-bottom: 0; }
   :is(html.embed, .pane-view) .card.fullscreen .fs-hero .symb { font-size: 17px; }
   :is(html.embed, .pane-view) .card.fullscreen .fs-hero .name { font-size: 12.5px; }
   :is(html.embed, .pane-view) .card.fullscreen .price-row { font-size: 20px; margin-top: 8px; }
@@ -1030,10 +1015,10 @@
         <p><b>차트 묶음</b> — 가격 · RSI·MFI·공포지수 · 낙폭 · 낙폭 국면 히스토그램은 같은 날짜 축의 한 카드입니다. 위아래 시점을 맞춰 보도록 옅은 세로 격자를 같은 날짜에 긋고, 날짜 글자는 맨 아래 히스토그램에만 적습니다. 펼친 화면에서는 기간 버튼~히스토그램이 한 화면에 들어가게 높이를 화면에 맞춥니다(아주 짧은 화면은 기간 버튼이 위로 지나가고, 그래도 모자라면 글자가 작아지지 않게 조금 스크롤됩니다).</p>
         <p><b>연준 기준금리</b> — 가격 그래프 뒤 옅은 면은 금리 <b>추세 구간</b>입니다: 연준이 금리를 올리던 기간(인상기)은 빨강, 내리던 기간(인하기)은 파랑, 1년 넘게 그대로면 색이 없습니다(같은 방향 결정이 12개월 안에 이어지면 한 사이클로 봅니다. 마지막 결정 뒤 12개월이 안 지났으면 오늘까지 칠해 지금 추세를 보여 줍니다). 아래쪽 계단선은 기준금리(FOMC 목표 범위 상단) 자체로 오른 단은 빨강·내린 단은 파랑이고, 오른쪽 끝에 지금 값(<b>금리 4.00%</b>처럼, 색 = 지금 추세)이 있습니다. 계단선 위의 둥근 숫자는 고른 기간에서 <b>가장 높았던 금리와 가장 낮았던 금리</b>입니다(지금과 같으면 생략). 그래프 위 경계의 작은 표시는 FOMC 결정일입니다: <b>▲인상(빨강) · ▼인하(파랑) · •동결(회색)</b>, 화살표 개수가 폭입니다(▲ 0.25%p · ▲▲ 0.5%p 빅스텝·빅컷 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p 울트라). <b>화살표를 누르면</b> 날짜와 바뀐 폭, 바뀐 뒤 금리가 나옵니다. 촘촘해서 여러 번이 겹치면 폭이 큰 것부터 3번까지 보여 줍니다. 기간이 길어 촘촘하면 동결 표시부터 생략합니다. 금리 사이클과 주가 흐름을 같은 날짜 축으로 견줘 보는 용도입니다. 자료: FRED·뉴욕 연은(금리), 연준 회의 일정(결정일).</p>
         <p><b>낙폭</b> — 낙폭%를 시간순으로 그린 그래프입니다. 0%(신고가) 아래로 얼마나, 얼마나 오래 내려가 있었는지 보여줍니다. 기본은 회색이고, 아래 히스토그램에서 박스를 고르면 그 국면의 하락 구간은 빨강, 회복 구간은 초록으로 강조됩니다. 앰버 점선은 코로나19·2022 금리인상 같은 시장 전체 충격 시기, 또는 종목별 큰 낙폭(-25% 이상)의 조사된 원인입니다 — 이름은 바로 위 가격 그래프에 한 번만 적고 여기에는 점선과 저점 값만 둡니다(마우스를 올리면 설명). 원인을 못 찾으면 "확인 안 됨"으로 표시했고 아직 조사 안 된 국면도 있으니 참고용으로만 보세요.</p>
-        <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 1·2·3단계 선, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 설명 박스도 카드 안 히스토그램 바로 아래에 나옵니다. 같은 박스를 다시 누르면 해제됩니다.</p>
+        <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 1·2·3단계 선, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 그림 맨 아래 설명도 그 국면의 기간·최대 낙폭·사유로 바뀝니다. 같은 박스를 다시 누르면 원래 설명으로 돌아옵니다.</p>
         <p><b>RSI·MFI</b> — 가격 바로 아래 칸입니다(0~100). 굵은 주황이 RSI, 가는 초록이 MFI이고 오른쪽이 지금 값입니다. 점선은 RSI 30이고, <b>RSI가 그 아래로 내려간 곳만 색을 채우고 가장 낮은 값을 숫자로</b> 적습니다(깊은 순서로 3개까지). MFI는 20 아래인 구간만 선이 굵어집니다.</p>
-        <p><b>일 | 주 | 월</b> — RSI·MFI를 어느 봉으로 볼지 고릅니다. 기본은 6M까지 일봉, 그보다 길면 주봉입니다(보이는 주봉이 26개보다 적으면 일봉). 고른 봉은 다른 종목에서도 이어지고, 기간 버튼을 바꾸면 기본으로 돌아갑니다. 보이는 봉이 12개보다 적은 봉은 고를 수 없습니다.</p>
-        <p><b>공포 띠</b> — CNN 공포·탐욕 지수를 날짜별 색으로 보여 줍니다. <b>진한 보라는 극단적 공포(25 이하), 진한 금색은 극단적 탐욕(75 이상)</b>이고 옅은 색은 그 사이입니다. 띠 아래 숫자는 고른 기간에서 가장 낮았던 값, 오른쪽은 지금 값입니다(극단 구간이면 <b>(극)</b>). 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
+        <p><b>일 / 주 / 월</b> — RSI·MFI 칸 오른쪽의 작은 버튼입니다. 어느 봉으로 볼지 고릅니다. 기본은 6M까지 일봉, 그보다 길면 주봉입니다(보이는 주봉이 26개보다 적으면 일봉). 고른 봉은 다른 종목에서도 이어지고, 기간 버튼을 바꾸면 기본으로 돌아갑니다. 보이는 봉이 12개보다 적은 봉은 고를 수 없습니다.</p>
+        <p><b>공포 띠</b> — CNN 공포·탐욕 지수를 날짜별 색으로 보여 줍니다. <b>진한 보라는 극단적 공포(25 이하), 진한 금색은 극단적 탐욕(75 이상)</b>이고 옅은 색은 그 사이입니다. 띠 위의 숫자는 고른 기간에서 가장 낮았던 값, 오른쪽은 지금 값입니다(극단 구간이면 <b>(극)</b>). 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
         <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
         <p><b>지금만큼 빠졌을 때 샀다면</b> — 이 종목에 실제로 있었던 하락을 <b>한 번에 막대 하나</b>로 보여 줍니다. 신고가에서 다음 신고가까지가 하락 한 번이고, 그 깊이에 처음 닿은 날 종가에 사서 1년 뒤(252거래일) 얼마가 됐는지입니다. 위로 솟은 빨강은 오름, 아래 파랑은 내림이고, +100%가 넘는 막대는 잘라서 숫자만 적습니다. 막대를 누르면 그때의 날짜와 1년 사이 더 빠진 폭이, 표의 줄을 누르면 그 깊이(1·2·3단계)에서 산 결과가 나옵니다. 지금 깊이와 단계 선의 차이가 1%p 안이면 한 줄로 합칩니다.</p>
         <p class="note"><b>박스의 숫자와 다를 수 있습니다</b> — 회색 박스는 그런 날을 <b>날마다</b> 세고(오래 머문 하락이 여러 번 잡힘), 여기서는 <b>하락 한 번을 한 번</b>으로 셉니다. 둘이 반대로 보이면 이유를 한 문장으로 적습니다. 판단도 하락 한 번 기준으로 바꾸면 나은지 시험했지만(그날까지의 자료로 7개 분류 비교) 나아지지 않아 날마다 세는 방식을 그대로 씁니다: 매수로 본 신호의 1년 뒤 +16.1% · 손해 100번 중 28번(지금 방식) vs +15.8% · 29번(하락 한 번 기준), 2026-12-25 검증.</p>
@@ -1090,7 +1075,7 @@
         <div class="help-group">
         <p><b>가격 · 돌파/천정</b> — 그래프 제목 줄의 ━200일선 · ┄신고가 · ▲돌파 ▼천정이 범례입니다. 금리 표시와 RSI·MFI 칸, 공포 띠는 매수 전략과 같습니다(숫자는 가장 높았던 값). 점선은 신고가 기준선(직전 N봉 최고가), ▲는 신고가 돌파, ▼는 천정 확정 지점입니다. 히스토그램에서 박스를 고르면(없으면 진행 중인 사이클) 그 사이클의 <b>돌파 · 천정 · 주의 · 경고 · 매도검토 · 바닥</b> 시점이 함께 표시됩니다.</p>
         <p><b>천정 대비 낙폭</b> — 0%가 천정이고 아래로 내려갈수록 깊은 조정입니다. 가로선 3개가 주의/경고/매도검토 지점이며 이름과 낙폭은 오른쪽 여백에 적힙니다. 선은 회색이고, 사이클을 선택하면 상승 구간은 초록, 하락 구간은 빨강으로 강조됩니다.</p>
-        <p><b>돌파→천정→하락 사이클 히스토그램</b> — 한 사이클(돌파→상승→천정→하락→최저점)을 위 차트들과 같은 날짜축에 나란히 보여줍니다. 0% 선 위 초록 막대는 돌파→천정 상승(높이=상승률), 아래 박스는 천정→최저점 하락(높이=낙폭), 폭은 기간입니다. 위·아래 눈금이 같아(1%당 같은 높이) 길이로 "오른 폭 vs 빠진 폭"을, 기울기(높이÷폭)로 속도를 비교할 수 있습니다. 저점 이후 회복은 연한 회색 박스(저점→이전 신고가 복귀)와 녹색 점선(천정 수준 회복)으로 이어지고, 회복 못 했으면 회색 박스만 남습니다. 연한 색은 지난 사이클, 진한 색은 진행중이며 점선 박스는 천정 미확정('주의' 전)의 현재 하락입니다. 위 막대가 갈수록 낮아지거나 아래 박스가 훨씬 가파르면 경계 신호로 읽습니다. 막대를 누르면 가격 차트에 상승(초록)·하락(빨강) 구간이 표시되고, 아래 상세 박스에 상승/하락 속도가 나옵니다(선택이 없으면 진행중 사이클). 너무 큰 상승은 막대 끝을 ∿로 끊고 실제 %를 적습니다.</p>
+        <p><b>돌파→천정→하락 사이클 히스토그램</b> — 한 사이클(돌파→상승→천정→하락→최저점)을 위 차트들과 같은 날짜축에 나란히 보여줍니다. 0% 선 위 초록 막대는 돌파→천정 상승(높이=상승률), 아래 박스는 천정→최저점 하락(높이=낙폭), 폭은 기간입니다. 위·아래 눈금이 같아(1%당 같은 높이) 길이로 "오른 폭 vs 빠진 폭"을, 기울기(높이÷폭)로 속도를 비교할 수 있습니다. 저점 이후 회복은 연한 회색 박스(저점→이전 신고가 복귀)와 녹색 점선(천정 수준 회복)으로 이어지고, 회복 못 했으면 회색 박스만 남습니다. 연한 색은 지난 사이클, 진한 색은 진행중이며 점선 박스는 천정 미확정('주의' 전)의 현재 하락입니다. 위 막대가 갈수록 낮아지거나 아래 박스가 훨씬 가파르면 경계 신호로 읽습니다. 막대를 누르면 가격 차트에 상승(초록)·하락(빨강) 구간이 표시되고, 그림 맨 아래 설명이 그 사이클의 상승·하락 속도로 바뀝니다(선택이 없으면 진행중 사이클). 너무 큰 상승은 막대 끝을 ∿로 끊고 실제 %를 적습니다.</p>
         <p><b>과거 신호 성과</b> — 같은 단계에 처음 들어간 뒤 6·12개월 수익률과 추가 하락의 중앙값입니다. 5건 미만이면 "데이터 부족"이며, 같은 천정의 사례끼리는 독립적이지 않아 참고용입니다.</p>
         </div>
       </section>
@@ -1758,9 +1743,9 @@ function lineChartSvg(records, opts) {
   const titleTop = opts.cornerTitle ? 10 + (opts.rates && RATES ? 17 : 6) : 0;
   const evTop = usedRows ? 12 + usedRows * rowGap + 4 + (opts.rates && RATES ? 9 : 0) : 0;
   const baseTop = opts.compact ? 5 : (opts.rates && RATES ? 19 : 12);
-  // 압축 칸 아래의 공포지수 띠(opts.strip): 사이 6 + 띠 8 + 숫자 한 줄
+  // 압축 칸 아래의 공포지수 띠(opts.strip): 사이 6 + 띠 9 + 아래 3 — 숫자는 띠 위에 얹어 RSI 그림의 높이를 지킨다
   const strip = opts.strip && opts.strip.pts.length ? opts.strip : null;
-  const margin = { top: Math.max(minTop, baseTop, titleTop, evTop), right, bottom: strip ? STRIP_GAP + STRIP_BAR + fSmall + 2 : (opts.noXAxis ? 6 : fReg + 10), left };
+  const margin = { top: Math.max(minTop, baseTop, titleTop, evTop), right, bottom: strip ? STRIP_GAP + STRIP_BAR + STRIP_PAD : (opts.noXAxis ? 6 : fReg + 10), left };
   const innerH = H - margin.top - margin.bottom;
   const plotL = margin.left, plotR = W - margin.right, plotB = margin.top + innerH;
   const stripT = plotB + STRIP_GAP, stripB = stripT + STRIP_BAR;
@@ -1985,8 +1970,9 @@ function lineChartSvg(records, opts) {
 
   // 공포지수 띠: 5단계 색(보라 = 공포, 금색 = 탐욕) + 가장 극단인 값 하나(매수는 최저, 매도는 최고) + 지금 값(오른쪽).
   // 고른 국면이 있으면 그 바닥 날짜의 값을 대신 적는다. 이름은 왼쪽 여백에.
+  let stripMark = "";
   if (strip) {
-    const mid = stripT + STRIP_BAR / 2, clip = "lst" + (++chartUid), ny = stripB + fSmall + 0.5;
+    const mid = stripT + STRIP_BAR / 2, clip = "lst" + (++chartUid);
     const pts = strip.pts.map(q => ({ x: dx(q.date), v: q.v, date: q.date }));
     defs += `<clipPath id="${clip}"><rect x="${plotL}" y="${stripT}" width="${innerW}" height="${STRIP_BAR}" rx="2.5"/></clipPath>`;
     body += `<g clip-path="url(#${clip})"><rect x="${plotL}" y="${stripT}" width="${innerW}" height="${STRIP_BAR}" style="fill:var(--fill)"/>`
@@ -2002,9 +1988,10 @@ function lineChartSvg(records, opts) {
       if (mark && (mark === last || (OscView.fngZone(mark.v) !== (strip.dir < 0 ? 0 : 4)))) mark = null;   // 지금이 가장 극단이거나 극단 구간이 없으면 숫자를 두지 않는다
     }
     if (mark) {
-      const txt = String(Math.round(mark.v)), w = textW(txt, fSmall, true);
-      body += `<line x1="${mark.x}" x2="${mark.x}" y1="${stripT - 1.5}" y2="${stripB + 1.5}" stroke="var(--text-primary)" stroke-width="1.2"/>`;
-      body += `<text class="fng-low" x="${mark.x}" y="${ny}" text-anchor="${fitAnchor(mark.x, w, plotL, plotR)}" font-size="${fSmall}" font-weight="700" style="fill:${fngColor(mark.v)}">${txt}</text>`;
+      // 그날 자리의 띠 위에 얹는 작은 캡슐(고른 국면의 점선보다 위에 그린다)
+      const txt = String(Math.round(mark.v)), w = textW(txt, fSmall, true) + 8, h = STRIP_BAR + 4, x = clamp(mark.x, plotL + w / 2, plotR - w / 2);
+      stripMark = `<rect x="${x - w / 2}" y="${mid - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="var(--surface-1)" style="stroke:${fngColor(mark.v)}" stroke-width="1"/>`
+        + `<text class="fng-low" x="${x}" y="${mid + fSmall * 0.35}" text-anchor="middle" font-size="${fSmall}" font-weight="700" style="fill:${fngColor(mark.v)}">${txt}</text>`;
     }
   }
 
@@ -2265,7 +2252,7 @@ function lineChartSvg(records, opts) {
     // 화살표는 폭 5~7px이라 하나씩 맞히기 어렵다 → 줄 전체(높이 30px)가 탭을 받아 x로 고른다(wireDetailContainer의 .fomc-hit)
     if (rov.marks.length) body += `<rect class="fomc-hit" x="${plotL - 6}" y="${Math.max(0, margin.top - 24)}" width="${innerW + 12}" height="30" fill="transparent" data-marks="${escapeHtml(JSON.stringify(rov.marks))}"/>`;
   }
-  body += titleSvg;
+  body += titleSvg + stripMark;
 
   // 임계선 라벨(오른쪽 거터) + "지금" 두 줄 묶음을 한 열로 배치: 원하는 높이(선·점 높이) 순으로 위에서 아래로 밀고, 아래 한계를 넘으면
   // 아래에서 위로 다시 민다 — 짧은 그래프에서도 서로 겹치지 않는다(높이: 라벨 한 줄 = fReg+2, 지금 묶음 = fReg+fSmall+3).
@@ -2274,12 +2261,17 @@ function lineChartSvg(records, opts) {
       .concat(deferredNow.map(d => ({ kind: "now", d, h: fReg + fSmall + 3, ly: d.base })));
     items.sort((p1, p2) => p1.ly - p2.ly);
     const lo = margin.top + fReg * 0.6, hi = plotB + 2;
+    // 낮은 그래프에서 라벨이 다 안 들어가면 "지금" 묶음을 한 줄(지금 -49%)로 — 맨 위 라벨이 그림 밖으로 밀려나지 않게
+    const one = items.reduce((a, it) => a + it.h, 0) > hi - lo + fReg + 2;
+    if (one) items.forEach(it => { if (it.kind === "now") it.h = fReg + 2; });
     let prev = -Infinity;
     items.forEach(it => { it.ly = Math.max(it.ly, prev + it.h, lo + it.h - fReg - 2); prev = it.ly; });
     let limit = hi;
     for (let i = items.length - 1; i >= 0; i--) { items[i].ly = Math.min(items[i].ly, limit); limit = items[i].ly - items[i].h; }
     items.forEach(it => {
-      if (it.kind === "now") {
+      if (it.kind === "now" && one) {
+        body += `<text x="${gx}" y="${it.ly}" font-size="${fReg}" font-weight="700" fill="${it.d.col}">지금 ${it.d.text}</text>`;
+      } else if (it.kind === "now") {
         body += `<text x="${gx}" y="${it.ly - fReg - 1}" font-size="${fSmall}" fill="var(--text-muted)">지금</text>`;
         body += `<text x="${gx}" y="${it.ly}" font-size="${fReg}" font-weight="700" fill="${it.d.col}">${it.d.text}</text>`;
       } else {
@@ -2504,7 +2496,7 @@ async function loadFng() {
   } catch (e) { /* 공포지수 없이 그린다 */ }
 }
 const FNG_FEAR = 25, FNG_GREED = 75;
-const STRIP_GAP = 6, STRIP_BAR = 8;
+const STRIP_GAP = 6, STRIP_BAR = 9, STRIP_PAD = 3;
 // 띠 색 5단계 [색, 불투명도]: 극단적 공포 · 공포 · 중립 · 탐욕 · 극단적 탐욕
 const FNG_BAND = [["var(--fng-fear)", 0.95], ["var(--fng-fear)", 0.2], ["var(--text-muted)", 0.12], ["var(--fng-greed)", 0.2], ["var(--fng-greed)", 0.95]];
 // 화면 구간의 일별 값(봉 단위와 상관없이 늘 일별 — 주말 값만 뽑으면 바닥이 달라진다). now = 기준일 앞 6일 안의 마지막 값.
@@ -2586,7 +2578,7 @@ function priceChartBlock(records, currency, eventMarkers, chartOpts) {
   return `<div class="chart-block stack-price">${chart}</div>`;
 }
 
-// RSI·MFI 칸(0~100, 가격 바로 아래 한 칸) + 공포지수 띠. 머리 줄: 이름(선 색 = 범례) + [일|주|월].
+// RSI·MFI 칸(0~100, 가격 바로 아래 한 칸) + 공포지수 띠. 봉 고르기[일/주/월]는 오른쪽 여백의 빈자리에 세로로(이름은 거터 값이 말한다).
 // RSI가 주인공: 기준선(30, 매도 70)을 넘은 곳만 채우고 저점 숫자를 적는다. MFI는 가늘게, 20 아래(매도 80 위)인 구간만 굵게.
 // osc = oscForPeriod()의 결과, 지금 값은 오른쪽 거터, 날짜 글자는 묶음 맨 아래 히스토그램에만.
 const TF_NAME = { daily: "일봉", weekly: "주봉", monthly: "월봉" };
@@ -2610,11 +2602,9 @@ function oscillatorChartBlock(osc, chartOpts, eventMarkers) {
   });
   const seg = OscView.TFS.map(k => {
     const on = k === osc.tf, off = !on && !OscView.canPick(k, osc.counts);
-    return `<button type="button" class="period-btn tf-btn${on ? " active" : ""}" data-tf="${k}" aria-label="${TF_NAME[k]}" aria-pressed="${on}"${off ? " disabled" : ""}>${TF_NAME[k][0]}</button>`;
+    return `<button type="button" class="tf-btn${on ? " active" : ""}" data-tf="${k}" aria-label="${TF_NAME[k]}" aria-pressed="${on}"${off ? " disabled" : ""}><span>${TF_NAME[k][0]}</span></button>`;
   }).join("");
-  return `<div class="chart-block stack-osc">
-    <div class="osc-head"><span class="ttl"><span style="color:var(--series-2)">RSI</span> · <span style="color:var(--series-3)">MFI</span></span><div class="period-group tf-group" role="group" aria-label="봉 단위">${seg}</div></div>
-    ${chart}</div>`;
+  return `<div class="chart-block stack-osc">${chart}<div class="tf-rail" role="group" aria-label="봉 단위">${seg}</div></div>`;
 }
 
 function underwaterDetailBlock(records, eventMarkers, chartOpts) {
@@ -2655,29 +2645,31 @@ function stackTickDates(domainStart, domainEnd, innerW) {
 }
 
 // 크게 보기 차트 묶음 높이 — 폭이 아니라 화면 높이 기준(기간 탭~히스토그램이 헤더 아래 한 화면에 들어가게).
-// fit.over = 묶음 안 차트가 아닌 부분(기간 탭·히스토그램 머리·요약 줄·여백)의 실측 높이(1차 렌더 뒤 renderDetailInto가 잰다).
+// fit.over = 묶음 안 차트가 아닌 부분(기간 탭·맨 아래 설명·여백)의 실측 높이(1차 렌더 뒤 renderDetailInto가 잰다).
 // 최소 높이 아래로는 줄이지 않는다(시인성 우선 — 짧은 화면은 조금 스크롤).
 // fit.room = 묶음이 들어갈 칸의 높이(stackRoom — 크게 보기는 머리글 아래, 두 칸 화면은 오른쪽 상세 본문).
 function stackHeights(sell, chartW, fit, hasUp) {
   // 실기기 펼침은 크롬 탭 줄·주소창·작업 표시줄 때문에 높이가 650(기본)·576(90도) 안팎 — 그 높이에서도 기간 탭까지 한 화면에.
-  const avail = fit.room - 4;
+  const avail = fit.room;
   const tb = fit.tb != null ? fit.tb : (window.innerWidth < 620 ? 66 : 36);
-  const over = fit.over != null ? fit.over : (sell ? 106 : 88);
-  const wt = sell ? { price: 0.34, osc: 0.14, uw: 0.17, hist: 0.35 } : { price: 0.35, osc: 0.14, uw: 0.21, hist: 0.30 };
-  // 최소 높이(글자·라벨이 겹치지 않는 선): RSI칸 = 거터 두 줄(RSI·MFI) 44 + 공포지수 띠와 그 숫자 26
-  const oscMin = FNG ? 70 : 48;
-  const mn = sell ? { price: 120, osc: oscMin, uw: 66, hist: hasUp ? 120 : 100 } : { price: 120, osc: oscMin, uw: 70, hist: 100 };
+  const over = fit.over != null ? fit.over : (window.innerWidth < 620 ? 70 : sell ? 50 : 32);
+  // RSI칸은 전체의 11.5%(최소 높이 이상)만 — 버튼 때문에 키우지 않는다. 나머지는 가격·낙폭·히스토그램이 이 비율로 나눠 쓴다
+  const wt = sell ? { price: 0.4006, uw: 0.2035, hist: 0.3959 } : { price: 0.409, uw: 0.249, hist: 0.342 };
+  // 최소 높이(글자·라벨이 겹치지 않는 선): RSI칸 = 거터 두 줄(RSI·MFI) 48 + 공포지수 띠 20
+  const oscMin = FNG ? 68 : 48;
+  const mn = sell ? { price: 120, osc: oscMin, uw: 74, hist: hasUp ? 120 : 100 } : { price: 120, osc: oscMin, uw: 70, hist: 100 };
   const mx = { price: 340, osc: FNG ? 110 : 84, uw: 250, hist: sell && hasUp ? 380 : 300 };
   const minSum = Object.values(mn).reduce((x, y) => x + y, 0);
   const short = avail - tb - over < minSum;   // 최소 높이로도 안 되면 기간 탭만 위로 지나가게(차트 카드만 한 화면)
   const Hc = Math.max(0, avail - over - (short ? 0 : tb));
   const out = { short };
-  Object.keys(wt).forEach(k => { out[k] = Math.round(clamp(Hc * wt[k], mn[k], mx[k])); });
+  out.osc = Math.round(clamp(Hc * 0.115, mn.osc, mx.osc));
+  Object.keys(wt).forEach(k => { out[k] = Math.round(clamp((Hc - out.osc) * wt[k], mn[k], mx[k])); });
   // 최소 높이에 걸린 항목 때문에 합이 넘치면, 아직 최소보다 큰 항목에서 넘친 만큼 덜어 낸다
-  let excess = Object.keys(wt).reduce((x, k) => x + out[k], 0) - Hc;
+  let excess = out.osc + Object.keys(wt).reduce((x, k) => x + out[k], 0) - Hc;
   ["hist", "price", "uw", "osc"].forEach(k => { if (excess <= 0) return; const cut = Math.min(excess, out[k] - mn[k]); out[k] -= cut; excess -= cut; });
   // 가격 위 이벤트 이름 줄: 낮은 그래프는 2줄, 그 밖 3줄(넘치는 이름은 점선만 — 마우스를 올리면 설명)
-  out.evRows = out.price < 185 ? 2 : 3;
+  out.evRows = out.price < 205 ? 2 : 3;
   return out;
 }
 
@@ -3064,8 +3056,11 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     const peakTxt = "▼천정", brkTxt = "▲돌파";
     const pw = textW(peakTxt, fs, true), bwid = textW(brkTxt, fs, true);
     if (rise) {
-      const bx = clx(cm.breakout), topY = zeroY - rh - 4;
-      const ba = bx + bwid > plotR ? "end" : "start";
+      const bx = clx(cm.breakout);
+      // 이웃 막대의 상승률 글자(+36%)와 겹치면 반대쪽 → 한 줄 위로
+      const bsp = [[0, "start"], [0, "end"], [fs + 4, "start"], [fs + 4, "end"]].map(([d, a]) => ({ y: zeroY - rh - 4 - d, a }))
+        .filter(q => { const b = boxOf(bx, q.y, bwid, q.a); return b.l >= plotL && b.r <= plotR; });
+      const { y: topY, a: ba } = bsp.find(q => isFree(boxOf(bx, q.y, bwid, q.a))) || bsp[0] || { y: zeroY - rh - 4, a: "start" };
       svg += mk(bx, topY, brkTxt, "var(--gain)", ba);
       taken.push(boxOf(bx, topY, bwid, ba));
       const bl = ba === "end" ? bx - bwid : bx, br = bl + bwid;
@@ -3243,6 +3238,8 @@ function buildSelectionMarkers(kind, records, troughDates, episode) {
 // 크게 보기에서 차트 카드(.chart-block)의 좌우 padding(px) - CSS `.card.fullscreen .chart-block`의
 // padding과 같은 값이어야 차트 폭 계산이 맞는다.
 const LARGE_PANEL_PAD = 14;
+const STACK_PAD = 8;   // 차트 묶음 카드는 안쪽 여백을 줄여 그림을 넓힌다(.chart-stack padding)
+const RAIL_W = 20;     // 봉 고르기[일/주/월]의 보이는 폭(.tf-rail)
 // 비교 화면 안(embed)과 두 칸 화면의 상세 칸은 차트 블록이 카드 테두리·안쪽 여백 없이 하나의 카드 안에 이어진다
 const isFlat = container => EMBED || !!container.closest(".pane-view");
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -3287,6 +3284,9 @@ function stackGutterStrings(domainEnd, osc) {
   if (f && f.now != null) out.push(fngNowLabel(f.now));
   return out;
 }
+
+// RSI칸 거터에는 지금 값(RSI·MFI·공포 …) 옆에 봉 고르기 버튼이 들어간다 — 글자가 긴 날(공포 10(극))에만 모자란 만큼 넓힌다
+const railMargin = (strings, fs) => Math.ceil(8 + Math.max(0, ...strings.filter(x => /^(RSI|MFI|공포|중립|탐욕) /.test(x)).map(x => textW(x, fs, true))) + 4 + RAIL_W);
 
 function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   if (isSell()) return sellDetailContentHtml(t, detail, selectedEpisode, availW, fit);
@@ -3336,7 +3336,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   stageLines(detail.percentiles).forEach(l => rightStrings.push(`${l.label} ${pctTxt(l.value)}`));
   rightStrings.push(...stackGutterStrings(domainEnd, osc));
   if (nowEp && nowDepth != null) rightStrings.push(`지금 ${pctTxt(nowDepth)}`);
-  const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
+  const sharedRight = Math.max(estimateRightMargin(rightStrings, F.reg, chartW), railMargin(rightStrings, F.reg));
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
 
   const common = { width: chartW, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
@@ -3361,19 +3361,19 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   if (troughDates[0]) { bigChart.kpiAt = troughDates[0]; bigOsc.kpiAt = troughDates[0]; }
   const priceMarkers = buildSelectionMarkers("price", priceSlice, troughDates, selectedEpisode);
   const uwMarkers = buildSelectionMarkers("underwater", underwaterSlice, troughDates, selectedEpisode);
-  const episodeBoxHtml = selectedEpisode
-    ? episodeDetailHtml(selectedEpisode, findEpisodeCause(events, selectedEpisode.start, selectedEpisode.end), null)   // 바닥 날짜·깊이는 위 그림에 찍힌다
+  const episodeNote = selectedEpisode
+    ? episodeNoteHtml(selectedEpisode, findEpisodeCause(events, selectedEpisode.start, selectedEpisode.end))
     : "";
 
-  // 히스토그램 위 한 줄 요약(진행중 국면이 있을 때): 바닥 대비 지금 위치.
+  // 묶음 맨 아래 설명(진행중 국면이 있을 때): 바닥 대비 지금 위치.
   let nowSummaryHtml = "";
-  if (nowEp && nowDepth != null && !selectedEpisode) {   // 국면을 고르면 카드 안 설명 박스가 요약을 대신한다
+  if (nowEp && nowDepth != null) {
     const rec = nowDepth - nowEp.depth;
     const frac = nowEp.depth < 0 ? rec / (0 - nowEp.depth) : 0;
     const troughDate = nowTroughRec ? `(${fmtDateFull(nowTroughRec.date)})` : "";
     nowSummaryHtml = rec > 0.0005
-      ? `<span class="hist-now"><span class="nw">진행중 · 바닥 <b>${(nowEp.depth * 100).toFixed(1)}%</b>${troughDate}</span> → <span class="nw">지금 <b>${(nowDepth * 100).toFixed(1)}%</b></span> · <span class="nw"><b class="up">바닥 대비 +${(rec * 100).toFixed(1)}%p 회복</b></span> <span class="nw">(바닥~신고가의 ${Math.round(frac * 100)}%)</span></span>`
-      : `<span class="hist-now"><span class="nw">진행중(${fmtDateFull(nowEp.start_date)}~)</span> · <span class="nw">지금 <b>${(nowDepth * 100).toFixed(1)}%</b></span> · <span class="nw"><b class="down">바닥 갱신 중(하락 진행)</b></span></span>`;
+      ? `<span class="hist-now"><span class="nw">진행중 · 바닥 <b>${(nowEp.depth * 100).toFixed(1)}%</b>${troughDate} →</span> <span class="nw">지금 <b>${(nowDepth * 100).toFixed(1)}%</b> ·</span> <span class="nw"><b class="up">바닥 대비 +${(rec * 100).toFixed(1)}%p 회복</b></span> <span class="nw">(바닥~신고가의 ${Math.round(frac * 100)}%)</span></span>`
+      : `<span class="hist-now"><span class="nw">진행중(${fmtDateFull(nowEp.start_date)}~) ·</span> <span class="nw">지금 <b>${(nowDepth * 100).toFixed(1)}%</b> ·</span> <span class="nw"><b class="down">바닥 갱신 중(하락 진행)</b></span></span>`;
   }
 
   return `
@@ -3384,16 +3384,12 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
         ${oscillatorChartBlock(osc, bigOsc, buildSelectionMarkers("osc", osc.recs, troughDates))}
         ${underwaterDetailBlock(underwaterSlice, events.concat(uwMarkers), bigUw)}
         <div class="chart-block stack-hist">
-          <div class="chart-label hist-head"><span class="ttl">낙폭 국면</span>
-            <span class="legend"><span><i style="background:var(--bar-done)"></i>완결 ${completeCount}회</span><span><i style="background:var(--status-crit)"></i>진행중 ${incompleteCount}회</span></span>
-            ${nowSummaryHtml}
-          </div>
           ${episodeHistogramSvg(episodesAll, detail.percentiles, domainStart, asOfDate, bigHist, selectedEpisode)}
-          ${episodeBoxHtml ? `<div class="episode-detail-box">${episodeBoxHtml}</div>` : ""}
+          ${histNoteHtml("낙폭 국면", `<span><i style="background:var(--bar-done)"></i>완결 ${completeCount}회</span><span><i style="background:var(--status-crit)"></i>진행중 ${incompleteCount}회</span>`, nowSummaryHtml, episodeNote)}
         </div>
       </div>
     </div>
-    ${dropCasesHtml(t, detail, fit && fit.dcPick, chartW)}
+    ${dropCasesHtml(t, detail, fit && fit.dcPick, chartW - (fit && fit.flat ? 0 : (LARGE_PANEL_PAD - STACK_PAD) * 2))}
   `;
 }
 
@@ -3420,22 +3416,19 @@ function fmtEpisodeDuration(days) {
   return `약 ${(days / 365).toFixed(1)}년`;
 }
 
-// 선택된 국면의 상세 설명 - 일반 HTML 블록(div/strong/br)이라 SVG와 달리 길이에
-// 따라 자동 줄바꿈되고 아래 내용을 밀어낼 뿐이므로, 그래프나 다른 글자와
-// 겹치거나 잘리는 문제가 애초에 생기지 않는다.
-function episodeDetailHtml(episode, cause, trough) {
+// 묶음 맨 아래 설명 한 자리: 이름·범례 + 지금 상태(now). 막대를 고르면(sel) 같은 자리의 글만 바뀐다 —
+// 평소 글은 숨긴 채 자리를 지켜, 고르기 전후로 위 그림들의 높이가 같다(measureStackOver도 평소 글 높이로 잰다).
+function histNoteHtml(title, legend, now, sel) {
+  const ttl = `<span class="ttl">${title}</span>`;
+  return `<div class="hist-note"><div${sel ? ' class="off" aria-hidden="true"' : ""}>${ttl}<span class="legend">${legend}</span>${now || ""}</div>${sel ? `<div role="status">${ttl}${sel}</div>` : ""}</div>`;
+}
+
+// 고른 국면: 기간 · 최대 낙폭 / 사유. 바닥 날짜는 위 그림에 찍힌다.
+function episodeNoteHtml(episode, cause) {
   const days = Math.max(0, Math.round((new Date(episode.end) - new Date(episode.start)) / 86400000));
-  const endLabel = episode.isComplete ? fmtDateFull(episode.end) : `${fmtDateFull(episode.end)}(진행중)`;
-  const causeText = cause || "특정 이벤트와 매칭되지 않음";
-  const periodText = `${fmtDateFull(episode.start)} ~ ${endLabel} (${fmtEpisodeDuration(days)})`;
-  // 박스가 좁아 차트 안에 날짜 글자를 못 넣는 경우에도 최저점 날짜는 항상 여기서 볼 수 있다.
-  const troughText = trough
-    ? ` · 바닥 <strong style="color:var(--status-crit)">${escapeHtml(fmtDateFull(trough.date))}</strong> (${(trough.depth * 100).toFixed(1)}%)`
-    : "";
-  return `<div class="episode-detail-box-inner">
-    <strong>선택한 낙폭국면</strong> · <strong>${escapeHtml(periodText)}</strong> · 최대낙폭 <strong style="color:var(--status-crit)">${Math.abs(episode.depth * 100).toFixed(1)}%</strong>${troughText}<br>
-    사유: <strong>${escapeHtml(causeText)}</strong>
-  </div>`;
+  const endLabel = episode.isComplete ? fmtDateFull(episode.end) : "진행중";
+  return `<span class="hist-now"><span class="nw"><b>${fmtDateFull(episode.start)} ~ ${endLabel}</b> (${fmtEpisodeDuration(days)}) ·</span> <span class="nw">최대 낙폭 <b class="crit">${(episode.depth * 100).toFixed(1)}%</b></span></span>`
+    + `<span class="hist-now">사유: <b>${escapeHtml(cause || "특정 이벤트와 매칭되지 않음")}</b></span>`;
 }
 
 function wireDetailContainer(container, t, detail) {
@@ -3517,11 +3510,11 @@ function wireDetailContainer(container, t, detail) {
   });
 }
 
-// 차트에 쓸 수 있는 가로 폭(px) - 컨테이너 폭에서 (크게 보기의) 차트 카드 좌우 padding을 뺀 값.
+// 차트에 쓸 수 있는 가로 폭(px) - 컨테이너 폭에서 (크게 보기의) 차트 묶음 카드 좌우 padding을 뺀 값.
 // 컨테이너가 숨겨져 있으면(display:none) 0이 나오고, 그때는 detailContentHtml이 예전 기본 폭으로 그린다.
 function measureChartWidth(container) {
   const w = container.clientWidth;
-  return w ? w - (isFlat(container) ? 0 : LARGE_PANEL_PAD * 2 + 1) : 0; // +1 = 차트 카드 테두리(.5px×2)
+  return w ? w - (isFlat(container) ? 0 : STACK_PAD * 2 + 1) : 0; // +1 = 차트 카드 테두리(.5px×2)
 }
 // 차트 묶음이 한 화면에 들어가야 할 높이(px)
 function stackRoom(container) {
@@ -3534,24 +3527,26 @@ function renderDetailInto(container, t, detail) {
   const room = stackRoom(container);
   container._ctx = { t, detail, w: container.clientWidth, h: room };
   const draw = () => {
-    container.innerHTML = detailContentHtml(t, detail, container._selectedEpisode, measureChartWidth(container), { ...container._fit, room, dcPick: container._dcPick });
+    container.innerHTML = detailContentHtml(t, detail, container._selectedEpisode, measureChartWidth(container), { ...container._fit, room, flat: isFlat(container), dcPick: container._dcPick });
     wireDetailContainer(container, t, detail);
   };
   draw();
-  // 묶음(기간 탭~히스토그램)에서 차트가 아닌 부분(기간 탭·히스토그램 머리·요약 줄·여백)을 실측해, 높이 계산에 쓴
+  // 묶음(기간 탭~히스토그램)에서 차트가 아닌 부분(기간 탭·맨 아래 설명·여백)을 실측해, 높이 계산에 쓴
   // 값과 4px 넘게 다르면 한 번 더 그린다 → 묶음이 헤더 아래 한 화면에 꼭 맞는다(최소 높이에 걸리면 그대로).
   const m = measureStackOver(container);
   if (m && (!container._fit || Math.abs(m.over - container._fit.over) > 4 || Math.abs(m.tb - container._fit.tb) > 4)) { container._fit = m; draw(); }
 }
-// → { over: 카드 안에서 그림·기간 줄이 아닌 높이(히스토그램 머리·요약 줄·안쪽 여백), tb: 카드 안 기간 줄(그 위 끝~첫 그림 위 끝) }
+// → { over: 카드 안에서 그림·기간 줄이 아닌 높이(맨 아래 설명·안쪽 여백), tb: 카드 안 기간 줄(그 위 끝~첫 그림 위 끝) }
 function measureStackOver(container) {
   const g = container.querySelector(".stack-group"), st = g && g.querySelector(".chart-stack");
   if (!st || !g.offsetHeight) return null;
   let charts = 0;
   st.querySelectorAll("svg.detail-chart").forEach(sv => { charts += sv.getBoundingClientRect().height; });
+  // 국면을 고른 상태면 평소 설명 높이로 친다 — 고른 글이 더 길어도 그림은 그대로 두고 설명만 아래로 늘어난다
+  const note = st.querySelector(".hist-note"), extra = note ? Math.max(0, ...[...note.children].map(c => c.offsetHeight)) - note.children[0].offsetHeight : 0;
   const tools = st.querySelector(".stack-tools"), first = st.querySelector(".chart-block");
   const tb = tools && first ? Math.round(first.getBoundingClientRect().top - tools.getBoundingClientRect().top) : 0;
-  return { over: Math.round(st.getBoundingClientRect().height - charts - tb), tb };
+  return { over: Math.round(st.getBoundingClientRect().height - charts - tb - extra), tb };
 }
 
 // 화면 폭이 바뀌면(폴드 펼침/접힘, 세로↔가로 회전, 창 크기 조절) 차트를 새 폭에 맞춰 다시 그린다.
@@ -4572,40 +4567,33 @@ function sellCycleStats(series, riseFrom, riseFromPrice, peak, peakPrice, fallTo
 function fmtRate(r) { return r == null ? "-" : (r >= 0 ? "+" : "") + (r * 100).toFixed(2) + "%"; }
 
 // 선택한 사이클 상세 - 날짜·단계 진입·바닥은 그래프에 표시되고 단계별 성과는 아래 표에 있어서, 여기에는 그래프에 없는 상승/하락 속도만 둔다.
-function sellEpisodeDetailHtml(ev, episode, series) {
+function sellEpisodeNoteHtml(ev, episode, series) {
   const days = Math.max(0, Math.round((new Date(episode.end) - new Date(episode.start)) / 86400000));
   const st = sellCycleStats(series, ev.breakout, ev.breakout_price, ev.peak, ev.peak_price, ev.trough, ev.trough_depth);
-  const cell = (label, html) => `<div class="ed-cell"><span class="ed-k">${label}</span><span class="ed-v">${html}</span></div>`;
-  const riseHtml = st.rise
-    ? `<strong style="color:var(--gain)">${fmtSignedPct(st.rise.gain)}</strong> · ${st.rise.bars}거래일<br><span class="fwd">하루 평균 ${fmtRate(st.rise.rate)}</span>` : "";
-  const fallHtml = st.fall
-    ? `<strong style="color:var(--status-crit)">${fmtSignedPct(st.fall.depth)}</strong> · ${st.fall.bars}거래일<br><span class="fwd">하루 평균 ${fmtRate(st.fall.rate)}${st.ratio != null ? ` · 상승의 ${st.ratio.toFixed(1)}배 ${st.ratio > 1 ? "가파름" : "완만함"}` : ""}</span>` : "";
-  return `<div class="episode-detail-box-inner">
-    <div class="ed-title">선택한 사이클 <span class="fwd">· 천정부터 ${fmtEpisodeDuration(days)}</span></div>
-    <div class="ed-grid">
-      ${riseHtml ? cell("상승", riseHtml) : ""}
-      ${fallHtml ? cell("하락", fallHtml) : ""}
-    </div>
-  </div>`;
+  return `<span class="hist-now nw">천정부터 <b>${fmtEpisodeDuration(days)}</b></span>`
+    + (st.rise ? `<span class="hist-now"><span class="nw">상승 <b class="up">${fmtSignedPct(st.rise.gain)}</b> · ${st.rise.bars}거래일 ·</span> <span class="nw">하루 평균 ${fmtRate(st.rise.rate)}</span></span>` : "")
+    + (st.fall ? `<span class="hist-now"><span class="nw">하락 <b class="crit">${fmtSignedPct(st.fall.depth)}</b> · ${st.fall.bars}거래일 ·</span> <span class="nw">하루 평균 ${fmtRate(st.fall.rate)}${st.ratio != null ? " ·" : ""}</span>${st.ratio != null ? ` <span class="nw">상승의 ${st.ratio.toFixed(1)}배 ${st.ratio > 1 ? "가파름" : "완만함"}</span>` : ""}</span>` : "");
 }
 
-// 히스토그램 위 한 줄 요약 - 이번 사이클(돌파 → 천정 → 하락 → 바닥 → 지금)을 겹치는 말 없이 한 줄로.
+// 묶음 맨 아래 설명 - 이번 사이클(돌파 → 천정 → 하락 → 바닥 → 지금)을 겹치는 말 없이, 구절 단위(.nw)로만 줄을 바꿔 적는다.
 function sellCycleLineHtml(series, by, nowEv, candidate, levels, domainEnd) {
   const cur = by.current;
-  const dep = v => (v * 100).toFixed(1) + "%";
+  const dep = v => (v * 100).toFixed(1) + "%", nw = x => `<span class="nw">${x}</span>`;
   if (nowEv) {
     const st = sellCycleStats(series, nowEv.breakout, nowEv.breakout_price, nowEv.peak, nowEv.peak_price, domainEnd, cur.depth);
     const rec = cur.depth - nowEv.trough_depth;
-    let line = "이번 사이클: ";
-    if (st.rise) line += `돌파(${fmtDateFull(st.rise.start)}) 뒤 <b class="up">${fmtSignedPct(st.rise.gain)}</b> 상승 → `;
-    line += `천정 뒤 <b>${st.fall ? st.fall.bars : 0}거래일째</b> 하락 · 바닥 <b class="down">${dep(nowEv.trough_depth)}</b>(${fmtDateFull(nowEv.trough)}) → 지금 <b>${dep(cur.depth)}</b>`;
-    line += rec > 0.0005 ? ` (<b class="up">바닥 대비 +${(rec * 100).toFixed(1)}%p 회복</b>)` : ` (<b class="down">바닥 갱신 중</b>)`;
-    return `<div class="hist-now">${line}</div>`;
+    return `<span class="hist-now">${[
+      st.rise ? nw(`돌파(${fmtDateFull(st.rise.start)}) 뒤 <b class="up">${fmtSignedPct(st.rise.gain)}</b> 상승 →`) : "",
+      nw(`천정 뒤 <b>${st.fall ? st.fall.bars : 0}거래일째</b> 하락 ·`),
+      nw(`바닥 <b class="down">${dep(nowEv.trough_depth)}</b>(${fmtDateFull(nowEv.trough)}) →`),
+      nw(`지금 <b>${dep(cur.depth)}</b>`),
+      nw(rec > 0.0005 ? `(<b class="up">바닥 대비 +${(rec * 100).toFixed(1)}%p 회복</b>)` : `(<b class="down">바닥 갱신 중</b>)`),
+    ].filter(Boolean).join(" ")}</span>`;
   }
   if (candidate) {
     const days = Math.max(0, Math.round((new Date(domainEnd) - new Date(candidate.start)) / 86400000));
     const remain = cur.depth - levels[0];
-    return `<div class="hist-now">미확정: 천정 후보 <b>${fmtDateFull(candidate.start)}</b> 대비 <b class="down">${dep(cur.depth)}</b>(${days}일째) · ${SELL_STAGE_NAME[1]}(${dep(levels[0])})까지 <b>${(remain * 100).toFixed(1)}%p</b> 남음</div>`;
+    return `<span class="hist-now">${nw(`미확정: 천정 후보 <b>${fmtDateFull(candidate.start)}</b> 대비 <b class="down">${dep(cur.depth)}</b>(${days}일째) ·`)} ${nw(`${SELL_STAGE_NAME[1]}(${dep(levels[0])})까지 <b>${(remain * 100).toFixed(1)}%p</b> 남음`)}</span>`;
   }
   return "";
 }
@@ -4680,7 +4668,7 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
   levelLines.forEach(l => rightStrings.push(`${l.label} ${pctTxt(l.value)}`));
   rightStrings.push(...stackGutterStrings(domainEnd, osc));
   if ((nowEv || candidate) && nowDepth != null) rightStrings.push(`지금 ${pctTxt(nowDepth)}`);
-  const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
+  const sharedRight = Math.max(estimateRightMargin(rightStrings, F.reg, chartW), railMargin(rightStrings, F.reg));
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
   const common = { width: chartW, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
 
@@ -4768,10 +4756,8 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
     riseBars, upH, sellStyle: true, cycleMarks,
   }, selectedEpisode);
 
-  const nowSummaryHtml = selectedEpisode ? "" : sellCycleLineHtml(series, by, nowEv, candidate, levels, domainEnd);   // 고르면 설명 박스가 대신
-  const episodeBoxHtml = selEv
-    ? sellEpisodeDetailHtml(selEv, selectedEpisode, series)
-    : "";
+  const nowSummaryHtml = sellCycleLineHtml(series, by, nowEv, candidate, levels, domainEnd);
+  const episodeNote = selEv ? sellEpisodeNoteHtml(selEv, selectedEpisode, series) : "";
   // 히스토그램 범례 한 줄: 상승·하락 짝 색 견본(위 초록 = 돌파→천정 상승, 아래 빨강 = 천정 뒤 하락)
   const sw = (ga, fa) => upH
     ? `<i style="background:linear-gradient(90deg, color-mix(in srgb, var(--gain) ${ga}%, transparent) 50%, color-mix(in srgb, var(--status-crit) ${fa}%, transparent) 50%)"></i>`
@@ -4789,9 +4775,8 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
         ${oscillatorChartBlock(osc, { ...common, height: hs.osc, sell: true, kpiAt: troughDates[0] }, buildSelectionMarkers("osc", osc.recs, troughDates))}
         <div class="chart-block stack-uw">${uwChart}</div>
         <div class="chart-block stack-hist">
-          <div class="chart-label hist-head"><span class="ttl">사이클</span><span class="legend">${histLegend}</span>${nowSummaryHtml.replace(/^<div class="hist-now">/, '<span class="hist-now">').replace(/<\/div>$/, "</span>")}</div>
           ${histSvg}
-          ${episodeBoxHtml ? `<div class="episode-detail-box">${episodeBoxHtml}</div>` : ""}
+          ${histNoteHtml("사이클", histLegend, nowSummaryHtml, episodeNote)}
         </div>
       </div>
     </div>
