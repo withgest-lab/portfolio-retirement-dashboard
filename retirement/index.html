@@ -52,23 +52,24 @@ body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFo
 
 /* ── 메트릭 바(요약 카드): 세로 높이 최소화 — 라벨+값을 한 줄로(1단) 압축, 카드 폭을
    넓게 쓰도록 바깥 padding·카드 간 gap을 최소화 ── */
-.metrics-bar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);
-  gap:4px;padding:0 0 var(--gap);background:#F2F2F7;}
+.metrics-bar{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+/* 지표 4칸은 그래프 보기 두 개에서만 — 요약·근거·건보료·위기는 자기 화면에 같은 수치를 갖고 있고, 그 높이는 내용이 쓴다 */
+#resultTab:has(.chart-main.plan-mode) .metrics-bar{display:none;}
 /* align-items:center — baseline이면 값 옆 배지(사적연금 카드)처럼 줄 높이가 큰 카드만 글자가
    내려가 옆 카드("자산 소진 예상" 등)와 수평이 어긋났다. 라벨·값 묶음을 카드 세로 가운데로 */
-.mcard{background:#fff;border:.5px solid rgba(60,60,67,.12);border-radius:10px;padding:5px 6px;
+.mcard{background:rgba(118,118,128,.08);border-radius:10px;padding:6px 8px;
   display:flex;align-items:center;gap:4px;min-width:0;}
-.mlabel{font-size:9.5px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.mlabel{font-size:11px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   flex-shrink:1;min-width:34px;}
 /* height 고정: 값 옆 작은 글씨(부연·배지)의 줄 높이가 카드마다 달라 가운데 정렬 시 값 위치가
    1~2px씩 어긋났다 — 줄 높이를 같게 두면 4개 카드의 값이 정확히 같은 높이에 온다 */
 .mval-row{display:flex;align-items:baseline;gap:2px;min-width:0;flex-shrink:1;margin-left:auto;overflow:hidden;height:16px;}
 .mval{font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;flex-shrink:0;}
-.msub{font-size:9px;color:#8e8e93;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.mval-row .badge{margin-top:0;font-size:8px;padding:1px 4px;white-space:nowrap;flex-shrink:0;line-height:1.2;}
+.msub{font-size:10.5px;color:#8e8e93;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mval-row .badge{margin-top:0;font-size:10.5px;padding:1px 4px;white-space:nowrap;flex-shrink:0;line-height:1.2;}
 /* 배지를 감싼 칸이 본문 글자크기(14px)·기본 줄높이를 물려받아 줄이 커지면서 "사적연금 연수령"
    값만 3px 아래로 밀렸다 — 감싸는 칸도 배지 크기에 맞춤 */
-#m3b{font-size:8px;line-height:1;flex-shrink:0;}
+#m3b{font-size:10.5px;line-height:1;flex-shrink:0;}
 /* fitMetricCards 최후 단계: 줄여도 한 줄에 안 들어가면 이름/값을 두 줄로(아주 좁은 화면·넓은 글꼴) */
 .mcard.mcard-stack{flex-wrap:wrap;row-gap:1px;align-content:center;}
 .mcard.mcard-stack .mlabel{flex:1 1 100%;}
@@ -350,12 +351,10 @@ hr.div{border:none;border-top:.5px solid rgba(60,60,67,.12);margin:6px 0;}
 @media (max-width:480px){ .main-tabs .tab-btn .t-x{display:none;} }
 @media (max-width:480px){ .main-tabs .tab-btn .t-e{display:none;} }
 /* 접힘 밸런스: 세금 탭 높이를 다른 탭과 맞추고, 결과 보기 탭 5개는 3+2 균등 격자(4+1로 한 칸만 아랫줄에 남지 않게) */
-@media (max-width:480px){
-  .main-tabs #mtb-tax{padding:6px 10px;font-size:12px;align-self:stretch;}
-  .chart-main .chart-head .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;}
-  .chart-main .chart-head .tabs > .tab-btn{grid-column:span 2;}
-  .chart-main .chart-head .tabs > .tab-btn:nth-child(n+4){grid-column:span 3;}
-}
+/* 결과 보기 5개: 한 줄 세그먼트 — 위 단계 탭(알약)과 층이 다르다는 것이 모양으로 보인다 */
+.chart-main .chart-head .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:100%;padding:2px;border-radius:999px;background:rgba(118,118,128,.12);}
+.chart-main .chart-head .tabs > .tab-btn{min-width:0;height:30px;padding:0;background:none;font-size:12px;font-weight:600;color:#3c3c43;white-space:nowrap;}
+.chart-main .chart-head .tabs > .tab-btn.on{background:#fff;color:#007aff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.14);}
 .phase-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px;}
 /* 차트 나이 구간에 맞춰 정렬된 상태(alignPhaseCards): 열 폭을 px로 주고 카드 사이 틈은
    각 카드 안쪽 여백으로 만들어 카드 외곽선이 정확히 경계에 오게 함 */
@@ -396,10 +395,6 @@ hr.div{border:none;border-top:.5px solid rgba(60,60,67,.12);margin:6px 0;}
    간격을 늘린 만큼 차트가 줄 뿐 한 화면은 그대로다 */
 @media (min-width:481px){
   .chart-head{gap:10px 8px;margin-bottom:12px;}
-  .chart-head .tab-btn{padding:5px 12px;font-size:11.5px;}
-  /* 결과 보기 탭 5개는 한 줄 전체를 균등하게(왼쪽에만 몰리고 오른쪽 1/3이 비던 문제) */
-  .chart-main .chart-head .tabs{flex:1 1 100%;flex-wrap:nowrap;}
-  .chart-main .chart-head .tabs > .tab-btn{flex:1 1 0;min-width:0;white-space:nowrap;}
   .chart-head .legend{gap:6px 9px;}
   .phase-cards{margin-top:10px;}
 }
@@ -719,19 +714,19 @@ body.fit-noscroll{overflow-y:hidden;}
    있었다(일부 기기에서 펼침+90도에 세로 스크롤이 남던 문제). 폭이 좁은 접힌 화면(≤480)엔
    JS가 아예 이 클래스를 붙이지 않음(다른 압축 방식을 이미 씀). */
 html.dense .main-tabs .tab-btn{padding:4px 1px;font-size:10.5px;}
-html.dense .panel{padding:4px 8px;margin-bottom:var(--gap);}
-html.dense .basic-row .ilabel{font-size:8px;}
+html.dense .panel{padding:calc(4px + .5px*var(--dz,0)) 8px;margin-bottom:var(--gap);}
+html.dense .basic-row .ilabel{font-size:min(11px, calc(8px + .5px*var(--dz,0)));}
 html.dense .basic-row .ival-input{width:var(--bi-w);font-size:11px;padding:2px 3px;}
-html.dense .acct-head{padding:2px 5px;font-size:10px;}
-html.dense .acct-body{padding:2px 4px 2px;gap:1px;}
-html.dense .acct-body .ilabel{font-size:8.5px;line-height:1.1;}
+html.dense .acct-head{padding:calc(2px + .4px*var(--dz,0)) 5px;font-size:min(12.5px, calc(10px + .4px*var(--dz,0)));}
+html.dense .acct-body{padding:calc(2px + .4px*var(--dz,0)) 4px;gap:calc(1px + .4px*var(--dz,0));}
+html.dense .acct-body .ilabel{font-size:min(11px, calc(8.5px + .4px*var(--dz,0)));line-height:1.1;}
 html.dense .acct-body .irow-top{gap:1px;}
 html.dense .acct-body .irow{margin-bottom:0;}
 html.dense .acct-body .ival-input{font-size:11px;padding:1px 3px;}
 html.dense .acct-body .fv-row .ival-input,
 html.dense .acct-body .irow-ymon .ival-input{font-size:10px;padding:1px 2px;}
 html.dense .acct-body .unit-tag,html.dense .acct-body .ymon-select{font-size:8px;}
-html.dense .acct-grid{gap:3px;}
+html.dense .acct-grid{gap:calc(3px + .5px*var(--dz,0));}
 /* 압축 모드도 행 높이를 명시 — 안 하면 연납입+월 선택 행이 일반 행보다 3px 커져 IRP·퇴직연금·ISA의
    납입·수령 행이 농협·미래에셋보다 내려감(일반 입력 = 월 선택 = 근속/퇴직소득세 = 18, 짝 입력 = 16) */
 html.dense .acct-body .ival-input{height:18px;}
@@ -770,7 +765,7 @@ html.dense .collapsible summary{padding:2px 0;font-size:11px;}
   --ctl-fs:min(14px, calc(12px + .8px*var(--sp,0)));--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);
   --ctl-px:3px;--ctl-g:3px;--ctl-u:11px;--ctl-ph:.88;
   --ctl-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");}
-html.dense{--ctl-h:18px;--ctl-w-sm:40px;--ctl-w-md:72px;--ctl-fs:11px;--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);}
+html.dense{--ctl-h:calc(18px + 1px*var(--dz,0));--ctl-w-sm:calc(40px + 2px*var(--dz,0));--ctl-w-md:72px;--ctl-fs:min(13.5px, calc(11px + .35px*var(--dz,0)));--bi-w:var(--ctl-w-sm);--bi-h:var(--ctl-h);}
 @media (max-width:480px){ :root{--ctl-h:24px;--ctl-w-sm:48px;--ctl-w-md:72px;--ctl-fs:12.5px;} }
 .fit-scale{--ctl-h:clamp(22px, calc(26px + 1.6px*var(--ps,0)), 40px);--ctl-w-sm:46px;--ctl-w-md:76px;--ctl-fs:clamp(11.5px, calc(13px + .6px*var(--ps,0)), 15px);}
 .ival-input,.ymon-select,.hir-input{box-sizing:border-box;height:var(--ctl-h)!important;padding:0 var(--ctl-px)!important;line-height:calc(var(--ctl-h) - 2px);font-family:inherit;font-size:var(--ctl-fs)!important;letter-spacing:0!important;text-align:center;}
@@ -887,7 +882,6 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 #resultTab.req-missing > :not(#needReq){display:none!important;}
 #resultTab.req-missing > #needReq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-sizing:border-box;padding:24px 16px;background:#fff;border:.5px solid rgba(60,60,67,.12);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
 #needReq p{margin:0;font-size:14px;font-weight:600;color:#1c1c1e;text-align:center;line-height:1.5;word-break:keep-all;text-wrap:balance;}
-#needReq .nw{white-space:nowrap;}
 #needReq .suggest-btn{width:auto;padding:8px 18px;}
 .req-val{flex:1 1 0;min-width:0;font-size:clamp(11px, calc(11.5px + .5px*var(--ps,0)), 14px);color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .req-val .ok{color:#34c759;font-weight:700;margin-right:3px;}
@@ -953,7 +947,7 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 .al-hero{flex:0 0 auto;display:flex;gap:calc(8px + .8px*var(--vs));}
 .al-tile{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:rgba(118,118,128,.08);border-radius:12px;padding:calc(7px + .9px*var(--vs)) 14px;}
 .al-cap,.al-s{font-size:clamp(10.5px, calc(10.5px + .25px*var(--vs)), 12.5px);color:#8e8e93;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.al-tile b small{font-size:.42em;font-weight:500;color:#636366;margin-left:3px;letter-spacing:0;}
+.al-tile b small{font-size:11px;font-weight:500;color:#636366;margin-left:3px;letter-spacing:0;}
 .hi-view{gap:calc(8px + .8px*var(--vs));}
 .hi-body{flex:1 1 auto;min-height:0;display:flex;gap:calc(8px + .8px*var(--vs));}
 .hi-card{padding:calc(8px + .8px*var(--vs)) calc(12px + .6px*var(--vs)) calc(6px + .6px*var(--vs));min-width:0;}
@@ -972,7 +966,7 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 .hi-view .health-calc-table td{padding-top:calc(3px + .8px*var(--vs));padding-bottom:calc(3px + .8px*var(--vs));}
 .hi-view .health-calc-table td:nth-child(2){font-size:clamp(10px, calc(10px + .3px*var(--vs)), 12.5px);}
 .hi-view .health-calc-table tr.hc-total td{font-size:clamp(13px, calc(13px + .3px*var(--vs)), 15.5px);}
-.hi-view .hc-note{flex:0 0 auto;margin-top:calc(4px + .5px*var(--vs));font-size:clamp(10px, calc(10px + .3px*var(--vs)), 12.5px);color:#636366;line-height:1.45;}
+.hi-view .hc-note{flex:0 0 auto;word-break:keep-all;text-wrap:balance;margin-top:calc(4px + .5px*var(--vs));font-size:clamp(10px, calc(10px + .3px*var(--vs)), 12.5px);color:#636366;line-height:1.45;}
 @media (max-width:699px){ .hi-body{flex-direction:column;} .al-hero{flex-wrap:wrap;} .al-hero .al-tile{flex:1 1 140px;} }
 .al-tile b{font-size:clamp(17px, calc(17px + .5px*var(--vs)), 21px);font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#1c1c1e;font-variant-numeric:tabular-nums;white-space:nowrap;}
 /* 요약 */
@@ -983,7 +977,9 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 .plan-view .pb-label{font-size:clamp(10.5px, calc(10.5px + .2px*var(--vs)), 12px);}
 .plan-view .pb-val{font-size:clamp(17px, calc(17px + .5px*var(--vs)), 21px);}   /* 다른 탭·자동 설계 근거 글자와 균형 — 예전 최대 30px가 아래 본문을 밀어 겹쳤다 */
 .pb-tx{min-width:0;text-wrap:balance;word-break:keep-all;}
-.pb-tx .nw{white-space:nowrap;}
+.nw{white-space:nowrap;} .nw-d{font-style:normal;}
+.pb-line{display:contents;} .pb-bar{display:none;}
+@media (min-width:700px){ .plan-view .pb-card .nw{display:block;} .plan-view .pb-card .nw-d{display:none;} }   /* 카드 4열은 조각마다 한 줄 — 카드끼리 같은 줄에 같은 뜻이 온다 */
 .plan-view .pb-sub{font-size:clamp(10.5px, calc(10.5px + .25px*var(--vs)), 12.5px);margin-top:calc(4px + .5px*var(--vs));}
 .plan-view .pb-phases{margin:0;flex:1 1 auto;min-height:0;}   /* 남는 높이는 수입원 행이 나눠 채움(배너 행 아래·섹션 사이에 빈 띠가 생기지 않게) */
 .plan-view .pb-phase{display:flex;flex-direction:column;}
@@ -1010,8 +1006,8 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 .sg-card li::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;background:#c7c7cc;}
 .sg-card li.warn::before{background:#ff9500;}
 .sg-card li.warn .sg-t{color:#c93400;}
-.sg-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-@media (max-width:700px){ .sg-cols{grid-template-columns:1fr;} .sg-t{white-space:normal;} }
+.sg-t{flex:1 1 auto;min-width:0;word-break:keep-all;text-wrap:balance;}
+@media (max-width:700px){ .sg-cols{grid-template-columns:1fr;} }
 
 /* 사적연금 과세분 게이지: 가운데 빈 칸(ISA 옆 ~ 국민연금 옆) 높이를 채우도록 늘리고 --sp로 글자·막대를 키운다 */
 .bal-mix{display:flex;flex-direction:column;gap:calc(4px + 2px*var(--sp,0));margin-top:calc(8px + 10px*var(--sp,0));padding-top:calc(8px + 8px*var(--sp,0));border-top:.5px solid rgba(60,60,67,.16);}
@@ -1044,6 +1040,32 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
 .privacy-on .ival-input,.privacy-on .hir-input,.privacy-on .ymon-select{color:transparent!important;text-shadow:0 0 8px rgba(60,60,67,.65);caret-color:#1c1c1e;}
 .privacy-on input[type=range]{visibility:hidden;}
 
+/* ═══ 펼침(700px 이상) 시뮬레이션 결과 ═══ */
+@media (min-width:700px){
+  /* 위기 점검 | 부족 대책: 숫자 열은 글자 폭만큼만 — 남는 폭은 상황 이름과 조건이 쓴다(이름이 '…'으로 잘리지 않게) */
+  .risk-cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);--c1:50px;--c2:60px;--c3:62px;--n1:50px;}
+  .risk-cols.long-num{--c1:60px;--n1:60px;} .risk-cols.long-num .al-sub{font-size:10.5px;} .long-num .al-tile b{font-size:clamp(14px, calc(14px + .3px*var(--vs)), 16.5px);}   /* 월 1억 이상(쉼표가 붙는 5자리 만)일 때 — 금액은 말줄임 대상이 아니다 */
+  .risk-col .al-head{font-size:11px;}
+  .risk-col .al-sub{font-size:clamp(10.5px, calc(10.5px + .1px*var(--vs)), 11.5px);}
+  .risk-col .al-name b,.risk-col .al-v{font-size:clamp(12px, calc(12px + .13px*var(--vs)), 13px);}
+  /* 건보료: 두 카드의 제목 줄 높이가 같아 아래 선이 수평으로 맞고, 항목 이름은 낱말 중간에서 끊기지 않는다 */
+  .hi-chart,.hi-calc{flex:1 1 0;}
+  .hi-card .al-ch{align-items:center;min-height:calc(30px + .5px*var(--vs));}
+  .hi-view .health-calc-table td{word-break:keep-all;} .hi-view .health-calc-table td:first-child{white-space:nowrap;}
+  /* 근거: 위 두 칸은 같은 행 격자(좌우 행이 수평), 아래 한 칸과 남는 높이를 행 수만큼 나눈다 */
+  .sg-cols{flex:5 1 auto;} .sg-flat{flex:4 1 auto;}
+  .sg-cols ul{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,5),minmax(min-content,1fr));}
+  /* 요약: 수입원 행 = 이름·금액 한 줄 + 월 금액 막대(구분선 대신). 행이 40px보다 낮아져야 하면(pv1~) 막대부터 빼고 구분선으로 돌아간다 */
+  .plan-view .pb-phase-row{flex-direction:column;align-items:stretch;justify-content:center;gap:calc(5px + .3px*var(--vs));}
+  .plan-view:not(.pv1,.pv2,.pv3) .pb-phase-row{min-height:40px;border-bottom:0;}
+  .pb-line{display:flex;align-items:center;gap:7px;min-width:0;}
+  .pb-bar{display:block;height:4px;border-radius:999px;background:rgba(118,118,128,.12);overflow:hidden;} .pb-bar b{display:block;height:100%;border-radius:999px;} .privacy-on .pb-bar b{width:0!important;}
+  .plan-view:is(.pv1,.pv2,.pv3) .pb-bar{display:none;}
+}
+@media (min-width:700px) and (min-height:760px){   /* 건보료: 높이가 넉넉하면 그래프는 위에 가로로 넓게, 계산 내역은 아래에 — 5줄짜리 표가 세로로 성기게 늘어나지 않는다 */
+  .hi-body{flex-direction:column;} .hi-chart{flex:1 1 0;} .hi-calc{flex:0 0 auto;} .hi-view #healthDetail{flex:none;}
+  .hi-view .health-calc-table td{padding-top:11px;padding-bottom:11px;}
+}
 /* ═══ 접힘(≤480px) 시뮬레이션 결과 — 보기 4종은 차트 위에 겹치는 고정 높이 박스가 아니라 일반 흐름(세로 스크롤 허용, 겹침 0) ═══
    예전엔 min(78vh,620px) 박스 안에 absolute 오버레이 + flex:1/min-height:0 축소 사슬을 두어, 내용이 박스보다 길면 자식이 줄어들어 서로 겹쳤다.
    실기기 커버 화면은 ≈411px라 410 이하 규칙만으로는 접힘을 못 잡으므로 접힘 기준을 480으로 둔다(지표 2×2·단계 카드 1열도 같은 기준). */
@@ -1073,16 +1095,8 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
   .toast{top:calc(var(--topbar-h) + 8px);}
   .fold-menu{top:50px;right:8px;}
 
-  /* 결과 보기 5개: 두 줄 알약 → 한 줄 세그먼트(상단 탭과 단계가 다르다는 것이 모양으로 보인다) */
-  .chart-main .chart-head .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:2px;border-radius:999px;background:rgba(118,118,128,.12);}
-  .chart-main .chart-head .tabs > .tab-btn:nth-child(n){grid-column:auto;height:30px;padding:0;background:none;font-size:12px;font-weight:600;color:#3c3c43;white-space:nowrap;}
-  .chart-main .chart-head .tabs > .tab-btn.on:nth-child(n){background:#fff;color:#007aff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.14);}
-  /* 위 지표 4칸은 그래프 보기에서만 — 요약·근거·건보료·위기는 자기 화면에 같은 수치를 갖고 있다 */
-  #resultTab:has(.chart-main.plan-mode) .metrics-bar{display:none;}
   .chart-head{gap:8px;}
-  .chart-head .metrics-bar{flex:1 1 100%;gap:5px;padding:0;background:none;}   /* 접힘에서는 보기 버튼 아래로 옮긴다(placeMetrics) — 보기를 바꿔도 버튼 줄이 제자리 */
-  .mcard{padding:6px 8px;border:0;background:rgba(118,118,128,.08);}
-  .mlabel{font-size:11px;} .msub,.mval-row .badge,#m3b{font-size:10.5px;}
+  .metrics-bar{gap:5px;}
   .chart-wrap.chart-main{padding:10px;}
   .leg-item,.chart-tooltip .tt-note{font-size:10.5px;}
   .phase-card{padding:7px 10px;}
@@ -1098,13 +1112,11 @@ select.hir-house{width:calc(var(--ctl-w-c2) + var(--slot))!important;}
   .pb-link{min-height:30px;} .pk-badge{font-size:10.5px;}
   /* 건보료·위기 화면 */
   .al-hero .al-tile:nth-child(3):last-child{flex-direction:row;align-items:center;gap:8px;} .al-hero .al-tile:nth-child(3):last-child .al-s{margin-left:auto;}   /* 셋째 칸은 혼자 한 줄 — 한 줄로 눕힌다 */
-  .al-tile b small{font-size:11px;}
   .risk-cols{--c1:52px;--c2:57px;--c3:58px;} .risk-col .al-head,.risk-col .al-row{column-gap:6px;padding:0 8px;}   /* 384px에서도 상황 이름·조건이 잘리지 않게 숫자 열을 글자 폭만큼만 */
-  .sg-t{word-break:keep-all;text-wrap:balance;} .sg-t .nw{white-space:nowrap;}
   .al-ch span,.hi-view .health-strip-cap{font-size:10.5px;}
   .hi-view .health-calc-table,.basis-view .sg-card li{font-size:12.5px;} .hi-view .health-calc-table td:nth-child(2),.hi-view .hc-note{font-size:11px;}
   .seg button{min-height:28px;padding:2px 12px;font-size:12px;}
-  .chart-alt .mini-note{font-size:11px;}
+  .chart-alt .mini-note{font-size:11px;} .mini-note .nw,.pb-tip .nw{white-space:normal;}
   .ibtn{min-width:28px;min-height:28px;margin:-8px -6px;}   /* 보이는 크기는 그대로, 누르는 자리만 28px */
 
   /* 1·2단계 입력: 칸 높이 28, 라벨 11, 단위 10.5 */
@@ -2005,13 +2017,6 @@ placeMainTabs();
 
 <div class="right-panel" id="resultTab" style="display:none;">
   <div id="needReq"><p id="needReqMsg"></p><button type="button" class="suggest-btn" onclick="goFirstRequired()">입력하러 가기 ›</button></div>
-  <!-- 메트릭 바: 라벨 1줄 + 값(부연설명 인라인) 1줄 = 카드당 2줄로 압축 -->
-  <div class="metrics-bar">
-    <div class="mcard" title="오늘 돈 가치·세후 평균, 옆 숫자는 월 생활비 대비"><div class="mlabel" data-short="공백기 세후">공백기 세후 월평균</div><div class="mval-row"><span class="mval" id="m1" style="color:#248a3d">-</span><span class="msub" id="m1s">-</span></div></div>
-    <div class="mcard" title="오늘 돈 가치·세후 평균, 옆 숫자는 월 생활비 대비"><div class="mlabel" data-short="완성기 세후">완성기 세후 월평균</div><div class="mval-row"><span class="mval" id="m2" style="color:#007aff">-</span><span class="msub" id="m2s">-</span></div></div>
-    <div class="mcard"><div class="mlabel" data-short="사적연금 최대">사적연금 최대 연</div><div class="mval-row"><span class="mval" id="m3">-</span><span id="m3b"></span></div></div>
-    <div class="mcard"><div class="mlabel" data-short="자산 소진">자산 소진 예상</div><div class="mval-row"><span class="mval" id="m4">-</span><span class="msub" id="m4s">-</span></div></div>
-  </div>
   <!-- 차트·단계 카드를 한 카드에 담아 사이 빈 공간을 없앰(한 화면에 들어오게) —
        카드가 차트와 같은 기준 좌표라 단계 카드 좌우 외곽을 차트 나이 구간에 맞추기도 쉬움.
        "수익률 민감도"·"소진 vs 필요분" 비교는 별도 토글 줄 대신 차트 보기 탭으로 — 누르면
@@ -2024,6 +2029,13 @@ placeMainTabs();
         <button class="tab-btn" id="tb-plan" data-s="설계 요약" aria-label="자동 설계 요약" onclick="setAltView('plan')" title="마지막 자동 설계 결과 요약(근거는 요약 오른쪽 위 버튼)">자동 설계 요약</button>
         <button class="tab-btn" id="tb-hi" data-s="건보료" aria-label="건보료 예상" onclick="setAltView('hi')" title="은퇴 후 지역가입자 건보료 — 공백기·수령 후 월 금액, 연도별 변화, 계산 내역">건보료 예상</button>
         <button class="tab-btn" id="tb-risk" data-s="위기·대책" aria-label="위기 점검 &amp; 부족 대책" onclick="setAltView('risk')" title="수익률·물가·폭락·장수·간병 같은 위기에서 계획이 버티는지, 생활비가 부족하면 무엇을 얼마나 바꾸면 되는지(자동 설계를 다시 계산)">위기 점검 &amp; 부족 대책</button>
+      </div>
+      <!-- 지표 4칸: 라벨+값 한 줄. 보기 버튼 아래라 보기를 바꿔도(지표가 사라져도) 버튼 줄이 제자리다 -->
+      <div class="metrics-bar">
+        <div class="mcard" title="오늘 돈 가치·세후 평균, 옆 숫자는 월 생활비 대비"><div class="mlabel" data-short="공백기 세후">공백기 세후 월평균</div><div class="mval-row"><span class="mval" id="m1" style="color:#248a3d">-</span><span class="msub" id="m1s">-</span></div></div>
+        <div class="mcard" title="오늘 돈 가치·세후 평균, 옆 숫자는 월 생활비 대비"><div class="mlabel" data-short="완성기 세후">완성기 세후 월평균</div><div class="mval-row"><span class="mval" id="m2" style="color:#007aff">-</span><span class="msub" id="m2s">-</span></div></div>
+        <div class="mcard"><div class="mlabel" data-short="사적연금 최대">사적연금 최대 연</div><div class="mval-row"><span class="mval" id="m3">-</span><span id="m3b"></span></div></div>
+        <div class="mcard"><div class="mlabel" data-short="자산 소진">자산 소진 예상</div><div class="mval-row"><span class="mval" id="m4">-</span><span class="msub" id="m4s">-</span></div></div>
       </div>
       <div class="legend" id="chart-legend"></div>
     </div>
@@ -2063,7 +2075,7 @@ placeMainTabs();
         <div class="chart-alt hi-view" id="hiView" style="display:none;">
           <div class="al-hero" id="healthHero"></div>
           <div class="hi-body">
-            <div class="al-card hi-card hi-chart"><div class="al-ch">연도별 월 건보료<span>월·오늘 가치 · 파랑 임의계속가입 · 초록 피부양자</span></div><div id="healthStrip"></div></div>
+            <div class="al-card hi-card hi-chart"><div class="al-ch">연도별 월 건보료<span id="healthLeg"></span></div><div id="healthStrip"></div></div>
             <div class="al-card hi-card hi-calc"><div class="al-ch">계산 내역<div class="seg" id="hiPhaseSeg" role="tablist"><button type="button" role="tab" data-ph="gap" onclick="setHiPhase('gap')">공백기</button><button type="button" role="tab" data-ph="full" onclick="setHiPhase('full')">국민연금 수령 후</button></div></div><div id="healthDetail"></div></div>
           </div>
         </div>
@@ -2747,7 +2759,8 @@ function renderSuggestBox(p, plan, res){
 
   const box = document.getElementById('suggest-box');
   box.className = 'suggest-result show';
-  const col = (title, rows, n) => `<div class="sg-card" style="--rows:${n || rows.length}"><div class="sg-h">${title}</div><ul>${rows.join('')}</ul></div>`;
+  const nRows = Math.max(gapRows.length, fullRows.length);
+  const col = (title, rows) => `<div class="sg-card" style="--rows:${nRows}"><div class="sg-h">${title}</div><ul>${rows.join('')}</ul></div>`;
   box.innerHTML = `<div class="sg-note">금액은 오늘(${p.age}세) 돈 가치(매년 물가 ${p.inf}% 증가)·생활비 비교는 세후${tip('국민연금 소득세는 공적연금 종합과세(연금소득공제·본인공제·표준세액공제)로 추정하며, 2002년 이전 납입분 비과세는 반영하지 않았습니다(보수적). 모든 계좌는 정한 구간 끝에 0원이 되도록 매년 물가만큼 인출액을 늘립니다.')}</div>`
     + `<div class="sg-cols">`
     + col(s.hasGap ? `공백기 (${p.ret}~${p.npage-1}세)` : '공백기 없음', s.hasGap ? gapRows : [li(`국민연금 개시(${p.npage}세)가 은퇴(${p.ret}세)와 같거나 빨라 공백기가 없습니다`)])
@@ -2756,13 +2769,14 @@ function renderSuggestBox(p, plan, res){
     + col('평탄화·세금', flatRows).replace('class="sg-card"', 'class="sg-card sg-flat"');
   keepPhrases();
 }
-// 접힘: 근거가 두 줄이 될 때 ' · '에서만 끊기게 조각마다 묶는다(긴 문장은 칸을 넘칠 수 있어 묶지 않음). 금액을 가린 상태면 원문을 잃지 않게 건드리지 않는다
+// 문구가 두 줄이 될 때 ' · '에서만 끊기게 조각마다 묶는다(긴 조각은 칸을 넘칠 수 있어 묶지 않음). '·'는 앞 조각에 붙여 줄이 '·'로 시작하지 않는다
+function nwParts(html, max = 26){
+  return String(html).split(' · ').map((t, i, a) => { const x = t + (i < a.length-1 ? '<i class="nw-d"> ·</i>' : ''); return t.replace(/<[^>]+>/g, '').length <= max ? `<span class="nw">${x}</span>` : x; }).join(' ');
+}
+// 금액을 가린 상태면 원문을 잃지 않게 건드리지 않는다
 function keepPhrases(){
-  if(!isFold() || hideAmounts) return;
-  document.querySelectorAll('#suggest-box .sg-t:not([data-nw])').forEach(e=>{
-    e.dataset.nw = '1';
-    e.innerHTML = e.innerHTML.split(' · ').map((t, i, a) => { const x = t + (i < a.length-1 ? ' ·' : ''); return t.replace(/<[^>]+>/g, '').length <= 26 ? `<span class="nw">${x}</span>` : x; }).join(' ');
-  });
+  if(hideAmounts) return;
+  document.querySelectorAll('#suggest-box .sg-t:not([data-nw])').forEach(e=>{ e.dataset.nw = '1'; e.innerHTML = nwParts(e.innerHTML); });
 }
 
 /* ── 플랜 요약 배너 ──
@@ -2778,7 +2792,7 @@ function planBannerHtml(p, plan, res){
   const V = {}, VC = {};   // 칸 id → 내용 / 글자색
   const pbSet = (id, html)=>{ V[id] = html; };
   // 줄바꿈은 ' · ' 사이에서만(낱말 중간 금지) + 두 줄이 비슷한 길이로(text-wrap:balance)
-  const pbTx = t=>`<span class="pb-tx">${String(t).split(' · ').map((x,i,a)=>`<span class="nw">${x}${isFold() && i<a.length-1 ? ' ·' : ''}</span>`).join(isFold() ? ' ' : ' · ')}</span>`;   // 접힘은 '·'를 앞 조각에 붙인다(줄이 '·'로 시작하지 않게)
+  const pbTx = t=>`<span class="pb-tx">${nwParts(t)}</span>`;   // 펼침(카드 4열)은 조각마다 한 줄, 접힘은 한 줄에 이어 쓴다(.pb-tx .nw)
   const pbSt  = (ok, text)=>`<span class="pb-st ${ok?'ok':'bad'}"></span>${pbTx(text)}`;
   const pbMan = n=>(n>=0?'+':'−')+Math.abs(n)+'만';
   const m = v => (Math.round(v*10)/10)+'만';
@@ -2809,8 +2823,10 @@ function planBannerHtml(p, plan, res){
   pbSet('pb-runway', pbSt(rwOk, rwOk ? `${p.life}세까지 유지 · 잔여 ${fmtW(res.leftover)}` : `${res.runway}세에 자산 소진`));
 
   // 메모는 한 줄(≤10자)로 — 긴 설명은 쓰지 않는다. unit:''이면 "/월" 없이 총액 표시
+  // 펼침은 행마다 월 금액 막대(두 기간이 같은 눈금 = 가장 큰 월 금액) — 어느 돈이 큰지 숫자를 읽지 않아도 보인다. 총액인 안세공은 막대가 없다
+  const topPay = Math.max(1, p.np, plan.tm, plan.nhpay, plan.mfpay, plan.irppay, sp.isa ? plan.isam : 0, sp.gen ? plan.genpay : 0);
   const pbRows = items=>items.map(it=>
-    `<div class="pb-phase-row"><span class="pb-dot" style="background:${it.dot}"></span><span class="pb-nm">${it.label}</span><span class="pb-note">${it.note}</span><span class="pb-amt">${it.val}${it.unit===undefined?'/월':it.unit}</span></div>`
+    `<div class="pb-phase-row"><div class="pb-line"><span class="pb-dot" style="background:${it.dot}"></span><span class="pb-nm">${it.label}</span><span class="pb-note">${it.note}</span><span class="pb-amt">${it.val}${it.unit===undefined?'/월':it.unit}</span></div>${it.unit===undefined ? `<i class="pb-bar"><b style="width:${Math.min(100, parseFloat(it.val.replace(/,/g,''))/topPay*100).toFixed(1)}%;background:${it.dot}"></b></i>` : ''}</div>`
   ).join('');
   const tirpItem = {dot:C.dc.line, label:'퇴직IRP', val:m(plan.tm), note:(sp.tirp ? sp.tirp[0] : plan.tage)+'세~ · 분류과세'};
   const tirpInGap = s.hasGap && sp.tirp && sp.tirp[0] < p.npage;
@@ -2846,20 +2862,17 @@ function planBannerHtml(p, plan, res){
     sp.mf && sp.mf[1] >= fullStart && {dot:C.mf.line, label:ACCT_NAME.mf, val:m(plan.mfpay), note:'~'+sp.mf[1]+'세'},
   ].filter(Boolean)));
 
-  // 팁 — 카드 상태줄과 겹치는 문장은 두지 않고, 부족할 때의 행동 제안 + 세율·한도·건보료만 한 줄씩
+  // 팁 — 위 카드에 이미 있는 말(기준 초과·건보료 금액·소진 나이)은 두지 않고, 할 일과 카드에 없는 사실만 한 줄씩
   const tips = [];
   if(res.shortNetYears > 0) tips.push({warn:1, t:`세후 생활비 미달 ${res.shortNetYears}년(${res.firstShortNetAge}세부터) · 생활비 조정이나 추가 적립·국민연금 연기(연 +7.2%)를 검토하세요`});
-  if(!rwOk)     tips.push({warn:1, t:`${res.runway}세 자산 소진 예상 · 월 수령액을 줄여야 해요`});
-  if(over)      tips.push({warn:1, t:`${over}세부터 사적연금 과세분이 저율과세 기준을 넘어 세율이 올라갑니다(세후에 반영)`});
+  if(!rwOk)     tips.push({warn:1, t:`자산이 ${p.life}세까지 남으려면 월 수령액을 줄여야 해요`});
   if(res.overLimitYears > 0) tips.push({warn:1, t:`연금수령한도 초과 ${res.overLimitYears}년(${res.firstOverLimitAge}세~) · 초과분은 16.5% 과세돼요`});
   if(plan.info.reserveUnmet > 0) tips.push({warn:1, t:`남길 금액·일시 지출 중 약 ${plan.info.reserveUnmet.toLocaleString()}만(오늘 가치)은 연금저축 잔액이 모자라 못 채워요`});
-  tips.push(p.hi_dep !== 'yes'
-    ? {warn:0, t:`건보료(지역가입자) ${hiTxt(p, s)} · 세후에 반영`}
-    : dep.check.fail
+  if(p.hi_dep === 'yes') tips.push(dep.check.fail
     ? {warn:1, t:`국민연금 개시 시 피부양자 탈락 예상 · 그해부터 지역가입자 건보료를 세후에서 뺌`}
     : dep.check.warn ? {warn:1, t:`피부양자: ${dep.check.warn}`}
     : {warn:0, t:`피부양자 유지 예상(국민연금 명목 연 ${(dep.npNom*12).toLocaleString()}만 기준) · 건보료 0으로 계산`});
-  pbSet('pb-insight', tips.map(x=>`<div class="pb-tip${x.warn?' warn':''}">${x.t}</div>`).join(''));
+  pbSet('pb-insight', tips.map(x=>`<div class="pb-tip${x.warn?' warn':''}"><span class="pb-tx">${nwParts(x.t, 40)}</span></div>`).join(''));
 
   const card = (label, valId, subId, color)=>`<div class="pb-card"><div class="pb-label">${label}</div><div class="pb-val" style="color:${VC[valId]||color}">${V[valId]}</div><div class="pb-sub">${V[subId]}</div></div>`;
   _planName = PLAN_MODES[p.plan_mode] ? PLAN_MODES[p.plan_mode].name : '';
@@ -2871,7 +2884,7 @@ function planBannerHtml(p, plan, res){
     + `</div><div class="pb-phases" style="--n:${Math.max(1, (V['pb-gap-rows']||'').split('pb-phase-row').length-1, (V['pb-full-rows']||'').split('pb-phase-row').length-1)}">`
     + `<div class="pb-phase"><div class="pb-phase-title" style="color:#c77700;">${V['pb-gap-title']}</div><div>${V['pb-gap-rows']}</div></div>`
     + `<div class="pb-phase"><div class="pb-phase-title" style="color:#007aff;">${V['pb-full-title']}</div><div>${V['pb-full-rows']}</div></div>`
-    + `</div><div class="pb-tips">${V['pb-insight']}</div>`;
+    + `</div>${tips.length ? `<div class="pb-tips">${V['pb-insight']}</div>` : ''}`;
 }
 
 let _planHtml = '', _planName = '';
@@ -2898,10 +2911,13 @@ function fitAltView(){
   const cellsFit = () => el === pv ? [...el.querySelectorAll('.pb-phases, .pb-phase > div:last-child')].every(c => c.scrollHeight <= c.clientHeight + 1)
     : el.id === 'altView' ? [...el.querySelectorAll('.al-body, .al-row')].every(c => c.scrollHeight <= c.clientHeight + 1) : true;
   const fits = () => el.scrollHeight <= el.clientHeight && cellsFit();
+  // 글자를 키우다가 이름·조건이 '…'으로 잘리면 그 크기는 쓰지 않는다(가장 작은 글자에서도 잘리면 그대로 둔다)
+  const clip = [...el.querySelectorAll('.al-name b, .al-name .al-sub, .al-v, .al-tile b, .al-cap, .al-s, .al-ch > span')];
+  const whole = () => fits() && clip.every(c => c.scrollWidth <= c.clientWidth);
   const set = v => el.style.setProperty('--vs', v.toFixed(2));
   const done = () => { if(fits()) el.classList.add('alt-fit'); };
   set(8);
-  if(fits()) return done();
+  if(whole()) return done();
   set(0);
   if(!fits()){
     if(el === pv) for(const c of ['pv1','pv2','pv3']){
@@ -2915,7 +2931,7 @@ function fitAltView(){
     return done();
   }
   let lo = 0, hi = 8;
-  for(let i=0;i<8;i++){ const mid = (lo+hi)/2; set(mid); if(fits()) lo = mid; else hi = mid; }
+  for(let i=0;i<8;i++){ const mid = (lo+hi)/2; set(mid); if(whole()) lo = mid; else hi = mid; }
   set(lo);
   done();
 }
@@ -3166,7 +3182,7 @@ function renderNeedView(){
     head.innerHTML = `<div class="al-hero">
       <div class="al-tile"><span class="al-cap">매년 최소</span><b style="color:${col}">${M(b.minNet)}</b><span class="al-s">가장 적은 해</span></div>
       <div class="al-tile"><span class="al-cap">평균</span><b>${M(b.avgNet)}</b><span class="al-s">전 기간</span></div>
-      <div class="al-tile"><span class="al-cap">생활비 ${M(p.exp)} 대비</span><b style="color:${col}">${sg(vs)}만</b><span class="al-s">세후·오늘 가치</span></div>
+      <div class="al-tile"><span class="al-cap">생활비 대비</span><b style="color:${col}">${sg(vs)}만</b><span class="al-s">세후·오늘 가치</span></div>
     </div>`;
     th4.textContent = short ? '충족하려면' : '가능한 만큼';
     const rows = [];
@@ -3186,7 +3202,7 @@ function renderNeedView(){
     if(short && got.hp && !got.hp.none) row('주택연금 가입', `${got.hp.age}세 · 월 ${got.hp.monthly}만`, got.hp.minNet, got.hp.delta, got.hp.ok ? '정액(물가연동 아님)' : '자산 유지 못함');
     if(d && !d.none) row('필요분만 인출', `여유 ${d.surplusYears}년`, null, 0, `${p.life}세 잔여 ${(Math.round(d.leftoverFull/1000)/10)}억 → ${(Math.round(d.leftoverNeed/1000)/10)}억`);
     body.innerHTML = rows.join('') || '<div class="al-row"><div class="al-name al-dim">계산 중…</div></div>';
-    if(note) note.textContent = (short ? '' : '생활비를 채우고도 남는 구간 · ') + '각 행은 그 항목 하나만 바꿔 다시 계산한 값 · 작은 숫자는 지금 대비 변화';
+    if(note) note.innerHTML = nwParts((short ? '' : '생활비를 채우고도 남는 구간 · ') + '각 행은 그 항목 하나만 바꿔 다시 계산한 값 · 작은 숫자는 지금 대비 변화', 40);
   };
   paint();
   const tasks = whatIfTasks(p);
@@ -3213,6 +3229,7 @@ function renderStressView(){
   const rows = stressRows(p);
   const M = v => Math.round(v).toLocaleString() + '만';
   const dot = good => '<i class="al-dot '+(good ? 'ok' : 'bad')+'"></i>';
+  body.closest('.risk-cols').classList.toggle('long-num', rows.some(r => r.minNet >= 9999.5));
   body.innerHTML = rows.map(r => {
     const ok = r.ok;
     const keepCol = r.mc ? (r.successPct >= 80 ? '#248a3d' : r.successPct >= 50 ? '#c77700' : '#ff3b30') : ok ? '#248a3d' : '#ff3b30';
@@ -3224,7 +3241,7 @@ function renderStressView(){
       + '</div>';
   }).join('');
   const note = document.getElementById('sc-note');
-  if(note) note.textContent = '인출 계획은 그대로 두고 상황만 바꾼 결과 · 최저 세후는 매년 중 가장 적은 해 · 시장 변동은 하위 10% — ' + (p0Mode() === 'long' ? '100세까지 플랜이라 성공 확률이 더 높아요' : '최대로 쓰기는 성공 확률 50% 안팎이 정상이에요');
+  if(note) note.innerHTML = nwParts('인출 계획은 그대로 두고 상황만 바꾼 결과 · 최저 세후는 매년 중 가장 적은 해 · 시장 변동은 하위 10% — ' + (p0Mode() === 'long' ? '100세까지 플랜이라 성공 확률이 더 높아요' : '최대로 쓰기는 성공 확률 50% 안팎이 정상이에요'), 40);
 }
 
 let _altView = null;   // null | 'risk'(위기 점검 & 부족 대책) | 'basis' | 'plan' | 'hi'
@@ -3272,7 +3289,7 @@ function applyViewState(){
   const lg = document.getElementById('chart-legend');
   if(lg) lg.style.display = _altView ? 'none' : '';   // 숨긴 범례가 자리를 차지하지 않게(보기 4종은 탭 줄 바로 아래부터 시작)
   requestAnimationFrame(fitAltView);
-  if(!_altView && isFold()) fitMetricCards();   // 접힘: 숨겨 두었던 위 지표 칸이 다시 보이는 순간 글자를 맞춘다
+  if(!_altView) fitMetricCards();   // 숨겨 두었던 지표 칸이 다시 보이는 순간 글자를 맞춘다
   if(_altView){
     const tip = document.getElementById('chartTooltip'); if(tip) tip.style.display = 'none';
     if(_activeIdx !== null){ _activeIdx = null; if(mainChart) mainChart.draw(); }
@@ -3290,11 +3307,18 @@ const SG_MAX = 14;   // 행 간격 추가 스케일 상한(px)
 const SP_MAX = 3;   // 설계 탭 여유 스케일 상한(펼침+90도에서 아래 빈 공간을 쓰기 위해 1 → 3)
 function fitDensity(){
   const html = document.documentElement;
-  html.style.setProperty('--sp', '0'); html.style.setProperty('--sg', '0');
-  if(window.innerWidth <= 480 || mainTab !== 'design'){ html.classList.remove('dense'); return; }
-  if(window.innerHeight <= 520){ html.classList.add('dense'); return; }
+  html.style.setProperty('--sp', '0'); html.style.setProperty('--sg', '0'); html.style.setProperty('--dz', '0');
   html.classList.remove('dense');
-  if(!designFits()){ html.classList.add('dense'); return; }
+  if(window.innerWidth <= 480 || mainTab !== 'design') return;
+  if(window.innerHeight <= 520 || !designFits()){
+    // 압축 모드도 남는 높이만큼 칸·글자를 되키운다(--dz 0~8, 잔액 구성 박스는 --sp) — 실기기 펼침+90도(832×576)에서 아래가 105px 비고 라벨이 8.5px로 남던 문제
+    html.classList.add('dense');
+    const set = v => { html.style.setProperty('--dz', v.toFixed(2)); html.style.setProperty('--sp', (v/8).toFixed(3)); };
+    let lo = 0, hi = 8;
+    for(let i=0;i<8;i++){ const mid = (lo+hi)/2; set(mid); if(designFits()) lo = mid; else hi = mid; }
+    set(lo);
+    return;
+  }
   // 남는 세로 공간이 있으면 카드 글자·간격을 넉넉하게(상한 SP_MAX — 글자 크기는 CSS min()으로 따로 상한) — 넘치지 않는 최대값을 이분 탐색
   let lo = 0, hi = SP_MAX;
   html.style.setProperty('--sp', String(SP_MAX));
@@ -3534,8 +3558,9 @@ function renderHiView(){
   const p = getP();
   const man = v => Math.round(v).toLocaleString();
   const rows = simulate(p, SA.base).rows;   // 막대·위 타일은 같은 시뮬레이션 결과(실제로 현금흐름에서 빼는 금액)
-  // 은퇴~기대수명 연도별 건보료(오늘 가치 월) — 임의계속가입 구간은 파랑, 피부양자 해는 초록(0)
+  // 은퇴~기대수명 연도별 건보료(오늘 가치 월) — 임의계속가입 구간은 파랑, 피부양자 해는 초록(0). 색 설명은 그 색이 있을 때만
   if(stripEl){
+    document.getElementById('healthLeg').textContent = '오늘 가치' + (rows.some(x => x.hiVol) ? ' · 파랑 임의계속가입' : '') + (rows.some(x => !x.hiVol && x.hi === 0) ? ' · 초록 피부양자' : '');
     const mx = Math.max(1, ...rows.map(x => x.hi / x.infMul));
     stripEl.innerHTML = rows.length
       ? '<div class="health-strip">' + rows.map(x => {
@@ -3823,23 +3848,25 @@ function drawChart(rows, p){
   const onResize = () => requestAnimationFrame(() => { alignPhaseCards(); if(mainTab === 'result') fitChartHeight(); });
 
   if(chartTab==='flow'){
-    // 보기 탭이 4개라 범례가 다음 줄로 밀리지 않게 짧은 이름 사용(자세한 이름은 팝업에)
+    // 짧은 이름을 쓰고(자세한 이름은 팝업에), 그래프에 한 번도 나오지 않는 항목은 뺀다 — 없는 색을 찾게 하지 않고 한 줄에 들어간다
+    const ok = rows.some(x => !isAcc(x) && x.netInc >= x.curExp), bad = rows.some(x => !isAcc(x) && x.netInc < x.curExp);
+    const any = f => rows.some(x => f(x) > 0), inc = (a, b) => any(x => isAcc(x) ? x[a] : x[b]), out = k => any(x => isAcc(x) ? 0 : x[k]);
     document.getElementById('chart-legend').innerHTML=[
-      {c:C.nh.fill, l:ACCT_SHORT.nh},
-      {c:C.mf.fill, l:ACCT_SHORT.mf},
-      {c:C.irp.fill,l:ACCT_SHORT.irp},
-      {c:C.np.fill, l:'국민연금'},
-      {c:C.dc.fill, l:LEG.tirp},
-      {c:C.isa.fill,l:'ISA'},
-      {c:C.gen.fill,l:ACCT_SHORT.gen},
-      {c:C.prin.fill,l:LEG.prin},
-      {c:C.oth.fill,l:'근로·기타'},
-      {c:C.hp.fill,l:'주택연금'},
-      {c:C.exp.line,l:'생활비',dashed:true},
-      {c:NET_OK,l:'세후 여유',line:true},
-      {c:NET_SHORT,l:'세후 부족',line:true},
-    ].concat(hasAcc ? [{c:'rgba(120,120,128,0.28)', l:'연한 색=은퇴 전 납입'}] : [])
-     .map(x=>`<span class="leg-item"><span class="leg-swatch" style="${x.dashed?'background:transparent;border:2px dashed '+x.c+';':x.line?'background:'+x.c+';height:2.5px;width:11px;border-radius:2px;':'background:'+x.c+';'}"></span>${x.l}</span>`).join('');
+      {c:C.nh.fill, l:ACCT_SHORT.nh, on:inc('nhDep','nhInc')},
+      {c:C.mf.fill, l:ACCT_SHORT.mf, on:inc('mfDep','mfInc')},
+      {c:C.irp.fill,l:ACCT_SHORT.irp,on:inc('irpDep','irpInc')},
+      {c:C.np.fill, l:'국민연금',    on:out('npInc')},
+      {c:C.dc.fill, l:LEG.tirp,      on:inc('dcDep','tirpInc')},
+      {c:C.isa.fill,l:'ISA',         on:inc('isaDep','isaInc')},
+      {c:C.gen.fill,l:ACCT_SHORT.gen,on:out('genInc')},
+      {c:C.prin.fill,l:LEG.prin,     on:out('prinInc')},
+      {c:C.oth.fill,l:'근로·기타',   on:out('othInc')},
+      {c:C.hp.fill,l:'주택연금',     on:out('hpInc')},
+      {c:C.exp.line,l:'생활비',dashed:true, on:out('curExp')},
+      {c:ok ? NET_OK : NET_SHORT, c2:ok && bad ? NET_SHORT : '', l:ok && bad ? '세후 여유·부족' : ok ? '세후 여유' : '세후 부족', line:true, on:ok || bad},   // 한 선이 두 색이라 항목도 하나(파랑 여유 · 빨강 부족)
+      {c:'rgba(120,120,128,0.28)', l:'은퇴 전 납입', on:hasAcc},
+    ].filter(x => x.on)
+     .map(x=>`<span class="leg-item"><span class="leg-swatch" style="${x.dashed?'background:transparent;border:2px dashed '+x.c+';':x.line?'background:'+(x.c2 ? 'linear-gradient(90deg,'+x.c+' 50%,'+x.c2+' 50%)' : x.c)+';height:2.5px;width:'+(x.c2 ? 18 : 11)+'px;border-radius:2px;':'background:'+x.c+';'}"></span>${x.l}</span>`).join('');
 
     mainChart=new Chart(ctx,{type:'bar',
       data:{labels:rows.map(r=>r.label), datasets:[
@@ -3893,8 +3920,8 @@ function drawChart(rows, p){
 
   } else {
     document.getElementById('chart-legend').innerHTML=[
-      {c:C.nh.line,l:'연금저축합계'},{c:C.dc.line,l:LEG.tirp},{c:C.isa.line,l:'ISA'},{c:C.gen.line,l:ACCT_SHORT.gen}
-    ].map(x=>`<span class="leg-item"><span class="leg-swatch" style="background:${x.c}"></span>${x.l}</span>`).join('');
+      {c:C.nh.line,l:'연금저축합계',k:'privB'},{c:C.dc.line,l:LEG.tirp,k:'tirpB'},{c:C.isa.line,l:'ISA',k:'isaB'},{c:C.gen.line,l:ACCT_SHORT.gen,k:'genB'}
+    ].filter(x => rows.some(y => y[x.k] > 0)).map(x=>`<span class="leg-item"><span class="leg-swatch" style="background:${x.c}"></span>${x.l}</span>`).join('');
 
     mainChart=new Chart(ctx,{type:'line',
       data:{labels:rows.map(r=>r.label), datasets:[
@@ -3914,7 +3941,7 @@ function drawChart(rows, p){
           pointRadius:2,pointHoverRadius:5,
           pointBackgroundColor:C.isa.line,pointBorderColor:'#fff',pointBorderWidth:1,
           pointHoverBackgroundColor:C.isa.line,pointHoverBorderColor:'#fff',pointHoverBorderWidth:2,borderWidth:2},
-      ]},
+      ].filter((d, i) => !i || d.data.some(v => v > 0))},   // 잔액이 없는 계좌는 바닥에 붙은 선도 그리지 않는다(첫 항목은 좌표 계산에 쓰여 남긴다)
       options:{responsive:true,maintainAspectRatio:false,onResize,
         plugins:{legend:{display:false},tooltip:{enabled:false}},
         // 데스크탑은 mousemove 이벤트로 가장 가까운 포인트 감지(아래),
@@ -4025,10 +4052,10 @@ function upd(){
     const fill = document.getElementById('gauge-fill');
     fill.style.width = Math.min(100, pct/2)+'%';
     fill.style.background = mx > law ? '#ff3b30' : pct>=85 ? '#ff9500' : '#34c759';
-    document.getElementById('gauge-text').textContent =
+    document.getElementById('gauge-text').innerHTML = nwParts(
       mx.toLocaleString()+'만'+(res.maxPrivAge?' ('+res.maxPrivAge+'세)':'')+' · 저율과세 기준 '+p.plimit.toLocaleString()+'만의 '+pct+'%'
       + (mx > law ? ' · '+(res.firstOverLawAge||res.firstOverPlimitAge)+'세부터 기준 초과' : pct > 100 ? ' · 여유 소진(세율은 그대로)' : '')
-      + (pct > 200 ? ' ▸' : '');
+      + (pct > 200 ? ' ▸' : ''));
   })();
 
   // 현재 잔액 구성(설계 탭 가운데 칸) — 입력한 현재 잔액의 계좌별 비중
@@ -4266,17 +4293,13 @@ function placePenGauge(){
   }
 }
 placePenGauge();
-{ const onFold = ()=>{ closeFoldPop(); placeMainTabs(); placePenGauge(); placeMetrics(); keepPhrases(); syncTopBarPad(); }; (foldMq.addEventListener ? foldMq.addEventListener('change', onFold) : foldMq.addListener(onFold)); }
+{ const onFold = ()=>{ closeFoldPop(); placeMainTabs(); placePenGauge(); nameViewTabs(); syncTopBarPad(); }; (foldMq.addEventListener ? foldMq.addEventListener('change', onFold) : foldMq.addListener(onFold)); }
 
-// 접힘: 결과 보기 버튼 5개는 한 줄에 들어가는 짧은 이름(data-s)으로, 위 지표 4칸은 그 버튼 줄 아래(범례 위)로 —
-// 요약·건보료 보기에서 지표가 사라져도 버튼 줄이 움직이지 않는다. 펼치면 둘 다 원래대로
-function placeMetrics(){
+// 접힘: 결과 보기 버튼 5개는 한 줄에 들어가는 짧은 이름(data-s)으로, 펼치면 원래 이름으로
+function nameViewTabs(){
   document.querySelectorAll('.chart-head .tab-btn[data-s]').forEach(b=>{ b.textContent = isFold() ? b.dataset.s : b.getAttribute('aria-label'); });
-  const bar = document.querySelector('.metrics-bar'), legend = document.getElementById('chart-legend'), main = document.querySelector('.chart-main');
-  if(isFold()) legend.parentNode.insertBefore(bar, legend);
-  else if(bar.parentNode !== main.parentNode) main.parentNode.insertBefore(bar, main);
 }
-placeMetrics();
+nameViewTabs();
 
 /* ── ⋯ 더보기 메뉴(모든 폭) — 포트폴리오·매매전략과 같은 모양·동작(모양은 shared/ios-select.js의 .ios-menu) ── */
 let foldPop = null;

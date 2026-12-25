@@ -9,7 +9,7 @@
 // 사용(코드):  const fa = require('<이 파일>');  console.log(await fa.measureFit(page));  console.log(await fa.measureBoxes(page));
 //
 // 기준(FAIL) — 말하지 않아도 항상 적용되는 규칙:
-//   ① 펼침·펼침+90도(750×832·750×700·832×750·832×620 — 실기기 폭)에서 세로 넘침 0(스크롤 잠금 포함)·가로 넘침 0
+//   ① 펼침·펼침+90도(750×832·750×700·832×750·832×620 + 크롬 안쪽 높이 750×650·832×576)에서 세로 넘침 0(스크롤 잠금 포함)·가로 넘침 0
 //   ② 화면 아래 빈 공간 ≤ MAX_BLANK(20px, 바깥 여백 포함) — 남는 높이는 카드·행·차트가 채운다
 //   ③ 휠로 끌어도 scrollTop 0(터치 유격 없음)
 //   ④ 입력 박스 통일(--boxes): 같은 줄 컨트롤 높이 차 ≤ 1px, 높이 종류 ≤ 2, 폭 종류 ≤ 3, 어긋난 왼쪽 선(2~12px 차) 0
@@ -23,6 +23,7 @@
 
 const MAX_BLANK = 20;
 // 실기기(Fold7 안쪽 화면 1968×2184px ÷ 밀도 2.625) 캡처 비교로 확정(2026-10-10): 펼침 기본 ≈ 750px, 펼침+90도 ≈ 832px. 높이는 주소창 유무로 2종.
+const REAL = [[750, 650], [832, 576]];   // 실기기 크롬(주소창·탭 줄이 보일 때) 안쪽 높이 — 832×620은 통과하는데 832×576에서 아래가 105px 비던 문제(2026-12-25)를 잡는다
 const VIEWPORTS = [[750, 832], [750, 700], [832, 750], [832, 620]];
 const EXTRA = [[904, 900], [904, 780], [1003, 810], [1003, 700], [904, 850], [1003, 760], [1003, 620]];   // 이전 검증 폭(--extra) — 넓은 화면 회귀 확인용
 // 접힘(--folded): 실기기 접힌 화면은 ≈411px(커버)·좁은 쪽 384px 둘 다 본다 — 세로 스크롤은 허용, 가로 넘침·글자 겹침은 0
@@ -367,7 +368,7 @@ const SCREENS = {
 
 async function sweep(browser, preset, o) {
   const cfg = SCREENS[preset], rows = [], wideActs = {};   // wideActs: 펼침에서 되는 동작(화면별) — 접힘과 비교
-  const vps = VIEWPORTS.concat(o.extra ? EXTRA : []);
+  const vps = VIEWPORTS.concat(REAL, o.extra ? EXTRA : []);
   for (const [w, h] of vps.concat(o.folded ? FOLDEDS : []).filter(v => !o.vps || o.vps.includes(v.join('x')))) {
     const folded = w < 600;
     const page = await browser.newPage({ viewport: { width: w, height: h } });
