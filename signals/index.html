@@ -1659,17 +1659,20 @@ function lineChartSvg(records, opts) {
 
   // 그래프 제목(opts.cornerTitle: [{text,color,bold}|{line:true,color,dashed}]) — 따로 제목 줄을 두지 않고 위쪽 여백 0번 줄 왼쪽에.
   // 이벤트 글자는 그 오른쪽부터 같은 줄을 쓴다(제목 줄만큼의 세로 공간을 아낀다).
-  let titleSvg = "", titleR = null;
+  // 글자 높이(줄 위치)는 위쪽 여백을 나눈 뒤에 정해지므로 그리는 일은 titleDraw(y0, 줄 간격)로 미뤄 둔다.
+  const titleDraw = [];
+  let titleR = null;
   if (opts.cornerTitle) {
     let tx = left + 2;
     opts.cornerTitle.forEach(pt => {
       if (pt.line) {
-        titleSvg += `<line x1="${tx}" x2="${tx + 12}" y1="6" y2="6" style="stroke:${pt.color}" stroke-width="2"${pt.dashed ? ' stroke-dasharray="3 2"' : ""} stroke-linecap="round"/>`;
+        const x0 = tx;
+        titleDraw.push(y0 => `<line x1="${x0}" x2="${x0 + 12}" y1="${y0 - 4}" y2="${y0 - 4}" style="stroke:${pt.color}" stroke-width="2"${pt.dashed ? ' stroke-dasharray="3 2"' : ""} stroke-linecap="round"/>`);
         tx += 15;
         return;
       }
-      const fz = pt.bold ? fSmall + 1 : fSmall;
-      titleSvg += `<text x="${tx}" y="10" font-size="${fz}" font-weight="${pt.bold ? 700 : 500}" style="fill:${pt.color || "var(--text-muted)"}">${escapeHtml(pt.text)}</text>`;
+      const fz = pt.bold ? fSmall + 1 : fSmall, x0 = tx;
+      titleDraw.push(y0 => `<text x="${x0}" y="${y0}" font-size="${fz}" font-weight="${pt.bold ? 700 : 500}" style="fill:${pt.color || "var(--text-muted)"}">${escapeHtml(pt.text)}</text>`);
       tx += textW(pt.text, fz, pt.bold) + (pt.gap != null ? pt.gap : 8);
     });
     titleR = tx;
@@ -1692,8 +1695,8 @@ function lineChartSvg(records, opts) {
     else if (fits0(vs[last])) { pick = last; cornerRow = 0; }
     if (cornerRow >= 0) {
       const v = vs[pick];
-      titleSvg += `<text x="${cx}" y="${10 + cornerRow * rowGap}" text-anchor="end">${opts.cornerRight.title ? `<title>${escapeHtml(opts.cornerRight.title)}</title>` : ""}` + v.parts.map(pt =>
-        `<tspan${pt.dx ? ` dx="${pt.dx}"` : ""} font-size="${pt.fz}" font-weight="${pt.weight || 500}" style="fill:${pt.color || "var(--text-muted)"}">${escapeHtml(pt.text)}</tspan>`).join("") + `</text>`;
+      titleDraw.push((y0, rg) => `<text x="${cx}" y="${y0 + cornerRow * rg}" text-anchor="end">${opts.cornerRight.title ? `<title>${escapeHtml(opts.cornerRight.title)}</title>` : ""}` + v.parts.map(pt =>
+        `<tspan${pt.dx ? ` dx="${pt.dx}"` : ""} font-size="${pt.fz}" font-weight="${pt.weight || 500}" style="fill:${pt.color || "var(--text-muted)"}">${escapeHtml(pt.text)}</tspan>`).join("") + `</text>`);
       row0Block = [[-Infinity, titleR == null ? -Infinity : titleR, 0], [cx - v.cw, Infinity, cornerRow]];
     }
   }
@@ -1745,7 +1748,21 @@ function lineChartSvg(records, opts) {
   const baseTop = opts.compact ? 5 : (opts.rates && RATES ? 19 : 12);
   // 압축 칸 아래의 공포지수 띠(opts.strip): 사이 6 + 띠 9 + 아래 3 — 숫자는 띠 위에 얹어 RSI 그림의 높이를 지킨다
   const strip = opts.strip && opts.strip.pts.length ? opts.strip : null;
-  const margin = { top: Math.max(minTop, baseTop, titleTop, evTop), right, bottom: strip ? STRIP_GAP + STRIP_BAR + STRIP_PAD : (opts.noXAxis ? 6 : fReg + 10), left };
+  // 위쪽 여백 나누기: 총합(maxTop)은 넘지 않고 — 그림이 작아지지 않는다 — 글자 아래는 실제로 보이는 금리 화살표가 쌓인 높이만큼만 쓰고,
+  // 남는 만큼을 글자 위(위의 기간 버튼·구분선과의 틈, 최대 6px) → 글자 줄 사이(최대 2px) → 그림 순으로 돌려준다.
+  const maxTop = Math.max(minTop, baseTop, titleTop, evTop);
+  const headRows = Math.max(usedRows, opts.cornerTitle ? 1 : 0);
+  let headY = 10, headGap = rowGap, top = maxTop;
+  if (headRows) {
+    const rise = opts.rates ? fomcLayout(dStart, dEnd, { plotL: left, plotR: W - right, dx }).rise : 0;
+    const under = Math.max(rise ? rise + 5.5 : 5, minTop && usedRows ? minTop : 0);   // 글자 꼬리 3 + 틈 + 화살표
+    let spare = Math.max(0, maxTop - (headY + (headRows - 1) * headGap + under));
+    const up = Math.min(6, spare); headY += up; spare -= up;
+    if (headRows > 1) { const g = Math.min(2, spare / (headRows - 1)); headGap += g; spare -= g * (headRows - 1); }
+    top = Math.max(minTop, maxTop - spare);
+  }
+  const titleSvg = titleDraw.map(f => f(headY, headGap)).join("");
+  const margin = { top, right, bottom: strip ? STRIP_GAP + STRIP_BAR + STRIP_PAD : (opts.noXAxis ? 6 : fReg + 10), left };
   const innerH = H - margin.top - margin.bottom;
   const plotL = margin.left, plotR = W - margin.right, plotB = margin.top + innerH;
   const stripT = plotB + STRIP_GAP, stripB = stripT + STRIP_BAR;
@@ -2000,7 +2017,7 @@ function lineChartSvg(records, opts) {
   let evText = "";
   laidOut.forEach(ev => {
     const hasLabel = showEvLabels && ev.row >= 0;
-    const labelY = 10 + Math.max(0, ev.row) * rowGap;
+    const labelY = headY + Math.max(0, ev.row) * headGap;
     const color = ev.color || (ev.isBand ? "var(--select)" : (ev.isSelection ? "var(--status-crit)" : "var(--event)"));
     const weight = ev.isSelection ? "700" : "500";
     const tooltip = escapeHtml(ev.cause ? ev.cause : (ev.isBand ? ev.label : `${ev.label} 시기와 겹침`));
@@ -2194,10 +2211,10 @@ function lineChartSvg(records, opts) {
       const col = it.nowColor || "var(--status-crit)";
       body += `<circle cx="${it.x}" cy="${it.y}" r="7" fill="${col}" opacity="0.16"/>`;
       body += `<circle cx="${it.x}" cy="${it.y}" r="4" fill="${col}" stroke="var(--surface-1)" stroke-width="2"/>`;
-      const baseMin = margin.top + fSmall + fReg + 2;
+      const baseMin = margin.top + fSmall + fReg + 4;
       const base = Math.min(baseMax, Math.max(baseMin, it.y + fReg * 0.35));
       if (gutterThr.length) { deferredNow.push({ col, base, text: it.text }); return; }   // 아래 거터 배치에서 임계선 라벨과 함께
-      body += `<text x="${gx}" y="${base - fReg - 1}" font-size="${fSmall}" fill="var(--text-muted)">지금</text>`;
+      body += `<text x="${gx}" y="${base - fReg - 3}" font-size="${fSmall}" fill="var(--text-muted)">지금</text>`;
       body += `<text x="${gx}" y="${base}" font-size="${fReg}" font-weight="700" fill="${col}">${it.text}</text>`;
     });
   }
@@ -2205,8 +2222,8 @@ function lineChartSvg(records, opts) {
   // 기준금리 지금 값(오른쪽 거터, 금리 계단 끝 높이): "지금" 두 줄 묶음과 겹치면 그 아래(자리 없으면 위)로
   if (rov && rov.label) {
     const blk = nowItems.map(it => {
-      const b = Math.min(baseMax, Math.max(margin.top + fSmall + fReg + 2, it.y + fReg * 0.35));
-      return [b - fReg - fSmall - 2, b + 2];
+      const b = Math.min(baseMax, Math.max(margin.top + fSmall + fReg + 4, it.y + fReg * 0.35));
+      return [b - fReg - fSmall - 4, b + 2];
     });
     let ly = Math.min(baseMax, Math.max(margin.top + fSmall, rov.label.y + fSmall * 0.35));
     blk.forEach(([b0, b1]) => {
@@ -2255,12 +2272,14 @@ function lineChartSvg(records, opts) {
   body += titleSvg + stripMark;
 
   // 임계선 라벨(오른쪽 거터) + "지금" 두 줄 묶음을 한 열로 배치: 원하는 높이(선·점 높이) 순으로 위에서 아래로 밀고, 아래 한계를 넘으면
-  // 아래에서 위로 다시 민다 — 짧은 그래프에서도 서로 겹치지 않는다(높이: 라벨 한 줄 = fReg+2, 지금 묶음 = fReg+fSmall+3).
+  // 아래에서 위로 다시 민다 — 짧은 그래프에서도 서로 겹치지 않는다(높이: 라벨 한 줄 = fReg+2, 지금 묶음 = fReg+fSmall+5, 자리가 모자라면 +3).
   if (gutterThr.length) {
     const items = gutterThr.map(t => ({ kind: "thr", t, h: fReg + 2, ly: t.y + fReg * 0.35 }))
-      .concat(deferredNow.map(d => ({ kind: "now", d, h: fReg + fSmall + 3, ly: d.base })));
+      .concat(deferredNow.map(d => ({ kind: "now", d, h: fReg + fSmall + 5, ly: d.base })));
     items.sort((p1, p2) => p1.ly - p2.ly);
     const lo = margin.top + fReg * 0.6, hi = plotB + 2;
+    let nowUp = fReg + 3;   // "지금"과 그 아래 값의 줄 간격
+    if (items.reduce((a, it) => a + it.h, 0) > hi - lo + fReg + 2) { nowUp = fReg + 1; items.forEach(it => { if (it.kind === "now") it.h = fReg + fSmall + 3; }); }
     // 낮은 그래프에서 라벨이 다 안 들어가면 "지금" 묶음을 한 줄(지금 -49%)로 — 맨 위 라벨이 그림 밖으로 밀려나지 않게
     const one = items.reduce((a, it) => a + it.h, 0) > hi - lo + fReg + 2;
     if (one) items.forEach(it => { if (it.kind === "now") it.h = fReg + 2; });
@@ -2272,7 +2291,7 @@ function lineChartSvg(records, opts) {
       if (it.kind === "now" && one) {
         body += `<text x="${gx}" y="${it.ly}" font-size="${fReg}" font-weight="700" fill="${it.d.col}">지금 ${it.d.text}</text>`;
       } else if (it.kind === "now") {
-        body += `<text x="${gx}" y="${it.ly - fReg - 1}" font-size="${fSmall}" fill="var(--text-muted)">지금</text>`;
+        body += `<text x="${gx}" y="${it.ly - nowUp}" font-size="${fSmall}" fill="var(--text-muted)">지금</text>`;
         body += `<text x="${gx}" y="${it.ly}" font-size="${fReg}" font-weight="700" fill="${it.d.col}">${it.d.text}</text>`;
       } else {
         body += `<text x="${plotR + 8}" y="${it.ly}" font-size="${fReg}" style="${TEXT_HALO}" fill="${it.t.color}">${it.t.label}</text>`;
@@ -2296,6 +2315,29 @@ function lineChartSvg(records, opts) {
   }
 
   return `<svg viewBox="0 0 ${W} ${H}" class="detail-chart">${defs ? `<defs>${defs}</defs>` : ""}${body}</svg>`;
+}
+
+// FOMC 결정 표시의 자리(그리기와 위쪽 여백 계산이 같이 쓴다): items = 누를 수 있는 결정(draw = 실제로 그리는 것, nStep = 화살표 개수),
+// rise = 그래프 위 끝에서 가장 높이 쌓인 화살표 꼭대기까지의 높이(표시가 없으면 0).
+const FOMC_FOOT = 2;
+function fomcLayout(dStart, dEnd, { plotL, plotR, dx }) {
+  const out = { items: [], rise: 0, showLine: false, w: 0, h: 0, sy: 0 };
+  if (!RATES || !dStart || !dEnd) return out;
+  const dec = rateDecisions().filter(d => d.date >= dStart && d.date <= dEnd);
+  if (!dec.length) return out;
+  const gap = Math.max(1, plotR - plotL) / dec.length, wide = gap >= 9;
+  out.showLine = gap >= 5;
+  out.w = wide ? 3.4 : 2.6; out.h = wide ? 4.4 : 3.6; out.sy = out.h * 0.78;
+  let lastX = -Infinity;
+  dec.forEach(d => {
+    if (!d.dir && gap < 7) return;
+    const x = Math.min(Math.max(dx(d.date), plotL), plotR);
+    const draw = x - lastX >= (d.dir ? 4 : 6);
+    const nStep = d.dir ? Math.max(1, Math.min(4, Math.round(Math.abs(d.delta) / 0.25))) : 0;
+    if (draw) { lastX = x; out.rise = Math.max(out.rise, FOMC_FOOT + (d.dir ? out.h + (nStep - 1) * out.sy : 4.1)); }
+    out.items.push({ d, x, draw, nStep });
+  });
+  return out;
 }
 
 // 200일선: 200거래일 종가 단순 평균. 고른 기간이 아니라 전체 이력(약 20년)으로 계산해 날짜별로 붙인다 —
@@ -2451,37 +2493,23 @@ function rateOverlaySvg(dStart, dEnd, g) {
     label = { y: y(pts[pts.length - 1][1]), text: `금리 ${RATES.steps[k1][1].toFixed(2)}%`, color: tr > 0 ? up : tr < 0 ? down : "var(--text-secondary)",
       title: `기준금리 ${fmtRateRange(k1)} · ${tr > 0 ? "인상 추세" : tr < 0 ? "인하 추세" : "동결"}` };
   }
-  // 3) FOMC 결정 표시(간격이 좁으면 동결 생략 → 점선 생략 → 글리프 간격 유지)
-  const dec = rateDecisions().filter(d => d.date >= dStart && d.date <= dEnd);
-  if (dec.length) {
-    const meetN = dec.length, span = Math.max(1, plotR - plotL);
-    const gap = span / Math.max(1, meetN);
-    const showHold = gap >= 7, showLine = gap >= 5;
-    let lastX = -Infinity;
-    dec.forEach(d => {
-      if (!d.dir && !showHold) return;
-      const x = clampX(dx(d.date));
-      marks.push([Math.round(x * 10) / 10, Math.abs(d.delta), fomcText(d)]);
-      const col = d.dir > 0 ? up : d.dir < 0 ? down : "var(--text-muted)";
-      if (showLine) bg += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top}" y2="${bottom}" style="stroke:${col}" stroke-width="1" stroke-dasharray="1.5 3" opacity="${d.dir ? 0.32 : 0.2}"/>`;
-      if (x - lastX < (d.dir ? 4 : 6)) return;
-      lastX = x;
-      const gy = top - 2;
-      if (d.dir) {
-        // 화살표 개수 = 폭(▲ 0.25%p 스몰 · ▲▲ 0.5%p 빅 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p) — 위로 겹쳐 쌓아 옆 결정과 부딪히지 않게
-        const nStep = Math.max(1, Math.min(4, Math.round(Math.abs(d.delta) / 0.25)));
-        const w = gap >= 9 ? 3.4 : 2.6, h = gap >= 9 ? 4.4 : 3.6, sy = h * 0.78;
-        for (let q = 0; q < nStep; q++) {
-          const b0 = gy - q * sy;
-          const path = d.dir > 0 ? `M${(x - w).toFixed(1)},${b0.toFixed(1)} L${(x + w).toFixed(1)},${b0.toFixed(1)} L${x.toFixed(1)},${(b0 - h).toFixed(1)} Z`
-            : `M${(x - w).toFixed(1)},${(b0 - h).toFixed(1)} L${(x + w).toFixed(1)},${(b0 - h).toFixed(1)} L${x.toFixed(1)},${b0.toFixed(1)} Z`;
-          fg += `<path d="${path}" style="fill:${col}" stroke="var(--surface-1)" stroke-width="0.6"/>`;
-        }
-      } else {
-        fg += `<circle cx="${x.toFixed(1)}" cy="${(gy - 2.4).toFixed(1)}" r="1.7" style="fill:${col}" opacity="0.8"/>`;
-      }
-    });
-  }
+  // 3) FOMC 결정 표시(간격이 좁으면 동결 생략 → 점선 생략 → 글리프 간격 유지) — 화살표 개수 = 폭(▲ 0.25%p 스몰 · ▲▲ 0.5%p 빅 ·
+  //    ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p), 위로 겹쳐 쌓아 옆 결정과 부딪히지 않게
+  const fl = fomcLayout(dStart, dEnd, g);
+  const { w, h, sy } = fl, gy = top - FOMC_FOOT;
+  fl.items.forEach(({ d, x, draw, nStep }) => {
+    marks.push([Math.round(x * 10) / 10, Math.abs(d.delta), fomcText(d)]);
+    const col = d.dir > 0 ? up : d.dir < 0 ? down : "var(--text-muted)";
+    if (fl.showLine) bg += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top}" y2="${bottom}" style="stroke:${col}" stroke-width="1" stroke-dasharray="1.5 3" opacity="${d.dir ? 0.32 : 0.2}"/>`;
+    if (!draw) return;
+    if (!d.dir) { fg += `<circle cx="${x.toFixed(1)}" cy="${(gy - 2.4).toFixed(1)}" r="1.7" style="fill:${col}" opacity="0.8"/>`; return; }
+    for (let q = 0; q < nStep; q++) {
+      const b0 = gy - q * sy;
+      const path = d.dir > 0 ? `M${(x - w).toFixed(1)},${b0.toFixed(1)} L${(x + w).toFixed(1)},${b0.toFixed(1)} L${x.toFixed(1)},${(b0 - h).toFixed(1)} Z`
+        : `M${(x - w).toFixed(1)},${(b0 - h).toFixed(1)} L${(x + w).toFixed(1)},${(b0 - h).toFixed(1)} L${x.toFixed(1)},${b0.toFixed(1)} Z`;
+      fg += `<path d="${path}" style="fill:${col}" stroke="var(--surface-1)" stroke-width="0.6"/>`;
+    }
+  });
   return { bg, fg, label, pend, marks };
 }
 

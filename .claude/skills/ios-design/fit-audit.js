@@ -19,6 +19,7 @@
 //   ⑦ 접힘이 주 화면(--folded, FOLD_DONE에 든 앱 — DESIGN_GUIDELINES 34절): 글자 10.5px 이상(예외 FOLD_SMALL_OK), 누르는 요소 높이 28px 이상,
 //      펼침 750×832에서 보이는 버튼·링크·선택칸은 접힘에서도 화면·⋯ 메뉴·행 시트 중 한 곳에 반드시 있다(이름으로 비교)
 //   ⑧ 칸이 따로 스크롤하는 화면(매매전략 펼침의 왼쪽 목록·오른쪽 상세 — DESIGN_GUIDELINES 35절): 화면 자체는 ①~③ 그대로 지키고, 칸 안은 끝까지 내려가며 글자 겹침 0·가로 넘침 0
+//   ⑨ 빡빡한 간격(--boxes 또는 --folded — DESIGN_GUIDELINES 36절): 버튼·탭·기간 줄 아래 글자는 6px 이상, 라벨은 자기 박스보다 앞 칸 박스에서 1.6배 이상 멀리
 // 예외(내용이 본질적으로 긴 화면): LONG 목록 — 가로 넘침 0만 검사. 접힘은 가로 0 + 글자 겹침 0.
 
 const MAX_BLANK = 20;
@@ -195,6 +196,46 @@ const IN_PAGE_TEXTOVERLAP = () => {
   return { count: rects.length, hits };
 };
 async function measureOverlap(page) { return page.evaluate(IN_PAGE_TEXTOVERLAP); }
+// ⑨ 빡빡한 간격: 버튼·탭·기간 줄 바로 아래에 다른 글자(그래프 안 글자 포함)가 GAP_MIN 안으로 붙은 곳, 라벨이 자기 박스보다 앞 칸 박스에 가까운(또는 엇비슷한) 곳.
+//    거리는 줄 상자가 아니라 눈에 보이는 글자 높이로 잰다(줄 높이 안의 빈 곳 때문에 붙어 보여도 통과하던 문제).
+const GAP_MIN = 6;
+const IN_PAGE_GAPS = MIN => {
+  const R = v => Math.round(v * 10) / 10;
+  const shown = (x, y, e) => { const h = document.elementFromPoint(x, y); return !h || h === e || e.contains(h) || h.contains(e) || (h.closest('svg') && h.closest('svg') === e.closest('svg')); };   // 떠 있는 창·머리글에 가린 것은 뺀다
+  const seen = e => { for (let a = e; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return true; };
+  const texts = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const e = n.parentElement, t = n.textContent.trim();
+    if (!t || !e || e.closest('script,style,select,option,title,textarea,noscript,.toast') || !seen(e)) continue;
+    const sv = e.closest('svg'), fs = parseFloat(getComputedStyle(e).fontSize) * (sv && sv.viewBox.baseVal && sv.viewBox.baseVal.width ? sv.getBoundingClientRect().width / sv.viewBox.baseVal.width : 1);
+    const g = document.createRange(); g.selectNodeContents(n);
+    for (const r of g.getClientRects()) {
+      if (r.width < 3 || r.height < 5 || r.top < 0 || r.bottom > innerHeight || !shown(r.left + r.width / 2, r.top + r.height / 2, e)) continue;
+      const base = r.top + r.height * 0.8; texts.push({ e, t: t.slice(0, 14), l: r.left, r: r.right, a: base - fs * 0.79, b: base + fs * 0.09 });
+    }
+  }
+  const hits = [];
+  document.querySelectorAll('button, [role="tab"], .period-group, .period-tabs, .chip').forEach(x => {
+    const r = x.getBoundingClientRect();
+    if (r.width < 24 || r.height < 18 || r.height > 80 || r.top < 0 || r.bottom > innerHeight || x.closest('table') || !seen(x) || !shown(r.left + r.width / 2, r.top + r.height / 2, x)) return;
+    const c = getComputedStyle(x), bg = c.backgroundColor.match(/[\d.]+/g) || [];
+    if ((bg.length > 3 && +bg[3] < 0.04) || c.backgroundColor === 'transparent') return;   // 바탕이 안 보이는 버튼은 붙어 보이지 않는다
+    let best = null;
+    texts.forEach(t => { if (x.contains(t.e) || Math.min(t.r, r.right) - Math.max(t.l, r.left) < 6) return; const d = t.a - r.bottom; if (d > -3 && d < MIN && (!best || d < best[0])) best = [d, t.t]; });
+    if (best) hits.push((x.textContent.trim().slice(0, 8) || x.className || x.tagName) + ' 아래 "' + best[1] + '" ' + R(best[0]) + 'px');
+  });
+  document.querySelectorAll('.acct-body').forEach(k => {
+    const bs = [...k.querySelectorAll('input, select')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect());
+    texts.filter(t => k.contains(t.e) && t.e.closest('.ilabel')).forEach(t => {
+      const own = Math.min(...bs.filter(b => b.top > t.b - 2).map(b => b.top - t.b)), prev = Math.min(...bs.filter(b => b.bottom < t.a + 2).map(b => t.a - b.bottom));
+      if (isFinite(own) && isFinite(prev) && prev < own * 1.6) hits.push('라벨 ' + t.t + ': 자기 칸 ' + R(own) + 'px·앞 칸 ' + R(prev) + 'px');
+    });
+  });
+  return hits;
+};
+async function measureGaps(page) { return page.evaluate(IN_PAGE_GAPS, GAP_MIN); }
+const judgeGaps = h => h.length ? ['붙음 ' + h.length + '건 ' + [...new Set(h)].slice(0, 3).join(' / ')] : [];
 
 // ⑧ 따로 스크롤하는 칸: 한 칸 높이씩 끝까지 내려가며 글자 겹침, 가로 넘침을 잰다. 칸 안에서 실제로 스크롤하는 상자는 칸 자신이거나 그 안의 가장 긴 상자
 async function measurePane(page, sel) {
@@ -399,9 +440,9 @@ async function sweep(browser, preset, o) {
       if (o.boxes && BALANCE.has(name)) fails.push(...judgeBalance(await measureBalance(page)));
       if (preset === 'signals' && a === 'view') {   // 크게 보기는 안쪽이 스크롤된다 — 맨 위는 머리글과 함께, 그 아래는 머리글(위에 뜬 유리 바)을 빼고 한 화면씩 내려가며 잰다
         const at = (y, v) => page.evaluate(([y, v]) => { const b = document.getElementById('fullscreen-backdrop'); b.style.scrollSnapType = 'none'; b.scrollTop = y; document.querySelector('.fullscreen-header').style.visibility = v; return b.scrollHeight; }, [y, v]);
-        for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page))); H = await at(y, 'hidden'); }
+        for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page)), ...judgeGaps(await measureGaps(page))); H = await at(y, 'hidden'); }
       }
-      if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)));
+      if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)), ...judgeGaps(await measureGaps(page)));
       if (o.boxes && !folded && cfg.panes && a !== 'view') for (const sel of cfg.panes) fails.push(...await measurePane(page, sel));
       if (preset === 'retirement' && fit.locked && fit.over > 2) fails.push('스크롤 잠김: 아래 ' + fit.over + 'px를 볼 수 없음');   // 내용이 늦게 길어졌는데 fit-noscroll이 남은 경우(긴 화면 예외 없음)
       if (o.folded && FOLD_DONE.has(preset)) {
@@ -438,5 +479,5 @@ async function main() {
   process.exit(bad ? 1 : 0);
 }
 
-module.exports = { measureBalance, judgeBalance, measureFoldSmall, judgeFoldSmall, measureActions, missingActions, measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
+module.exports = { measureGaps, judgeGaps, measureBalance, judgeBalance, measureFoldSmall, judgeFoldSmall, measureActions, missingActions, measureFit, measureBoxes, measureOverlap, judgeOverlap, judgeFit, judgeBoxes, seedAssets, seedTradeLog, seedSnaps, seedAll, seedRetirement, seedRetirementBig, MAX_BLANK, VIEWPORTS, IN_PAGE_FIT, IN_PAGE_BOXES };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(2); });
