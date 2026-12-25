@@ -55,8 +55,8 @@ const APPS = {
   signals: {
     url: 'signals/',
     route: true,
-    prep: async page => { await page.evaluate(() => localStorage.setItem('swipe_debug', '1')); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => document.querySelectorAll('#grid .card').length > 0, null, { timeout: 30000 }).catch(() => {}); await sleep(800); },
-    top: () => document.querySelector('#mode-seg').getBoundingClientRect().bottom,
+    prep: async page => { await page.evaluate(() => localStorage.setItem('swipe_debug', '1')); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => document.querySelectorAll('#grid .card, #grid .sg-row').length > 0, null, { timeout: 30000 }).catch(() => {}); await sleep(800); },
+    top: () => Math.max(document.querySelector('#mode-seg').getBoundingClientRect().bottom, document.querySelector('.topbar').getBoundingClientRect().bottom),   // 접힘은 [매수|매도]가 상단 바 안
   },
 };
 
@@ -283,6 +283,13 @@ async function cases(browser, o, app, logs) {
     await page.evaluate(() => setHelpOpen(false)); await sleep(300);
     await zoomCase(page, cdp, 'sig750');
     await ctx.close();
+    // 접힘: 두 줄 목록 — 줄에서 시작한 밀기가 크게 보기를 열지 않고, ⋯ 메뉴·크게 보기 위에서는 뒤 화면이 그대로
+    const f = await openPage(browser, o, app, 384, 800, []);
+    await noClickCase(f.page, f.cdp, 'sig384', '#grid .sg-row');
+    await f.page.evaluate(() => swipeTabs._cfg.go(['buy', ''])); await sleep(400);
+    await overlayCase(f.page, f.cdp, 'sig384 ⋯ 더보기 메뉴', () => openMoreMenu(), '.ios-menu.in', () => closeFoldPop(), -150, [290, 200]);
+    await overlayCase(f.page, f.cdp, 'sig384 줄을 눌러 연 크게 보기', async () => { document.querySelector('#grid .sg-row').click(); for (let i = 0; i < 40 && !document.querySelector('#fullscreen-card svg.detail-chart'); i++) await new Promise(r => setTimeout(r, 250)); }, '#fullscreen-backdrop', () => closeFullscreen(), -150, [190, 420]);
+    await f.ctx.close();
   }
   res.forEach(r => logs.push(`  ${r.ok ? '✓' : '✗'} ${r.name}${r.extra ? ' — ' + r.extra : ''}`));
   return res;

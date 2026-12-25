@@ -799,6 +799,108 @@
   .embed-empty { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     text-align: center; color: var(--text-muted); font-size: 13px; padding: 24px; }
   .embed-empty b { color: var(--text-primary); font-size: 14px; font-weight: 600; }
+
+  /* ===== 접힘(≤480px)이 주 화면 (2026-12-25, portfolio/DESIGN_GUIDELINES.md 34절) =====
+     목록 = 한 종목 두 줄(rowHtml) → 누르면 크게 보기. 새 알림은 카드 배너 대신 NEW 칩, 지수 경보는 한 줄.
+     상단 바 = [매수|매도] + ⋯(홈·포트폴리오·현금흐름·데이터 읽는 법·다크 모드). 카드(cardHtml)는 펼침 전용. */
+  @media not all and (max-width: 480px) { .fold-only { display: none !important; } }
+  html.embed .fold-only { display: none !important; }
+  .fold-menu { top: 52px; right: 8px; width: 228px; padding: 5px; --ox: 92%; }
+  .fold-menu .ios-menu-item { justify-content: flex-start; gap: 12px; min-height: 46px; text-decoration: none; }
+  .fold-menu .ios-menu-item > .ic { width: 19px; height: 19px; color: var(--text-secondary); }
+  .fold-menu .ios-menu-item > span { flex: 1 1 auto; }
+  .fold-menu hr { height: 6px; margin: 4px -5px; border: 0; background: var(--fill); }
+  .fold-menu hr + .ios-menu-item::before { display: none; }
+  .fold-menu .sw { flex: 0 0 auto; width: 38px; height: 22px; border-radius: 999px; background: #c7c7cc; position: relative; transition: background .16s; }
+  .fold-menu .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .16s; }
+  .fold-menu [aria-checked="true"] .sw { background: var(--accent); }
+  .fold-menu [aria-checked="true"] .sw::after { left: 18px; }
+  /* 두 줄 목록: iOS 묶음 목록(흰 카드 안 헤어라인). 왼쪽 = 이름·가격, 오른쪽 = 지금 할 일 칩·단계와 낙폭 */
+  .sg-head { display: flex; align-items: baseline; gap: 5px; margin: 14px 4px 6px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  .sg-head small { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+  .sg-list { background: var(--surface-1); border: 0.5px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+  .sg-row { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 64px; padding: 10px 8px 10px 14px; border: 0;
+    background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+  .sg-row + .sg-row::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 0.5px; background: var(--hairline); }
+  button.sg-row:not(:disabled):active { transform: none; filter: none; background: var(--fill); }
+  .sg-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .sg-ln { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sg-ln > :last-child { margin-left: auto; flex: none; }
+  .sg-a { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .sg-b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text-secondary); }
+  .sg-a:not(.kr) { flex-shrink: 0; }
+  .sg-new { flex: none; font-size: 10.5px; font-weight: 700; font-style: normal; line-height: 1; padding: 3px 6px; border-radius: 999px; color: #fff; background: var(--status-crit); }
+  .sg-px { font-size: 13px; font-weight: 600; }
+  .sg-pc { font-size: 12.5px; font-weight: 600; }
+  .sg-pc.up { color: var(--price-up); } .sg-pc.down { color: var(--price-down); }
+  .sg-dd { font-size: 12px; color: var(--text-secondary); }
+  .sg-dd b { font-weight: 700; }
+  .sg-dd .st-1 { color: var(--stage-1-text); } .sg-dd .st-2 { color: var(--stage-2); } .sg-dd .st-3 { color: var(--stage-3); }
+  .sg-row > .ic { width: 14px; height: 14px; color: var(--text-muted); opacity: .7; }
+  .sg-row .op-chip { display: inline-block; padding: 3px 9px; font-size: 11.5px; }
+  .sg-row.stage-changed { animation: rowPulse 1200ms ease-out 2; }
+  .sg-row.stage-changed .sg-b { color: var(--accent); font-weight: 600; }
+  @keyframes rowPulse { 0% { background: color-mix(in srgb, var(--accent) 16%, transparent); } 100% { background: transparent; } }
+  /* 지수 경보 한 줄 */
+  .mdd-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 2px; }
+  .mdd-line > span { display: inline-flex; align-items: center; gap: 4px; margin-right: 2px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .mdd-line > span .ic { color: var(--stage-2); }
+  .mdd-f { --tier: var(--stage-1); --tier-text: var(--stage-1-text); height: 30px; padding: 0 11px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700;
+    color: var(--text-primary); background: color-mix(in srgb, var(--tier) 16%, var(--surface-1)); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mdd-f b { margin-left: 2px; font-weight: 700; color: var(--tier-text); }
+  .mdd-f.tier-mid { --tier: var(--stage-2); --tier-text: var(--stage-2); }
+  .mdd-f.tier-severe { --tier: var(--stage-3); --tier-text: var(--stage-3); }
+  @media (max-width: 480px) {
+    html:not(.embed) .topbar-inner { padding: 0 12px; }
+    html:not(.embed) .topbar-actions > :not(.btn-more) { display: none; }
+    html:not(.embed) .topbar .btn-more { width: 38px; height: 34px; }
+    html:not(.embed) .topbar .seg .chip { flex: none; padding: 7px 15px; }
+    html:not(.embed) .wrap { padding: 62px 12px 40px; }
+    html:not(.embed) .meta-row { flex-wrap: nowrap; min-height: 18px; margin: 0 4px 8px; }
+    html:not(.embed) .meta-row .meta { order: -1; font-size: 11.5px; line-height: 1.35; white-space: normal; word-break: keep-all; text-wrap: balance; }
+    html:not(.embed) #help-btn { display: none; }
+    html:not(.embed) .toolbar { gap: 8px; margin-bottom: 10px; padding: 10px; }
+    /* 분류 칩: NEW + 모든분류 + 8개 = 5칸 두 줄(가로로 미는 줄은 화면 넘기기와 부딪친다). 매도는 NEW가 없어 5+4 */
+    html:not(.embed) #filter-category { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; }
+    html:not(.embed) #filter-category .chip { padding: 7px 0; font-size: 11.5px; text-align: center; line-height: 1.4; }
+    html:not(.embed) #filter-category .chip[hidden] { display: none; }
+    html:not(.embed) #chip-new:not(.active) b { color: var(--status-crit); }
+    html:not(.embed) #chip-new.none { opacity: .5; }
+    html:not(.embed) #chip-new.none b { color: inherit; }
+    html:not(.embed) #mdd-alert-banner { margin-bottom: 8px; }
+    html:not(.embed) #mdd-alert-banner:empty, html:not(.embed) #banner { display: none; }
+    /* 종목 수는 첫 분류 이름과 같은 줄 오른쪽(왼쪽 = 분류 이름) */
+    html:not(.embed) .grid-count { justify-content: flex-end; height: 18px; margin: 0 4px 6px; line-height: 18px; }
+    html:not(.embed) .grid.grouped { margin-top: -24px; }
+    html:not(.embed) .grid.grouped > .sg-head:first-child { width: max-content; height: 18px; line-height: 18px; }
+    html:not(.embed) .grid { display: block; }
+    html:not(.embed) .grid > .sg-head:first-child { margin-top: 0; }
+    /* 크게 보기: 이름은 머리글 한 곳, 본문 첫 줄은 가격·단계 */
+    html:not(.embed) .fullscreen-header-inner { padding: 0 12px; gap: 8px; }
+    html:not(.embed) .fs-title { display: none; }
+    .fs-title-f { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.22; }
+    .fs-title-f > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fs-title-f b { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .fs-title-f span { font-size: 11.5px; color: var(--text-secondary); }
+    html:not(.embed) .fs-tools { gap: 6px; }
+    html:not(.embed) .fs-tools [data-action="close-fullscreen"] { width: 34px; padding: 0; }
+    html:not(.embed) .card.fullscreen { padding: 62px 12px 32px; }
+    html:not(.embed) .fs-hero { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 8px; padding: 13px 14px; }
+    html:not(.embed) .fs-hero > * { flex: 1 1 100%; min-width: 0; }
+    html:not(.embed) .fs-hero > .price-row { order: -2; flex: 1 1 0; margin-top: 0; font-size: 22px; gap: 1px 9px; }
+    html:not(.embed) .fs-hero > .price-row .dd { display: none; }
+    html:not(.embed) .fs-hero > .card-top { order: -1; flex: 0 0 auto; }
+    html:not(.embed) .fs-hero .ticker-block { display: none; }
+    html:not(.embed) .fs-hero .stage-badge { font-size: 12.5px; padding: 4px 10px; }
+    html:not(.embed) .recovery-line, html:not(.embed) .sell-note { word-break: keep-all; text-wrap: balance; }
+    html:not(.embed) .recovery-line .nw { white-space: nowrap; }
+    html:not(.embed) .card.fullscreen .tf-badges { gap: 5px 4px; }
+    html:not(.embed) .card.fullscreen .tf-badge { font-size: 11.5px; padding: 4px 8px; }
+    html:not(.embed) .stack-tools .period-btn { min-height: 28px; }
+    html:not(.embed) .sell-table.buy-perf th small { font-size: 10.5px; }
+    .fs-sub-f { flex: 1 1 100%; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--text-secondary); }
+  }
 </style>
 </head>
 <body>
@@ -816,6 +918,7 @@
   <symbol id="ic-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></symbol>
   <symbol id="ic-xmark" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="ic-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+  <symbol id="ic-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g></symbol>
   <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
   <symbol id="ic-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
 </svg>
@@ -828,6 +931,7 @@
       <a href="../portfolio/" class="btn btn-gray" aria-label="포트폴리오"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-chart-bar"/></svg><span class="lbl">포트폴리오</span></a>
       <a href="../retirement/" class="btn btn-gray" aria-label="현금흐름"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-calculator"/></svg><span class="lbl">현금흐름</span></a>
       <button id="theme-btn" class="theme-sw" role="switch" aria-checked="false" aria-label="다크 모드 켜기/끄기" title="다크 모드 켜기/끄기 (모든 화면에 적용)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button type="button" class="btn btn-gray btn-more fold-only" id="more-btn" aria-label="더보기" title="더보기" aria-haspopup="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-more"/></svg></button>
     </div>
   </div>
 </header>
@@ -936,14 +1040,14 @@
         <p><b>RSI·MFI·공포지수</b> — 가격 바로 아래 낮은 칸입니다(0~100). 주황 = RSI, 초록 = MFI, 회보라 = CNN 공포·탐욕 지수이고 오른쪽에 지금 값(공포지수는 공포·중립·탐욕 + 점수, 극단 구간 25 이하·75 이상이면 <b>(극)</b> — 예: 공포 10(극))이 있습니다. 왼쪽 숫자 30/20은 과매도 기준선(RSI 30, MFI 20)이고 그 위 글자가 봉 단위입니다. 공포지수가 <b>극단적 공포(25 이하)인 기간은 보라 세로 띠, 극단적 탐욕(75 이상)인 기간은 금색 세로 띠</b>로 칠해 위 가격과 바로 견줄 수 있고, 보라 띠마다 그 기간의 가장 낮은 공포지수를 점 아래 숫자로 적습니다(지금이 바닥이면 오른쪽 값과 같아 생략). 선택 기간이 3년 이하면 일봉 칸이 가격 아래에, 주·월봉 칸은 맨 아래에 붙고, 3~15년이면 주봉, 15년 초과면 월봉입니다(길수록 일봉이 빽빽해져 자동 전환). 공포지수 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
         <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 카드 안의 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
         <p><b>과거에 이런 하락에서 샀다면</b> — 하락 종류(드물게 깊은 하락·깊은 조정·깊지만 흔한 깊이·급등 뒤 하락·1단계 조정·얕은 조정·사상 최대 낙폭)별로 그런 날 샀다면 1년 뒤 수익률과 손해(100번 중 N번)가 어땠는지, 맨 아래 <b>아무 때나</b>(비교 기준)와 견주는 한 표입니다. 왼쪽 열 묶음이 회색 박스 판단에 쓴 자료(<b>판단에 씀</b>), 오른쪽이 견줘 볼 다른 자료(이 종목 또는 비슷한 묶음 — 묶음에 든 종목은 표 아래 한 줄)입니다. 지금 단계 줄은 판단에 쓴 쪽이 파랑, 다른 쪽이 회색으로 칠해져 같은 단계를 나란히 볼 수 있습니다. 맨 위 한 줄이 결론, 초록 칸은 아무 때나보다 나았던 칸, 빨강은 못했던 칸, 회색 글자는 과거 사례 5번 미만이라 판단에 쓰지 않는 칸입니다. 하락 종류는 과거 매일 그날까지의 자료만으로 나눴습니다.</p>
-        <p><b>크게 보기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-expand"/></svg></b> — 카드를 전체 화면으로 열어 요약과 큰 차트를 봅니다. 오른쪽 위 "닫기"(또는 Esc)로 돌아옵니다.</p>
+        <p><b>크게 보기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-expand"/></svg></b> — 카드를 전체 화면으로 열어 요약과 큰 차트를 봅니다. 오른쪽 위 "닫기"(또는 Esc)로 돌아옵니다.<span class="fold-only"> 접힌 화면에서는 종목 줄을 누르면 열리고, 휴대폰의 뒤로 가기로도 닫힙니다.</span></p>
         </div>
       </section>
       <section>
         <h3>화면에 나오는 다른 용어들도 궁금해요</h3>
         <div class="help-group">
         <p><b>낙폭국면</b> — 신고가를 찍은 시점부터 떨어졌다가 다시 신고가로 돌아오기까지의 한 구간(하락→회복 사이클).</p>
-        <p><b>NEW</b> — 오늘 처음 생긴 신호 표시(MDD 단계 상승 · RSI·MFI 과매도 진입 · 다이버전스).</p>
+        <p><b>NEW</b> — 오늘 처음 생긴 신호 표시(MDD 단계 상승 · RSI·MFI 과매도 진입 · 다이버전스).<span class="fold-only"> 접힌 화면에서는 분류 칩 맨 앞의 NEW를 누르면 새 신호만 모아 봅니다.</span></p>
         <p><b>데이터 부족</b> — 최근 상장 등으로 과거 낙폭 국면이 5개 미만이면 단계 판정을 생략합니다.</p>
         <p><b>필터 칩</b> — 분류 칩(미국지수·한국지수·미국ETF·한국ETF·미국주식·한국주식·일본주식·비트코인)은 여러 개를 함께 고를 수 있고, "모든분류"를 누르면 초기화됩니다. 미국지수는 S&amp;P500·나스닥100·다우·러셀2000 대표 ETF(SPY·QQQ·DIA·IWM), 한국지수는 코스피200·코스닥150 대표 ETF(KODEX 200·KODEX 코스닥150), 비트코인은 현물(코인베이스, 달러)과 미국 현물 ETF(IBIT)입니다. 단계 칩은 "1단계+"=1단계 이상, "3단계"=3단계만 보여줍니다.</p>
         <p><b>정렬</b> — "분류순"은 위 분류 순서(같은 분류 안은 시가총액순), "매수판단순"은 3차 매수 → 2차 → 1차 → 더 기다리기 → 추가 매수 보류 → 판단 보류 순이고, 같은 상태 안은 판단이 깊은 순(드물게 깊은 하락 → 깊은 조정 → 깊지만 흔한 깊이 → 급등 뒤 하락 → …)입니다.</p>
@@ -1121,12 +1225,15 @@
 
 <script>
 let DATA = null;
-let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", search: "", mode: "buy", lookback: "250" };
+let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", search: "", mode: "buy", lookback: "250", onlyNew: false };
 const detailCache = {};
 let fullscreenSymb = null;
 // 포트폴리오 비교 화면 안에서 열린 경우(?embed=1&symb=…&mode=buy|sell) — 그 종목 크게 보기만 보여주고, 바깥과 postMessage로 주고받는다
 const URLQ = new URLSearchParams(location.search);
 const EMBED = URLQ.get("embed") === "1";
+// 접힘(≤480px) = 두 줄 목록 화면. 비교 화면 안(embed)은 폭이 좁아도 접힘 배치를 쓰지 않는다
+const foldMq = window.matchMedia("(max-width: 480px)");
+const isFold = () => !EMBED && foldMq.matches;
 function postParent(msg) { if (EMBED && window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (e) { /* 무시 */ } } }
 
 // 오버솔드 기준 - "근접"은 확정 기준보다 살짝 위(RSI+5/MFI+5)로 잡아서, 확정
@@ -1297,6 +1404,11 @@ function fmtDays(days) {
   const years = days / 252;
   if (years >= 1) return `약 ${years.toFixed(1)}년`;
   return `약 ${(days / 21).toFixed(1)}개월`;
+}
+
+// 회복기간 세 값. 접힘은 두 줄이 되므로 구절 단위로만 끊는다(펼침은 한 줄이라 그대로)
+function recoverySpan(min, med, max) {
+  return [`최소 ${fmtDays(min)}`, `중간 ${fmtDays(med)}`, `최장 ${fmtDays(max)}`].map(x => (isFold() ? `<span class="nw">${x}</span>` : x)).join(" · ");
 }
 
 // 단계 배지는 깊이 사실만 말한다(과거 조정 대비 P50/P25/P10). "살 때인가"는 회색 판단 박스의 칩이 따로 말한다 — 같은 낱말을 쓰지 않는다.
@@ -3485,10 +3597,11 @@ function openFullscreen(symb, detail) {
     <div class="fullscreen-header">
       <div class="fullscreen-header-inner">
         <div class="fs-title" id="fs-title"><span class="symb">${escapeHtml(t.symb)}</span><span class="name">${escapeHtml(t.name)}</span></div>
+        <div class="fs-title-f fold-only"><b>${escapeHtml(rowTitle(t)[0])}</b><span>${escapeHtml(rowTitle(t)[1])}</span></div>
         <div class="fs-tools">
           ${!EMBED ? `<button type="button" class="btn fs-mode-to ${isSell() ? "to-buy" : "to-sell"}" data-action="switch-mode" title="${isSell() ? "매수" : "매도"} 전략으로 바로 보기"><span class="lbl-long">${isSell() ? "매수" : "매도"} 전략</span><span class="lbl-short">${isSell() ? "매수" : "매도"}</span>${ic("chevron")}</button>` : ""}
           ${!EMBED && heldPortfolioLink(t.symb) ? `<a class="btn btn-tint fs-held" href="${heldPortfolioLink(t.symb)}" title="포트폴리오의 내 보유 종목 상세와 나란히 비교">${ic("columns")}<span class="lbl-long">내 보유 상세 나란히</span><span class="lbl-short">내 보유</span></a>` : ""}
-          <button type="button" class="btn btn-tint" data-action="close-fullscreen" aria-label="닫기" title="원본으로 보기">${ic("xmark")}닫기</button>
+          <button type="button" class="btn btn-tint" data-action="close-fullscreen" aria-label="닫기" title="원본으로 보기">${ic("xmark")}<span class="lbl-long">닫기</span></button>
         </div>
       </div>
     </div>
@@ -3507,6 +3620,7 @@ function openFullscreen(symb, detail) {
         <span>${fmtPrice(t)}</span>
         <span class="pct ${pctClass}">${pctSign}${t.pct_chg.toFixed(2)}%</span>
         ${ddTextHtml(t) ? `<span class="dd">${ddTextHtml(t)}</span>` : ""}
+        <span class="fs-sub-f fold-only">${[ddTextHtml(t), escapeHtml(catLabel(t.category))].filter(Boolean).join(" · ")}</span>
       </div>
       ${statsBlockHtml(t, { skipSpark: true, large: true })}
     </section>
@@ -3530,7 +3644,7 @@ function openFullscreen(symb, detail) {
     const to = isSell() ? "buy" : "sell";
     const chip = document.querySelector(`#mode-seg .chip[data-mode="${to}"]`);
     if (chip) chip.click(); else { state.mode = to; applyModeUI(); render(); }
-    openFullscreen(symb, detail);
+    openFullscreen(symb, detail || detailCache[symb]);
     const g1 = card.querySelector(".stack-group");
     if (atCharts && g1) bd.scrollTop = g1.getBoundingClientRect().top - bd.getBoundingClientRect().top + bd.scrollTop - 52;
   });
@@ -3541,13 +3655,17 @@ function openFullscreen(symb, detail) {
   // 닫기 버튼은 누르면 화면이 바로 사라져서 눌린 모습이 안 보이므로, 눌림 표시를 보여준 뒤 닫는다.
   card.querySelector('[data-action="close-fullscreen"]').addEventListener("click", (e) => {
     e.currentTarget.classList.add("pressed-flash");
-    setTimeout(closeFullscreen, 150);
+    setTimeout(requestCloseFullscreen, 150);
   });
   // backdrop이 열려 display:block이 된 "다음"에 그려야 컨테이너 폭이 0이 아닌 실제 값으로 재진다.
   document.getElementById("fullscreen-backdrop").classList.add("open");
   document.body.classList.add("fullscreen-open");
-  renderDetailInto(card.querySelector(".fullscreen-charts"), t, detail, true);
+  const charts = card.querySelector(".fullscreen-charts");
+  if (detail) renderDetailInto(charts, t, detail, true);
+  else charts.innerHTML = '<div class="chart-block"><div class="chart-loading">차트 불러오는 중...</div></div>';   // 접힘: 요약을 먼저 띄우고 openFullscreenFor가 채운다
   document.getElementById("fullscreen-backdrop").scrollTop = 0;
+  // 접힘: 목록에서 한 화면 들어온 것이라 휴대폰의 뒤로 가기가 이 화면만 닫아야 한다(없으면 매매전략을 통째로 나가 버린다)
+  if (isFold() && !fsHistory()) { try { history.pushState({ kisFs: 1 }, ""); } catch (e) { /* 무시 */ } }
   const lbSel = card.querySelector(".fs-lookback");
   if (lbSel) lbSel.addEventListener("change", (e) => {
     state.lookback = e.target.value;
@@ -3704,6 +3822,11 @@ window.addEventListener("pageshow", (e) => {
   }
 });
 
+// 접힘에서 연 크게 보기는 기록 한 칸(kisFs)을 쌓는다 → ✕도 뒤로 가기와 같은 길로 닫아 기록이 남지 않게 한다
+const fsHistory = () => !!(history.state && history.state.kisFs);
+function requestCloseFullscreen() { if (!EMBED && fsHistory()) history.back(); else closeFullscreen(); }
+window.addEventListener("popstate", () => { if (!EMBED && fullscreenSymb && !fsHistory()) closeFullscreen(); });
+
 function closeFullscreen() {
   document.getElementById("fullscreen-backdrop").classList.remove("open");
   document.body.classList.remove("fullscreen-open");
@@ -3749,7 +3872,7 @@ const CAT_LABEL = Object.fromEntries(CATS);
 const CAT_ORDER = Object.fromEntries(CATS.map(([c], i) => [c, i]));
 function catLabel(c) { return CAT_LABEL[c] || c; }
 function renderCategoryChips() {
-  document.getElementById("filter-category").innerHTML = `<span class="chip active" data-cat="all">모든분류</span>`
+  document.getElementById("filter-category").innerHTML = `<span class="chip fold-only" id="chip-new" role="switch">NEW <b>0</b></span><span class="chip active" data-cat="all">모든분류</span>`
     + CATS.map(([c, label]) => `<span class="chip" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</span>`).join("");
 }
 
@@ -3788,7 +3911,7 @@ function sellGaugeSvg(depth, levels) {
 
 function sellRecoveryLineHtml(rec) {
   if (!rec) return `<div class="recovery-line">과거 조정 회복 사례가 3회 미만이라 회복기간 통계 생략</div>`;
-  return `<div class="recovery-line">천정 이후 조정(${rec.n}회) 회복기간: 최소 ${fmtDays(rec.min)} · 중간 ${fmtDays(rec.med)} · 최장 ${fmtDays(rec.max)}</div>`;
+  return `<div class="recovery-line">천정 이후 조정(${rec.n}회) 회복기간: ${recoverySpan(rec.min, rec.med, rec.max)}</div>`;
 }
 
 // 일/주/월 RSI·MFI 배지 - 매도 관점(과열): RSI 70+ 그리고 MFI 80+ = 확정(빨강), RSI 65+ 그리고 MFI 75+ = 근접(주황).
@@ -4125,25 +4248,34 @@ function notesSwitchHtml(symb, notes) {
     + `<div class="op-notes"${on ? "" : " hidden"}>${notes.map(([name, s]) => `<p>${name ? `<b>${name}</b>: ` : ""}${glue(s)}</p>`).join("")}</div>`;
 }
 
-function buyPlanOpinion(t) {
+// 지금 할 일 칩 { kind: 색, label } — 판단 박스와 접힘 목록 줄이 같은 것을 쓴다
+function buyChip(t) {
+  if (!t.buy) return { kind: "unknown", label: "판단 준비 중" };
   const p = t.buy.plan;
-  if (p.state === "unknown" || !PLAN_CHIP[p.state]) return opinionBox("unknown", PLAN_CHIP.unknown, "과거 하락 사례 5번 미만", "", "", false);
+  if (!p) return BUY_TIERS[t.buy.tier] || BUY_TIERS.unknown;
+  if (!PLAN_CHIP[p.state]) return { kind: "unknown", label: PLAN_CHIP.unknown };
+  const kind = p.state === "unknown" ? "unknown" : p.state === "hold" ? "hot" : p.state === "wait" ? (p.why === "hot" ? "hot" : "wait") : (p.aggr ? "strong" : "split");
+  return { kind, label: PLAN_CHIP[p.state] };
+}
+
+function buyPlanOpinion(t) {
+  const p = t.buy.plan, { kind, label } = buyChip(t);
+  if (kind === "unknown") return opinionBox(kind, label, "과거 하락 사례 5번 미만", "", "", false);
   const buying = p.state === "t1" || p.state === "t2" || p.state === "t3";
-  const kind = p.state === "hold" ? "hot" : p.state === "wait" ? (p.why === "hot" ? "hot" : "wait") : (p.aggr ? "strong" : "split");
   const why = p.why === "wait" && t.depth > -0.005 ? "신고가 부근"
     : buying && p.why === "hot" ? "급등 뒤 하락" : (PLAN_WHY[p.why] || "");
   // 근거(결론 + 2칸 비교)가 칩 바로 아래, 가격 줄은 그 아래
-  return opinionBox(kind, PLAN_CHIP[p.state], escapeHtml(why), planEvidenceHtml(p, t), planPriceHtml(p, t), false,
+  return opinionBox(kind, label, escapeHtml(why), planEvidenceHtml(p, t), planPriceHtml(p, t), false,
     p.aggr ? "적극" : "", notesSwitchHtml(t.symb, planNotes(p, t)));
 }
 
 function buyOpinion(t) {
   if (!t.buy) {
     // 새 판단 데이터가 아직 없는 옛 scores.json(화면이 데이터보다 먼저 배포된 경우)
-    return opinionBox("unknown", "판단 준비 중", "다음 갱신(미국장 마감 직후) 뒤 판단이 표시됩니다", "", "", false);
+    return opinionBox(buyChip(t).kind, buyChip(t).label, "다음 갱신(미국장 마감 직후) 뒤 판단이 표시됩니다", "", "", false);
   }
   if (t.buy.plan) return buyPlanOpinion(t);
-  const tier = BUY_TIERS[t.buy.tier] || BUY_TIERS.unknown;
+  const tier = buyChip(t);
   const f = buyFacts(t);
   let parts;
   if (t.buy.tier === "hot") parts = [f.year, f.give, f.depth, f.rare];
@@ -4262,6 +4394,16 @@ function buyPerfTableHtml(t, perf) {
     </div>`;
 }
 
+// 매도 칩 { kind, label, l1: 이유, hint } — 의견 박스와 접힘 목록 줄이 같은 것을 쓴다
+function sellChip(s) {
+  if (s.tag === "core") return { kind: "ref", label: "참고", l1: s.stage > 0 ? "주요 지수 조정 구간" : "주요 지수" };
+  if (s.stage >= 2 && s.hits >= 2) return { kind: "alert", label: "경계", l1: "경고권 낙폭 + 추세 약화 신호가 겹침", hint: "부분 축소 검토" };
+  if (s.stage >= 2) return { kind: "mixed", label: "점검", l1: "낙폭은 경고권이나 추세 신호는 적음(단순 조정 가능)", hint: "단순 조정 여부 확인" };
+  if (s.stage === 1) return { kind: "watch", label: "관찰", l1: "천정이 확정됐고 조정 초기" };
+  if (s.hits >= 2) return { kind: "watch", label: "관찰", l1: "낙폭은 정상이나 약화 신호가 쌓이는 중" };
+  return { kind: "ok", label: "정상", l1: "특이 신호 없음" };
+}
+
 function sellOpinion(t) {
   const s = sellInfo(t);
   if (!s) return "";
@@ -4273,15 +4415,9 @@ function sellOpinion(t) {
     : "매도검토 구간";
   // 천정 대비 낙폭 수치는 단계 배지(정상이면 가격 줄)가 이미 보여준다 — 여기서는 단계와 다음 단계까지만
   const l2 = `${s.stage === 0 ? "정상 범위" : SELL_STAGE_NAME[s.stage] + " 단계"}, ${next}.`;
-  if (s.tag === "core") {
-    // "계속 모아가는 대상이라 참고용" 설명은 아래 .sell-note가 한 번만 한다
-    return opinionBox("ref", "참고", s.stage > 0 ? "주요 지수 조정 구간" : "주요 지수", l2, sig, false);
-  }
-  if (s.stage >= 2 && s.hits >= 2) return opinionBox("alert", "경계", "경고권 낙폭 + 추세 약화 신호가 겹침", l2, sig, false, "부분 축소 검토");
-  if (s.stage >= 2) return opinionBox("mixed", "점검", "낙폭은 경고권이나 추세 신호는 적음(단순 조정 가능)", l2, sig, false, "단순 조정 여부 확인");
-  if (s.stage === 1) return opinionBox("watch", "관찰", "천정이 확정됐고 조정 초기", l2, sig, false);
-  if (s.hits >= 2) return opinionBox("watch", "관찰", "낙폭은 정상이나 약화 신호가 쌓이는 중", l2, sig, false);
-  return opinionBox("ok", "정상", "특이 신호 없음", l2, s.hits ? sig : "", false);
+  // 주요 지수의 "계속 모아가는 대상이라 참고용" 설명은 아래 .sell-note가 한 번만 한다
+  const c = sellChip(s);
+  return opinionBox(c.kind, c.label, c.l1, l2, c.kind === "ok" && !s.hits ? "" : sig, false, c.hint);
 }
 
 function opinionHtml(t) { return isSell() ? sellOpinion(t) : buyOpinion(t); }
@@ -4652,6 +4788,14 @@ function stageSnapshot() {
 function markStageChanges(before) {
   let changed = 0;
   DATA.tickers.forEach(t => { if (before[t.symb] !== curStage(t)) changed++; });
+  document.querySelectorAll("#grid .sg-row").forEach(row => {   // 접힘: 줄을 잠깐 칠하고 이름 자리에 "이전 → 현재"
+    const t = DATA.tickers.find(x => x.symb === row.dataset.symb), nm = row.querySelector(".sg-b");
+    if (!t || !nm || before[t.symb] === curStage(t)) return;
+    const old = nm.textContent;
+    row.classList.add("stage-changed");
+    nm.textContent = `${SELL_STAGE_NAME[before[t.symb]]} → ${SELL_STAGE_NAME[curStage(t)]}`;
+    setTimeout(() => { row.classList.remove("stage-changed"); nm.textContent = old; }, 2400);
+  });
   document.querySelectorAll("#grid .card").forEach(card => {
     const t = DATA.tickers.find(x => x.symb === card.dataset.symb);
     if (!t || before[t.symb] === curStage(t)) return;
@@ -4724,7 +4868,7 @@ function applyModeUI() {
 function recoveryLineHtml(p, pctFrom) {
   if (!p) return `<div class="recovery-line">베이스라인 데이터 부족(과거 국면 5개 미만) - 신호 계산 생략</div>`;
   const src = pctFrom === "BTC" ? "비트코인 현물 " : "";   // IBIT: 상장이 짧아 같은 자산(BTC)의 통계를 쓴다
-  return `<div class="recovery-line">${src}과거 낙폭 국면(${p.count}회) 회복기간: 최소 ${fmtDays(p.recovery_days_min)} · 중간 ${fmtDays(p.recovery_days_median)} · 최장 ${fmtDays(p.recovery_days_max)}</div>`;
+  return `<div class="recovery-line">${src}과거 낙폭 국면(${p.count}회) 회복기간: ${recoverySpan(p.recovery_days_min, p.recovery_days_median, p.recovery_days_max)}</div>`;
 }
 
 // 카드/전체화면 둘 다 쓰는 통계 요약 블록(사업요약·낙폭게이지·회복기간·배지) -
@@ -4830,9 +4974,88 @@ function bannerHtml(newOnes) {
   `;
 }
 
+// ---- 접힘 목록(두 줄) ----
+const onlyNewOn = () => state.onlyNew && isFold() && !isSell();   // NEW는 매수 신호라 매도에서는 거르지 않는다
+// 상장 종류·법인 꼬리표는 줄에서 뺀다("Palantir Technologies Inc. Class A Common Stock" → "Palantir Technologies"). 검색은 원래 이름으로 한다
+function shortName(name) {
+  return String(name).replace(/\s+(Class [A-Z]\s+)?Common Stock.*$/i, "").replace(/\s+Class [A-Z]$/i, "").replace(/,?\s+(Inc\.?|Corp\.?|Corporation|Incorporated|Company|Holdings Corporation|NV|& Co\.?,? ?(Inc\.?)?)$/i, "") || name;
+}
+// [굵게, 옆에 작게] — 한국·일본은 숫자 코드보다 이름이 먼저 읽힌다
+function rowTitle(t) { return /^\d/.test(t.symb) ? [t.name, t.symb] : [t.symb, shortName(t.name)]; }
+function rowStageHtml(t) {
+  if (!isSell()) return `${t.stage > 0 ? `<b class="st-${t.stage}">${t.stage}단계</b> ` : ""}낙폭 ${(t.depth * 100).toFixed(1)}%`;
+  const s = sellInfo(t);
+  if (!s) return "상장 1년 미만";
+  return `${s.stage > 0 && s.tag !== "core" ? `<b class="st-${s.stage}">${SELL_STAGE_NAME[s.stage]}</b> ` : ""}천정 대비 ${(s.depth * 100).toFixed(1)}%`;
+}
+function rowHtml(t) {
+  const [a, b] = rowTitle(t), s = isSell() ? sellInfo(t) : null;
+  const chip = !isSell() ? buyChip(t) : s ? sellChip(s) : { kind: "unknown", label: "데이터 부족" };
+  return `<button type="button" class="sg-row" data-symb="${escapeHtml(t.symb)}"><span class="sg-main">
+      <span class="sg-ln"><span class="sg-a${a === t.symb ? "" : " kr"}">${escapeHtml(a)}</span><span class="sg-b">${escapeHtml(b)}</span>${t.is_new && !isSell() ? '<i class="sg-new">NEW</i>' : ""}<span class="op-${chip.kind}"><span class="op-chip">${escapeHtml(chip.label)}</span></span></span>
+      <span class="sg-ln"><span class="sg-px">${fmtPrice(t)}</span><span class="sg-pc ${t.pct_chg >= 0 ? "up" : "down"}">${t.pct_chg >= 0 ? "+" : ""}${t.pct_chg.toFixed(2)}%</span><span class="sg-dd">${rowStageHtml(t)}</span></span>
+    </span>${ic("chevron")}</button>`;
+}
+// 분류순이면 분류마다 한 묶음(이름 + 종목 수), 다른 정렬은 한 묶음. 분류를 하나만 골랐으면 칩이 이미 말하므로 이름을 뺀다
+function rowsHtml(list) {
+  const box = (rows) => `<div class="sg-list">${rows.map(rowHtml).join("")}</div>`;
+  if (state.sort !== "cap") return box(list);
+  const groups = [];
+  list.forEach(t => { const g = groups[groups.length - 1]; if (g && g[0].category === t.category) g.push(t); else groups.push([t]); });
+  return groups.length === 1 ? box(list) : groups.map(g => `<div class="sg-head">${escapeHtml(catLabel(g[0].category))}<small>${g.length}</small></div>${box(g)}`).join("");
+}
+// 지수 경보 한 줄 — 누르면 그 종목 크게 보기(구간 이름·설명은 거기와 도움말에 있다)
+function mddAlertLineHtml(tickers) {
+  const a = tickers.filter(t => t.mdd_alert).sort((x, y) => y.mdd_alert.threshold - x.mdd_alert.threshold);
+  return a.length ? `<div class="mdd-line"><span>${ic("bell")}지수 경보</span>${a.map(t =>
+    `<button type="button" class="mdd-f ${mddAlertTierClass(t.mdd_alert.threshold)}" data-symb="${escapeHtml(t.symb)}" title="${escapeHtml(t.mdd_alert.label)}">${escapeHtml(t.symb)} <b>${(t.depth * 100).toFixed(1)}%</b></button>`).join("")}</div>` : "";
+}
+
+// ---- 접힘 ⋯ 메뉴(모양은 풀다운 메뉴 shared/ios-select.js의 .ios-menu, 스와이프 막기도 그 이름으로 걸린다) ----
+let foldPop = null;
+function closeFoldPop() {
+  if (!foldPop) return;
+  const { el, dim } = foldPop; foldPop = null;
+  el.classList.remove("in"); dim.classList.remove("in");
+  el.style.pointerEvents = dim.style.pointerEvents = "none";
+  setTimeout(() => { el.remove(); dim.remove(); }, 200);
+}
+function openMoreMenu() {
+  if (foldPop) { closeFoldPop(); return; }
+  const el = document.createElement("div"), dim = document.createElement("div"), t0 = performance.now();
+  const themeBtn = document.getElementById("theme-btn");
+  el.className = "ios-menu fold-menu"; el.setAttribute("role", "menu"); dim.className = "ios-menu-dim";
+  dim.style.background = "rgba(0,0,0,.08)";
+  const link = (href, name, t) => `<a class="ios-menu-item" role="menuitem" href="${href}">${ic(name)}<span>${t}</span></a>`;
+  el.innerHTML = link("../", "house", "홈") + link("../portfolio/", "chart-bar", "포트폴리오") + link("../retirement/", "calculator", "현금흐름") + "<hr>"
+    + `<button type="button" class="ios-menu-item" role="menuitem" data-act="help">${ic("book")}<span>데이터 읽는 법</span></button>`
+    + `<button type="button" class="ios-menu-item" role="menuitemcheckbox" data-act="dark" aria-checked="${themeBtn.getAttribute("aria-checked")}">${ic("moon")}<span>다크 모드</span><b class="sw"></b></button>`;
+  document.body.append(dim, el);
+  foldPop = { el, dim };
+  el.style.pointerEvents = "none"; setTimeout(() => { if (foldPop && foldPop.el === el) el.style.pointerEvents = ""; }, 260);   // 두 번 두드리면 둘째 탭이 막 열린 항목을 누르지 않게
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "help") { closeFoldPop(); setHelpOpen(true); }
+    else { themeBtn.click(); b.setAttribute("aria-checked", themeBtn.getAttribute("aria-checked")); }
+  });
+  dim.addEventListener("click", () => { if (performance.now() - t0 > 300) closeFoldPop(); });
+  requestAnimationFrame(() => requestAnimationFrame(() => { dim.classList.add("in"); el.classList.add("in"); }));
+}
+// [매수|매도]는 접힘에서 상단 바로 옮긴다 — 긴 목록을 내려가도 바로 바꿀 수 있고 줄 하나가 준다
+function placeModeSeg() {
+  const seg = document.getElementById("mode-seg"), row = document.querySelector(".meta-row");
+  if (isFold()) document.querySelector(".topbar-inner").insertBefore(seg, document.querySelector(".topbar-actions"));
+  else if (seg.parentNode !== row) row.insertBefore(seg, row.firstChild);
+}
+// 접었다 펴면 목록 모양(두 줄 ↔ 카드)이 바뀌므로 다시 그린다
+foldMq.addEventListener("change", () => { if (EMBED) return; closeFoldPop(); state.onlyNew = false; placeModeSeg(); render(); });
+
 function applyFilters(tickers) {
   const q = state.search.trim().toLowerCase();
+  const onlyNew = onlyNewOn();
   let list = tickers.filter(t => {
+    if (onlyNew && !t.is_new) return false;
     if (state.stage !== "all" && curStage(t) < Number(state.stage)) return false;
     if (state.category.size > 0 && !state.category.has(t.category)) return false;
     if (q && !t.symb.toLowerCase().includes(q) && !t.name.toLowerCase().includes(q)) return false;
@@ -4862,22 +5085,26 @@ function goToTicker(symb) {
   updateCategoryChipUI();
 
   render();
-  if (!EMBED && wideScreen()) { if (!fullscreenSymb) openFullscreenFor(symb, null); return; }
-
-  const card = document.querySelector(`#grid .card[data-symb="${CSS.escape(symb)}"]`);
-  if (!card) return;
-  card.scrollIntoView({ behavior: "smooth", block: "center" });
-  if (!card.classList.contains("expanded")) {
-    card.classList.add("expanded");
-    ensureDetailCharts(symb, card);
-  }
+  if (!EMBED && !fullscreenSymb) openFullscreenFor(symb, null);
 }
 
-// 펼침(폭 > 480) 화면은 카드를 펼치는 대신 바로 크게 보기 — 상세 데이터가 없으면 받아서 연다(실패하면 예전처럼 카드 펼침).
-const wideScreen = () => window.innerWidth > 480;
+// 종목을 누르면 바로 크게 보기. 펼침은 상세 데이터를 받은 뒤 열고(실패하면 카드를 펼쳐 알린다),
+// 접힘은 요약부터 바로 띄우고 차트를 나중에 채운다(휴대폰 회선에서 받는 동안 아무 반응이 없으면 안 눌린 것처럼 보인다).
 async function openFullscreenFor(symb, cardEl) {
+  const fold = isFold();
+  if (fold) {
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // 검색 중이면 키보드를 내린다
+    if (!detailCache[symb]) openFullscreen(symb, null);
+  }
   if (!detailCache[symb]) {
     try { const r = await fetch(`detail/${symb}.json`, { cache: "no-store" }); if (r.ok) detailCache[symb] = await r.json(); } catch (e) { /* 아래 대체 */ }
+    if (fold) {
+      const box = fullscreenSymb === symb && document.querySelector("#fullscreen-card .fullscreen-charts");
+      if (!box) return;   // 기다리는 동안 닫았거나 다른 종목을 열었다
+      if (detailCache[symb]) renderDetailInto(box, DATA.tickers.find(x => x.symb === symb) || {}, detailCache[symb], true);
+      else box.innerHTML = '<div class="chart-block"><div class="chart-loading">차트를 불러오지 못했습니다. 닫고 다시 눌러 주세요.</div></div>';
+      return;
+    }
   }
   if (detailCache[symb]) openFullscreen(symb, detailCache[symb]);
   else if (cardEl) { cardEl.classList.add("expanded"); ensureDetailCharts(symb, cardEl); }
@@ -4891,16 +5118,24 @@ function render() {
   // "한국지수"를 선택했는데 배너에는 그대로 미국 종목이 계속 보여서
   // "필터가 안 먹힌다"고 느껴지는 문제를 해결한다.
   const list = applyFilters(DATA.tickers);
+  const fold = isFold();
   const newOnes = list.filter(t => t.is_new);
-  document.getElementById("banner").innerHTML = isSell() ? "" : bannerHtml(newOnes);
+  document.getElementById("banner").innerHTML = isSell() || fold ? "" : bannerHtml(newOnes);   // 접힘은 아래 NEW 칩으로 거른다
+  const newChip = document.getElementById("chip-new"), newN = DATA.tickers.filter(t => t.is_new).length;
+  newChip.hidden = isSell();
+  newChip.querySelector("b").textContent = newN;
+  newChip.classList.toggle("none", !newN);
+  newChip.classList.toggle("active", onlyNewOn());
+  newChip.setAttribute("aria-checked", String(onlyNewOn()));
   // 지수 낙폭 경보는 그리드 필터/검색과 무관하게(전체 데이터 기준) 항상 표시 -
   // "지금 시장 전체가 어느 낙폭 구간인지"를 놓치지 않게 하기 위함.
-  document.getElementById("mdd-alert-banner").innerHTML = isSell() ? "" : mddAlertBannerHtml(DATA.tickers);
+  document.getElementById("mdd-alert-banner").innerHTML = isSell() ? "" : fold ? mddAlertLineHtml(DATA.tickers) : mddAlertBannerHtml(DATA.tickers);
+  document.querySelectorAll("#mdd-alert-banner .mdd-f").forEach(el => el.addEventListener("click", () => openFullscreenFor(el.dataset.symb, null)));
   document.querySelectorAll("#mdd-alert-banner .mdd-alert-item").forEach(el => {
     el.addEventListener("click", () => goToTicker(el.dataset.symb));
   });
 
-  const filterActive = state.stage !== "all" || state.category.size > 0 || state.search.trim() !== "";
+  const filterActive = state.stage !== "all" || state.category.size > 0 || state.search.trim() !== "" || onlyNewOn();
   const countEl = document.getElementById("grid-count");
   countEl.innerHTML = (filterActive
     ? `${ic("check-circle")}<span>필터 적용 · ${list.length}종목 (전체 ${DATA.tickers.length}종목)`
@@ -4910,22 +5145,22 @@ function render() {
   requestAnimationFrame(() => countEl.classList.add("flash"));
 
   const grid = document.getElementById("grid");
+  grid.classList.remove("grouped");
   if (!list.length) {
     grid.innerHTML = '<div class="empty-state">선택한 조건에 맞는 종목이 없습니다.</div>';
+  } else if (fold) {
+    grid.innerHTML = rowsHtml(list);
+    grid.classList.toggle("grouped", !!grid.querySelector(".sg-head"));
+    grid.querySelectorAll(".sg-row").forEach(el => el.addEventListener("click", () => openFullscreenFor(el.dataset.symb, null)));
   } else {
     grid.innerHTML = list.map(t => `<div class="card" data-symb="${escapeHtml(t.symb)}">${cardHtml(t)}</div>`).join("");
   }
 
   document.querySelectorAll("#banner .card, #grid .card").forEach(el => {
     el.addEventListener("click", (e) => {
-      if (!EMBED && wideScreen()) {
-        // 카드 안 버튼·링크·스위치(근거 보기 등)는 제 동작만
-        if (e.target.closest("button, a, select, input, label, summary, [role='switch'], .op-notes-sw")) return;
-        openFullscreenFor(el.dataset.symb, el);
-        return;
-      }
-      el.classList.toggle("expanded");
-      if (el.classList.contains("expanded")) ensureDetailCharts(el.dataset.symb, el);
+      // 카드 안 버튼·링크·스위치(근거 보기 등)는 제 동작만
+      if (e.target.closest("button, a, select, input, label, summary, [role='switch'], .op-notes-sw")) return;
+      openFullscreenFor(el.dataset.symb, el);
     });
     const cornerBtn = el.querySelector('[data-action="fullscreen"]');
     if (cornerBtn) {
@@ -4944,8 +5179,8 @@ function render() {
     }
   });
 
-  // 필터(검색·단계·분류) 결과가 한 종목이면 펼침 화면에서는 바로 크게 보기
-  if (list.length === 1 && filterActive && !EMBED && wideScreen()) {
+  // 필터(검색·단계·분류) 결과가 한 종목이면 바로 크게 보기
+  if (list.length === 1 && filterActive && !EMBED) {
     if (!fullscreenSymb && autoFsSymb !== list[0].symb) {
       autoFsSymb = list[0].symb;
       openFullscreenFor(list[0].symb, document.querySelector(`#grid .card[data-symb="${CSS.escape(list[0].symb)}"]`));
@@ -4984,13 +5219,14 @@ function wireHelp() {
   // "크게 보기"는 화면 전체를 채우는 화면이라(카드 바깥 빈 영역을 눌러 닫으면 오조작이 잦다) 상단의
   // 닫기 버튼과 Esc로만 닫는다.
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && fullscreenSymb && !EMBED) closeFullscreen();
+    if (e.key === "Escape" && foldPop) closeFoldPop();
+    else if (e.key === "Escape" && fullscreenSymb && !EMBED) requestCloseFullscreen();
     else if (e.key === "Escape" && isOpen()) setHelpOpen(false);
   });
 }
 
 function updateCategoryChipUI() {
-  document.querySelectorAll("#filter-category .chip").forEach(c => {
+  document.querySelectorAll("#filter-category .chip[data-cat]").forEach(c => {
     const active = c.dataset.cat === "all" ? state.category.size === 0 : state.category.has(c.dataset.cat);
     c.classList.toggle("active", active);
   });
@@ -5028,7 +5264,7 @@ function wireToolbar() {
     });
   });
   // 분류(지수/종목) 칩은 다중선택 - "전체"는 선택 초기화, 나머지는 각각 켜고 끌 수 있다.
-  document.querySelectorAll("#filter-category .chip").forEach(chip => {
+  document.querySelectorAll("#filter-category .chip[data-cat]").forEach(chip => {
     chip.addEventListener("click", () => {
       const cat = chip.dataset.cat;
       if (cat === "all") state.category.clear();
@@ -5039,6 +5275,14 @@ function wireToolbar() {
       render();
     });
   });
+  // 접힘: 새 알림만 보기(펼침의 "오늘의 신규 알림" 카드 자리)
+  document.getElementById("chip-new").addEventListener("click", (e) => {
+    if (!state.onlyNew && e.currentTarget.classList.contains("none")) { showToast("오늘 새 알림이 없습니다"); return; }
+    state.onlyNew = !state.onlyNew;
+    flashFeedback(e.currentTarget);
+    render();
+  });
+  document.getElementById("more-btn").addEventListener("click", openMoreMenu);
   document.getElementById("sort-select").addEventListener("change", (e) => {
     state.sort = e.target.value;
     render(); // grid-count가 매 render()마다 알아서 반짝여서 "적용됨"을 알려줌
@@ -5058,6 +5302,7 @@ async function init() {
   } catch (e) { /* 저장값 없이 기본(매수/52주)으로 */ }
   if (EMBED && (URLQ.get("mode") === "buy" || URLQ.get("mode") === "sell")) state.mode = URLQ.get("mode");
   renderCategoryChips();
+  placeModeSeg();
   wireToolbar();
   applyModeUI();
   wireHelp();
@@ -5076,7 +5321,10 @@ async function init() {
       "MDD/RSI/MFI/다이버전스는 참고 지표이며 최종 매수판단은 사용자가 직접 합니다";
     render();
     if (EMBED) { await embedOpen(URLQ.get("symb") || ""); postParent({ type: "kis:ready", symb: fullscreenSymb || URLQ.get("symb"), mode: state.mode }); }
-    else reopenFromReturn();
+    else {
+      await reopenFromReturn();
+      if (!fullscreenSymb && fsHistory()) history.replaceState(null, "");   // 크게 보기를 연 채 새로고침한 경우: 목록부터 다시 시작
+    }
   } catch (e) {
     document.getElementById("meta-line").textContent = "데이터 로드 실패";
     document.getElementById("grid").innerHTML =

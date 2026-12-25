@@ -156,8 +156,8 @@ const IN_PAGE_TEXTOVERLAP = () => {
 async function measureOverlap(page) { return page.evaluate(IN_PAGE_TEXTOVERLAP); }
 
 // ⑦ 접힘 전용 검사
-const FOLD_DONE = new Set(['portfolio']);   // 접힘 개편을 마친 앱 — 매매전략·현금흐름은 개편하면서 추가한다
-const FOLD_SMALL_OK = '.hold-mkt, .vbar-xaxis, .vbar-value, .fi-bar-cap, .fi-guide, .fi-m';   // 시장지표 8칸(사용자 요청)·차트 축 글자
+const FOLD_DONE = new Set(['portfolio', 'signals']);   // 접힘 개편을 마친 앱 — 현금흐름은 개편하면서 추가한다
+const FOLD_SMALL_OK = '.hold-mkt, .vbar-xaxis, .vbar-value, .fi-bar-cap, .fi-guide, .fi-m, svg';   // 시장지표 8칸(사용자 요청)·차트 축 글자(매매전략 그래프는 svg)
 const IN_PAGE_SMALL = okSel => {
   const small = {}, low = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let n;
@@ -181,7 +181,7 @@ const IN_PAGE_ACTIONS = () => [...new Set([...document.querySelectorAll('button,
   .filter(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(e).visibility !== 'hidden'; })
   .map(e => (e.tagName === 'SELECT' ? 'select:' + e.id : e.getAttribute('aria-label') || e.textContent.trim() || e.title || '').replace(/[\d.,%]+/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean))];
 // 접힘에서 이름이 다른 같은 동작
-const FOLD_ALIAS = { '종목별 가격 차트': '가격 차트 · 이력', '다크 모드로 전환': '다크 모드', '라이트 모드로 전환': '다크 모드' };
+const FOLD_ALIAS = { '종목별 가격 차트': '가격 차트 · 이력', '다크 모드로 전환': '다크 모드', '라이트 모드로 전환': '다크 모드', '데이터 읽는 법 열기': '데이터 읽는 법' };
 const measureActions = async (page, folded) => {
   const out = await page.evaluate(IN_PAGE_ACTIONS);
   if (!folded) return out;
@@ -191,6 +191,14 @@ const measureActions = async (page, folded) => {
     out.push(...await page.evaluate(() => [...document.querySelectorAll('.ios-menu .ios-menu-item, .ios-menu .btn')].map(e => e.textContent.replace(/\s+/g, ' ').trim())));
     await page.evaluate(() => typeof closeFoldPop === 'function' && closeFoldPop()); await page.waitForTimeout(250);
   }
+  return out;
+};
+// 매매전략: 두 줄 목록의 첫 줄을 눌러 크게 보기가 열리는지 보고, 그 안의 동작도 센다(펼침 목록 카드의 '크게 보기'·'알아두실 점' 자리)
+const measureSignalRow = async page => {
+  if (!await page.evaluate(() => { const r = document.querySelector('.sg-row'); if (r) r.click(); return !!r; })) return [];
+  await page.waitForTimeout(700);
+  const out = await page.evaluate(() => document.querySelector('.fullscreen-backdrop.open') ? ['크게 보기', ...[...document.querySelectorAll('.fullscreen-backdrop button')].map(e => (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim())] : []);
+  await page.evaluate(() => closeFullscreen());
   return out;
 };
 const missingActions = (wide, fold) => wide.map(x => FOLD_ALIAS[x] || x).filter(x => !fold.includes(x));
@@ -291,7 +299,13 @@ const SCREENS = {
   retirement: { base: 'retirement/', tabs: ['design', 'step2', 'result', 'tax'], go: goRetirement, long: t => t === 'tax' },
   portfolio: { base: 'portfolio/', seed: true },
   home: { base: '' },
-  signals: { base: 'signals/', long: () => true },
+  // 매수·매도 목록 + 크게 보기(차트가 다 그려진 뒤)
+  signals: { base: 'signals/', tabs: ['buy', 'sell', 'view'], long: () => true, go: async (page, t) => {
+    const back = v => page.evaluate(v => document.querySelectorAll('.wrap,.topbar').forEach(e => { e.style.visibility = v; }), v);   // 크게 보기 뒤에 깔린 목록은 재지 않는다
+    await page.evaluate(() => closeFullscreen()); await back('');
+    if (t !== 'view') { await page.evaluate(m => document.querySelector('#mode-seg .chip[data-mode="' + m + '"]').click(), t); await page.waitForTimeout(2300); return; }   // 전환 안내(토스트)가 사라진 뒤 잰다
+    await page.evaluate(() => { document.querySelector('#mode-seg .chip[data-mode="buy"]').click(); return openFullscreenFor('SOXX', null); }); await back('hidden'); await page.waitForTimeout(2300);
+  } },
 };
 
 async function sweep(browser, preset, o) {
@@ -307,6 +321,7 @@ async function sweep(browser, preset, o) {
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(preset === 'portfolio' ? 2500 : 1200);
     let targets = [['', '']], seeded = false;
     if (preset === 'retirement') targets = cfg.tabs.flatMap(t => t === 'result' ? RESULT_VIEWS.map(v => [t, v]) : [[t, '']]);
+    if (preset === 'signals') targets = cfg.tabs.map(t => [t, '']);
     if (preset === 'portfolio') {
       const pages = await page.evaluate(() => [...document.querySelectorAll('#tabbar [data-page]')].map(b => b.dataset.page));
       targets = [];
@@ -314,6 +329,7 @@ async function sweep(browser, preset, o) {
     }
     for (const [a, b] of targets) {
       if (preset === 'retirement') { if (a === 'result' && !seeded) { await seedPlan(page); seeded = true; } await cfg.go(page, a, b); }
+      if (preset === 'signals') await cfg.go(page, a);
       if (preset === 'portfolio') { await page.evaluate(([p, s]) => { switchPage(p); if (s) switchSubPage(p, s); }, [a, b]); }
       await page.waitForTimeout(preset === 'portfolio' ? 1000 : b === 'risk' ? 3600 : 600);   // 위기 점검&부족 대책은 행마다 자동 설계를 다시 계산해 늦게 채워진다
       const name = preset + (a ? '/' + a : '') + (b ? '/' + b : '');
@@ -322,10 +338,14 @@ async function sweep(browser, preset, o) {
       let boxes = null;
       if (o.boxes && !folded) { boxes = await measureBoxes(page); fails.push(...judgeBoxes(boxes)); }
       else if (o.big && folded) { const c = (await measureBoxes(page)).clipped; if (c.length) fails.push('잘림 ' + c.slice(0, 4).join(',')); }   // 접힘은 폭·정렬 판정 없이 잘림만
+      if (preset === 'signals' && a === 'view') {   // 크게 보기는 안쪽이 스크롤된다 — 맨 위는 머리글과 함께, 그 아래는 머리글(위에 뜬 유리 바)을 빼고 한 화면씩 내려가며 잰다
+        const at = (y, v) => page.evaluate(([y, v]) => { const b = document.getElementById('fullscreen-backdrop'); b.style.scrollSnapType = 'none'; b.scrollTop = y; document.querySelector('.fullscreen-header').style.visibility = v; return b.scrollHeight; }, [y, v]);
+        for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page))); H = await at(y, 'hidden'); }
+      }
       if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)));
       if (o.folded && FOLD_DONE.has(preset)) {
         if (!folded) { if (!wideActs[name]) wideActs[name] = await measureActions(page, false); }
-        else { fails.push(...judgeFoldSmall(await measureFoldSmall(page))); const miss = wideActs[name] ? missingActions(wideActs[name], await measureActions(page, true)) : []; if (miss.length) fails.push('접힘에 없는 동작 ' + miss.slice(0, 6).join(', ')); }
+        else { fails.push(...judgeFoldSmall(await measureFoldSmall(page))); const miss = wideActs[name] ? missingActions(wideActs[name], (await measureActions(page, true)).concat(preset === 'signals' && a !== 'view' ? await measureSignalRow(page) : [])) : []; if (miss.length) fails.push('접힘에 없는 동작 ' + miss.slice(0, 6).join(', ')); }
       }
       rows.push({ vp: w + '×' + h, name, fit, boxes, fails, isLong });
     }
