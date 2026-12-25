@@ -444,3 +444,10 @@ test('분배금: 배당락 뒤 매도는 비례 차감, 전량 매도 후 재매
   const out = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('sell', d(2026, 12, 7), 100), hdTrade('buy', d(2026, 12, 9), 40)];
   assert.equal(T.heldDividends([hdItem()], out, 40, 'KRW', hdNow), 0);
 });
+
+test('분배금: 배당락 뒤 같은 날 전량 매도 → 재매수(체결 시각 있음)는 0, 날짜만 적은 기록은 매수를 먼저', () => {
+  const timed = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('sell', d(2026, 12, 7, 10), 100), hdTrade('buy', d(2026, 12, 7, 14), 100)];
+  assert.equal(T.heldDividends([hdItem()], timed, 100, 'KRW', hdNow), 0);
+  const dated = [hdTrade('buy', d(2026, 3, 2), 100), hdTrade('sell', d(2026, 12, 7), 100), hdTrade('buy', d(2026, 12, 7), 100)];
+  near(T.heldDividends([hdItem()], dated, 100, 'KRW', hdNow), 100000);
+});

@@ -101,6 +101,50 @@ test('합계: 그 시점 데이터가 없는 종목은 뺀다', () => {
   assert.equal(P.mergedPct([], 0), null);
 });
 
+/* ── 변화추이: 머니마켓·채권형 분배금(1주당) ── */
+const histT = (...pts) => pts.map(([ts, byAsset, byQty, effTs]) => Object.assign({ts, byAsset, byQty}, effTs!=null ? {effTs} : {}));
+
+test('분배금: 분배락에 단가가 내려가도 1주당 분배금을 더해 이어진다, 평가액은 그대로', () => {
+  // 100주, 100,000 → 분배락(주당 2,000) 98,000 → 98,500
+  const H = histT([10, {m:10000000}, {m:100}], [20, {m:9800000}, {m:100}], [30, {m:9850000}, {m:100}]);
+  const s = P.chartSeries(H, 'm', 100, 100000, [{t:15, per:2000}]);
+  assert.deepEqual(s.prices, [100000, 100000, 100500]);
+  near(s.pct[2], 0.5, 1e-9);
+  assert.equal(P.seriesPnl(s), 50000);
+  assert.equal(s.weight, 10000000);
+  assert.equal(H[2].byAsset.m, 9850000);   // 평가액(합계 금액)은 손대지 않는다
+  // divs 없으면 기존과 같다
+  near(P.chartSeries(H, 'm', 100, 100000).pct[2], -1.5, 1e-9);
+});
+
+test('분배금: 기준 지점 전·뒤 지점 이후의 분배금은 안 센다, 기간 중 산 종목은 처음 나타난 지점부터', () => {
+  const H = histT([10, {m:1000}, {m:10}], [20, {m:1100}, {m:10}]);
+  assert.deepEqual(P.chartSeries(H, 'm', 10, 100, [{t:5, per:7}, {t:25, per:9}]).prices, [100, 110]);
+  const H2 = histT([10, {}, {}], [20, {m:990}, {m:10}], [30, {m:1000}, {m:10}]);
+  const s = P.chartSeries(H2, 'm', 10, 100, [{t:15, per:5}, {t:25, per:3}]);
+  assert.equal(s.base, 100);
+  assert.deepEqual(s.prices, [null, 99, 103]);   // t=15는 처음 나타난 지점 전이라 안 셈
+});
+
+test('분배금: 기간 시작 지점의 가격이 그 전 스냅샷 값이면 그 스냅샷 시각부터 센다', () => {
+  const H = histT([100, {m:100000}, {m:1}, 50], [200, {m:98000}, {m:1}]);
+  const s = P.chartSeries(H, 'm', 1, 100000, [{t:80, per:2000}]);
+  assert.deepEqual(s.pct, [0, 0]);
+});
+
+test('분배금: 1D 기준 지점은 effTs(전일 종가 시점)로 본다', () => {
+  const H = histT([900, {m:1000}, {m:10}, 0], [1000, {m:980}, {m:10}]);
+  assert.deepEqual(P.chartSeries(H, 'm', 10, 100, [{t:900, per:2}]).prices, [100, 100]);
+});
+
+test('분배금: 합계 %는 분배금을 넣어도 합계 손익 ÷ 합계 기준금액', () => {
+  const H = histT([10, {m:1000000, s:500000}, {m:10, s:5}], [20, {m:980000, s:550000}, {m:10, s:5}]);
+  const list = [P.chartSeries(H, 'm', 10, 100000, [{t:15, per:2500}]), P.chartSeries(H, 's', 5, 100000)];
+  const pnl = list.reduce((t,s)=>t+P.seriesPnl(s), 0), base = list.reduce((t,s)=>t+s.weight, 0);
+  assert.equal(pnl, 5000 + 50000);
+  near(P.mergedPct(list, 1), pnl/base*100, 1e-9);
+});
+
 /* ── 월별 성과 ── */
 const snap = (d, v) => ({timestamp:new Date(d+'T09:00:00').getTime(), totalValue:v});
 const flow = (d, type, v) => ({at:new Date(d+'T00:00:00').getTime(), type, totalKRW:v});

@@ -20,17 +20,23 @@ function bondValues(a, now){
 /* 한 종목의 시점별 원화 단가·기준단가·수익률 — 변화추이 그래프와 통계 바가 같이 쓴다.
    history: [{byAsset:{id:원화 평가액}, byQty:{id:수량}}], qty: 현재 수량, avgKRW: 평단(원화 환산).
    수량 변화에 흔들리지 않게 단가로 비교한다. 기준단가는 기간 첫 지점부터 있으면 그 단가, 기간 중에 새로 생긴 종목이면 원화 평단.
-   weight(기준금액) = 기준단가 × 현재 수량 */
-function chartSeries(history, id, qty, avgKRW){
+   weight(기준금액) = 기준단가 × 현재 수량
+   divs(선택): [{t, per}] 분배금이 가격에 반영되는 시각과 1주당 금액(원). 머니마켓·채권형은 분배락일에 가격이 분배금만큼 내려가므로
+   기준 지점 뒤 ~ 그 지점까지의 분배금을 단가에 더한다(총수익 단가). 평가액(byAsset)은 그대로라 합계 금액은 바뀌지 않는다.
+   지점의 시각은 h.effTs(1D의 전일 종가 지점처럼 실제 가격 시점이 다를 때) 또는 h.ts. */
+function chartSeries(history, id, qty, avgKRW, divs){
   const q0 = qty || 1;
-  const prices = history.map(h=>{
+  const raw = history.map(h=>{
     const ev = h.byAsset[id];
     if(ev == null) return null;
     const q = (h.byQty && h.byQty[id]) ? h.byQty[id] : q0;
     return ev / q;
   });
-  const fi = prices.findIndex(p=>p!=null);
+  const fi = raw.findIndex(p=>p!=null);
   if(fi === -1) return null;
+  const tsOf = h => h.effTs != null ? h.effTs : h.ts;
+  const t0 = tsOf(history[fi]), D = (divs||[]).filter(d=>d.per > 0 && d.t > t0);
+  const prices = raw.map((p,i)=> p==null ? null : p + D.reduce((s,d)=> d.t <= tsOf(history[i]) ? s + d.per : s, 0));
   const base = fi === 0 ? (prices[0] || 1) : (avgKRW || prices[fi] || 1);
   const pct = prices.map((p,i)=> (i<fi || p==null) ? null : (p-base)/base*100);
   return {prices, fi, base, pct, qty:q0, weight: base*q0};

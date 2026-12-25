@@ -391,7 +391,11 @@ function netInCcy(it, fxNow){
    센다: 확정 기록·자동 항목(지급일 ≤ now) + 배당락이 지난 지급 예정 공시분. 안 센다: 수량 근거 없음(assumed)·작년 회차로 만든 예상.
    배당락 뒤에 판 몫은 평균 원가처럼 비례로 뺀다(판 몫의 분배금은 그 매도와 함께 나간 것) — 전량 매도 뒤 다시 사면 0부터. 뒤에 더 산 것은 합계를 바꾸지 않는다. */
 function heldDividends(items, trades, quantity, ccy, now){
-  const list = (trades||[]).filter(r=>(r.type==='buy'||r.type==='sell') && +r.quantity>0).sort(tradeOrder(ccy||'KRW'));
+  const c = ccy || 'KRW';
+  // 같은 날의 매매: 둘 다 체결 시각이 있으면 그 순서(전량 매도 뒤 재매수 = 0부터), 날짜만 적은 기록은 매수를 먼저(순서를 모름)
+  const ord = (x, y) => (tradeDay(x.at, c) - tradeDay(y.at, c)) || ((!isDateOnly(x.at) && !isDateOnly(y.at)) ? x.at - y.at : 0)
+    || ((x.type==='buy' ? 0 : 1) - (y.type==='buy' ? 0 : 1)) || (x.at - y.at);
+  const list = (trades||[]).filter(r=>(r.type==='buy'||r.type==='sell') && +r.quantity>0).sort(ord);
   const sells = [];   // {day, keep}: 그 매도 뒤에 남은 비율
   let q = Math.max(0, +quantity||0);
   for(let i = list.length - 1; i >= 0; i--){   // 지금 수량에서 거꾸로 거슬러 매도 직전 수량을 구한다
