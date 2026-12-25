@@ -782,6 +782,20 @@
   html.embed .fs-hero-side { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   html.embed .fs-hero-side select.sort-select.fs-lookback { height: 28px; font-size: 12px; line-height: 28px; }
   html.embed [data-action="close-fullscreen"] { display: none; }
+  /* 포트폴리오 접힘 나란히(위아래·좁은 칸, 바깥이 kis:compact로 알려 줌): 바깥과 겹치는 것을 뺀다 —
+     이름·분류(바깥 보기 바에 종목명), 가격·전일比(바깥 차트 머리), 회사 소개. 낙폭은 단계 배지와 한 줄. 대응 종목 비교면 티커는 남긴다 */
+  html.embed.embed-compact .card.fullscreen { padding: 10px 12px 20px; }
+  html.embed.embed-compact .fs-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-bottom: 10px; }
+  html.embed.embed-compact .fs-hero > * { flex: 1 1 100%; }
+  html.embed.embed-compact .fs-hero > .price-row { order: -1; flex: 1 1 auto; margin-top: 0; }
+  html.embed.embed-compact .fs-hero > .card-top { flex: 0 0 auto; }
+  html.embed.embed-compact .fs-hero .price-row > span:not(.dd) { display: none; }
+  html.embed.embed-compact .fs-hero .price-row .dd { font-size: 13px; }
+  html.embed.embed-compact .fs-hero .ticker-block .name,
+  html.embed.embed-compact .fs-hero .ticker-block .cat-tag,
+  html.embed.embed-compact:not(.embed-via) .fs-hero .ticker-block,
+  html.embed.embed-compact .biz-summary { display: none; }
+  html.embed.embed-compact .fs-hero .ticker-block .symb { font-size: 14px; }
   .embed-empty { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     text-align: center; color: var(--text-muted); font-size: 13px; padding: 24px; }
   .embed-empty b { color: var(--text-primary); font-size: 14px; font-weight: 600; }
@@ -3599,6 +3613,9 @@ window.addEventListener("message", (e) => {
   if (d.type === "kis:open" && d.symb) {
     if (d.mode === "buy" || d.mode === "sell") { state.mode = d.mode; applyModeUI(); }
     embedOpen(d.symb);
+  } else if (d.type === "kis:compact") {   // 포트폴리오 접힘 나란히: 겹치는 이름·가격·소개를 CSS로 숨김(다시 그리지 않음)
+    document.documentElement.classList.toggle("embed-compact", !!d.on);
+    document.documentElement.classList.toggle("embed-via", !!d.via);
   } else if (d.type === "kis:mode") {
     state.mode = d.mode === "sell" ? "sell" : "buy";
     applyModeUI();

@@ -1203,10 +1203,12 @@ table.eq-measure > colgroup > col, table.eq-measure > thead > tr > th, table.eq-
   #page_portfolio .tbl-wrap table.table-fit th.th-detail{white-space:normal;word-break:keep-all;}
 }
 /* ── 종목 상세 ⇄ 매매전략 비교 화면(#cmpView) ──
-   상단바(52px) 아래 전체를 덮는 시트. 펼침·90도는 [상세|나란히|전략], 접힘은 [상세|전략].
+   상단바(52px) 아래 전체를 덮는 시트. [상세|나란히|전략] — 나란히는 펼침·90도 좌우, 접힘 위아래(위 = 차트 발췌), 낮은 화면은 좌우 발췌.
    오른쪽 매매전략은 같은 origin의 ../signals/ 를 iframe(embed=1)으로 한 번만 띄우고 숨기기만 한다(재전환 즉시). */
 #cmpView{position:fixed;top:52px;left:0;right:0;bottom:0;z-index:99;display:none;flex-direction:column;background:var(--color-section-bg);}
 #cmpView.open{display:flex;}
+/* 접힘·낮은 화면(cmpCompact)은 앱 상단바(환율·홈·백업…)까지 덮는 전체 화면 시트 — 비교와 무관한 52px를 내용에 준다(닫기 ✕는 보기 바에) */
+#cmpView.cmp-full{top:0;z-index:101;}
 body.cmp-on{overflow:hidden;}
 .cmp-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 12px;
   background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid rgba(60,60,67,.22);}
@@ -1227,6 +1229,10 @@ body.cmp-on{overflow:hidden;}
 .cmp-body.v-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
 .cmp-body.v-detail,.cmp-body.v-strat{grid-template-columns:minmax(0,1fr);}
 .cmp-body.v-detail .cmp-right,.cmp-body.v-strat .cmp-left{display:none;}
+.cmp-body.compact .stock-trades{display:none;}
+.cmp-body.compact .cmp-left{padding:10px 12px;}
+.cmp-body.compact .cmp-dhead,.cmp-body.compact .stock-dtools{margin-bottom:6px;}
+.cmp-body.compact [id^="stockChartStats_"]{display:none;}   /* 나란히 발췌(접힘·낮은 화면): 매매 이력 표 빼고 차트까지만 — 매수▲·매도▼는 차트에 남는다 */
 .cmp-pane{position:relative;min-width:0;min-height:0;background:var(--color-card);border-radius:var(--radius);
   border:.5px solid rgba(60,60,67,.12);box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden;}
 .cmp-left{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;}
@@ -1267,7 +1273,10 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
   .stock-dtools :is(.btn-return,.cmp-open-btn){justify-content:center;min-height:34px;margin:0;}
   .stock-dtools > .period-tabs{grid-column:1/-1;}
   .cmp-bar{gap:6px;padding:7px 10px;}
-  .cmp-seg .seg-split,.cmp-title span{display:none;}
+  .cmp-title span{display:none;}
+  /* 접힘 나란히 = 위아래: 위 42% 종목 차트 발췌, 아래 58% 매매전략 — 사이는 헤어라인(2026-12-25 사용자 요청) */
+  .cmp-body.v-split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42fr) minmax(0,58fr);}
+  .cmp-body.v-split .cmp-left{border-bottom:.5px solid rgba(60,60,67,.22);}
   .cmp-back{padding:0 8px;}
   .cmp-back .lbl{display:none;}
   .cmp-seg button{padding:5px 10px;}
@@ -4708,10 +4717,12 @@ function stockDetailPanelHtml(a, SL, inCmp){
   // 세부 정보 닫기: 돌아가기 버튼 바로 오른쪽, 같은 크기·글자(회색 틴트) — 돌아가기와 같은 CSS 규칙으로 한쪽 줄에만 보인다
   const closeBtn = `<button class="btn btn-return btn-close-detail" style="flex-shrink:0;" onclick="closeStockDetail();renderTable();">✕ 세부 정보 닫기</button>`;
   // 종목 이름은 비교 화면 바(또는 표의 종목 행)에 이미 있으므로 여기서는 다시 쓰지 않는다
+  // 나란히 발췌(SL.compact, 접힘·낮은 화면): 좁은 칸이라 겹치는 것은 뺀다 — 현재가(차트 머리에 큰 글자로 있음),
+  // 매수▲·매도▼ 범례(위 [매수|매도]와 같은 글자, 차트 표시는 눌러 보면 나옴), 지표 줄(전략 칸에 RSI·MFI가 있음, CSS)
   const head = inCmp
     ? `<div class="cmp-dhead">
-        <div class="cmp-dsum"><span>현재가 <b>${unitPriceStr(a.currentPrice||0, a.currency)}</b></span><span>평단 <b>${unitPriceStr(a.avgPrice||0, a.currency)}</b></span>${rt==null?'':`<span>수익률 <b style="color:${rt>=0?'var(--color-up)':'var(--color-down)'}">${fmtPct(rt)}</b></span>`}${divSplit}</div></div>
-       <div class="stock-dtools"><div style="font-size:12px;font-weight:700;">${legend}</div>${tabs}</div>`
+        <div class="cmp-dsum">${SL.compact ? '' : `<span>현재가 <b>${unitPriceStr(a.currentPrice||0, a.currency)}</b></span>`}<span>평단 <b>${unitPriceStr(a.avgPrice||0, a.currency)}</b></span>${rt==null?'':`<span>수익률 <b style="color:${rt>=0?'var(--color-up)':'var(--color-down)'}">${fmtPct(rt)}</b></span>`}${divSplit}</div></div>
+       <div class="stock-dtools">${SL.compact ? '' : `<div style="font-size:12px;font-weight:700;">${legend}</div>`}${tabs}</div>`
     : `<div class="stock-dhead" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
             <div style="font-size:12px;font-weight:700;">가격 추이 ${legend}</div>
             <div style="display:flex;gap:8px;flex-shrink:0;">${retBtn}${closeBtn}</div>
@@ -10824,12 +10835,14 @@ window.addEventListener('orientationchange',()=>{
    종목 상세 ⇄ 매매전략 비교
    - 어디서 시작해도 같은 비교 화면: 종목 상세의 "매매전략 비교" 버튼, 또는 매매전략 크게 보기의 "내 보유 상세 나란히"
      (→ ../portfolio/#cmp=SYMB&mode=sell 로 들어와 cmpFromHash가 연다).
-   - 보기: 펼침·90도 [상세|나란히|전략](마지막 선택 기억), 접힘 [상세|전략]. 매수/매도는 kis-mode(매매전략 화면과 공유).
+   - 보기: [상세|나란히|전략](마지막 선택 기억). 나란히는 펼침·90도 = 좌우, 접힘 = 위(차트 발췌)·아래(전략), 낮은 화면(돌린 접힘) = 좌우 발췌. 매수/매도는 kis-mode(매매전략 화면과 공유).
    - 오른쪽 iframe은 처음 한 번만 만들고, 종목·모드는 postMessage로 바꾼다. 뒤로가기는 비교 화면만 닫는다(pushState).
    - 단축키: 1 상세 · 2 나란히 · 3 전략 · S 상세↔전략(닫혀 있으면 열기) · B 매수 · D 매도 · Esc 닫기
 ════════════════════════════════════════ */
 const cmpFolded = ()=> window.innerWidth <= 480;
-function cmpEffView(){ if(!cmpFolded()) return cmp.pref; return cmp.pref==='split' ? cmp.focus : cmp.pref; }
+// 나란히를 좁은 칸에 담을 때(접힘 = 위아래, 낮은 화면 = 옆): 종목 상세는 매매 이력 표를 빼고 보유 요약·기간 탭·가격 차트·지표 줄만 발췌
+const cmpCompact = ()=> cmpFolded() || window.innerHeight <= 520;
+function cmpEffView(){ return cmp.pref; }
 
 // 포트폴리오 종목 → 매매전략 종목. 규칙은 전략 저장소 한 곳(signal_bot/proxies.py)이 scores.json의 "proxies"로 내보내고,
 // 이 화면과 매매전략 화면(resolveHolding)이 같은 목록을 읽는다.
@@ -10918,7 +10931,7 @@ async function cmpOpen(id){
   document.getElementById('cmpView').classList.add('open');
   document.body.classList.add('cmp-on');
   document.getElementById('cmpBack').hidden = !cmp.fromSignals;
-  if(!wasOpen){ try{ history.pushState({pfCmp:1}, ''); }catch(e){} cmp.pref = 'split'; cmp.focus = 'strat'; }   // 이전 보기와 무관하게 나란히(접힘은 split이 없어 전략)
+  if(!wasOpen){ try{ history.pushState({pfCmp:1}, ''); }catch(e){} cmp.pref = 'split'; cmp.focus = 'strat'; }   // 이전 보기와 무관하게 나란히(접힘은 위아래)
   renderTable();                    // 표의 상세 행을 거둬 id 중복을 없앤다
   cmpApplyView(false);
   cmpRenderLeft();
@@ -10934,11 +10947,12 @@ function cmpLayout(a){
   const el = document.getElementById('cmpLeft');
   const A = el && el.clientHeight > 200 ? el.clientHeight - 28 : window.innerHeight - 140;
   const head = el && el.clientWidth < 400 ? 80 : 58;   // 보유 요약 + 범례·기간 탭(좁으면 두 줄)
-  const FIXED = head + 22 + 12;                        // + 지표 줄 + 표 위 여백
+  const compact = cmpEffView()==='split' && cmpCompact();   // 발췌: 매매 이력 표 없음 → 남는 높이 전부 차트
+  const FIXED = head + 22 + (compact ? 0 : 12);        // + 지표 줄 + 표 위 여백
   const n = a ? loadTradeLog().filter(r=>(r.type==='buy'||r.type==='sell') && tradeMatchesAsset(r, a)).length : 3;
-  const tradeNeed = 34 + Math.min(6, Math.max(1, n)) * 31;
-  const chartH = Math.max(180, Math.min(560, A - FIXED - tradeNeed));
-  return {chartH:Math.round(chartH), tradeH:Math.round(Math.max(96, A - FIXED - chartH))};
+  const tradeNeed = compact ? 0 : 34 + Math.min(6, Math.max(1, n)) * 31;
+  const chartH = Math.max(compact ? 120 : 180, Math.min(560, A - FIXED - tradeNeed));
+  return {chartH:Math.round(chartH), tradeH:Math.round(Math.max(96, A - FIXED - chartH)), compact};
 }
 function cmpRenderLeft(){
   const a = assets.find(x=>x.id===cmp.id), el = document.getElementById('cmpLeft');
@@ -10952,11 +10966,18 @@ function cmpRenderLeft(){
   Promise.resolve(drawn).then(()=>{
     const cv = document.getElementById("stockChart_"+a.id); if(!cv || !cmp.open || cmp.id!==a.id) return;
     const over = el.scrollHeight - el.clientHeight, h = parseInt(cv.dataset.h,10);
-    if(over > 0 && h > 180){ cv.dataset.h = Math.max(180, h - over); loadAndDrawStockChart(a.id); }
+    const minH = cmpMinChartH();
+    if(over > 0 && h > minH){ cv.dataset.h = Math.max(minH, h - over); loadAndDrawStockChart(a.id); }
+    else if(over <= 0){   // 지표 줄이 채워진 뒤 남는 높이가 있으면 차트를 그만큼 키운다(cv.height를 건드리면 그림이 지워지므로 data-h만 바꿔 다시 그림)
+      const last = el.lastElementChild, padB = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      const free = Math.floor(el.clientHeight - (last.getBoundingClientRect().bottom - el.getBoundingClientRect().top + el.scrollTop + padB));
+      if(free > 2 && h < 560){ cv.dataset.h = Math.min(560, h + free); loadAndDrawStockChart(a.id); }
+    }
   });
 }
 // 추정 대신 실측으로 왼쪽 칸을 꼭 맞춘다: 매매 이력은 실제 행 수(최대 6행)만큼, 남는 높이는 전부 차트(180~560px).
 // 차트가 최소 높이라 넘치면 매매 이력 칸을 줄여(표 안 스크롤) 칸 자체에는 세로 스크롤이 생기지 않게 한다.
+const cmpMinChartH = ()=> cmpEffView()==='split' && cmpCompact() ? 120 : 180;   // 발췌 칸은 차트를 120px까지 줄여 칸 안 스크롤을 만들지 않는다
 function cmpFitLeft(id){
   const el = document.getElementById('cmpLeft'), cv = document.getElementById('stockChart_'+id);
   const tw = el && el.querySelector('.stock-trades');
@@ -10966,8 +10987,11 @@ function cmpFitLeft(id){
   const rowH = rows[0] ? rows[0].getBoundingClientRect().height : 30;
   const tradeH = Math.ceil(tw.querySelector('thead').getBoundingClientRect().height + rowH * Math.min(6, Math.max(1, rows.length)));
   tw.style.maxHeight = tradeH + 'px';
-  const other = el.scrollHeight - cv.getBoundingClientRect().height;
-  const h = Math.round(Math.max(180, Math.min(560, el.clientHeight - other)));
+  // 내용 높이는 마지막 자식의 아래 끝으로 잰다(scrollHeight는 칸보다 작아지지 않아 남는 높이를 못 본다 → 차트가 커지지 못함)
+  const last = el.lastElementChild, padB = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+  const content = last ? last.getBoundingClientRect().bottom - el.getBoundingClientRect().top + el.scrollTop + padB : el.scrollHeight;
+  const other = content - cv.getBoundingClientRect().height;
+  const h = Math.round(Math.max(cmpMinChartH(), Math.min(560, el.clientHeight - other)));
   cv.dataset.h = h; cv.height = h; cv.style.height = h + 'px';
   const over = el.scrollHeight - el.clientHeight;
   if(over > 0) tw.style.maxHeight = Math.max(96, tradeH - over) + 'px';
@@ -11000,6 +11024,7 @@ window.addEventListener('message', e=>{
   const d = e.data;
   if(d.type==='kis:ready' || d.type==='kis:shown'){
     cmp.ready = true; cmp.frameSymb = d.symb || null; cmp.frameMode = d.mode || null;
+    cmpPostCompact();
     if(!cmp.open || !cmp.symb) return;
     if(cmp.frameSymb !== cmp.symb) cmpPost({type:'kis:open', symb:cmp.symb, mode:cmp.mode});
     else { if(cmp.frameMode !== cmp.mode) cmpPost({type:'kis:mode', mode:cmp.mode}); cmpMsg(null); }
@@ -11007,26 +11032,30 @@ window.addEventListener('message', e=>{
 });
 
 function cmpSetView(v){
-  if(cmpFolded()){ if(v==='split') return; cmp.focus = v; if(cmp.pref!=='split') cmp.pref = v; }
-  else { cmp.pref = v; if(v!=='split') cmp.focus = v; }
+  cmp.pref = v; if(v!=='split') cmp.focus = v;
   cmpApplyView(true);
 }
-let _cmpLastView = null, _cmpLastW = 0;
+let _cmpLastView = null, _cmpLastW = 0, _cmpLastCompact = null;
 function cmpApplyView(redraw){
   const v = cmpEffView();
-  document.getElementById('cmpBody').className = 'cmp-body v-'+v;
+  const compact = v==='split' && cmpCompact();
+  document.getElementById('cmpView').classList.toggle('cmp-full', cmpCompact());
+  document.getElementById('cmpBody').className = 'cmp-body v-'+v + (compact ? ' compact' : '');
   document.querySelectorAll('#cmpViewSeg button').forEach(b=>b.classList.toggle('active', b.dataset.v===v));
   document.querySelectorAll('#cmpModeSeg button').forEach(b=>b.classList.toggle('active', b.dataset.m===cmp.mode));
   const left = document.getElementById('cmpLeft');
   // 왼쪽 칸 폭이 바뀌었거나(나란히↔상세, 접힘↔펼침) 숨어 있다 보이게 되면 차트를 새 폭으로 다시 그린다
-  if(redraw && v!=='strat' && (left.dataset.stale==='1' || v!==_cmpLastView || Math.abs(window.innerWidth-_cmpLastW) > 6)) requestAnimationFrame(cmpRenderLeft);
-  _cmpLastView = v; _cmpLastW = window.innerWidth;
+  if(redraw && v!=='strat' && (left.dataset.stale==='1' || v!==_cmpLastView || compact!==_cmpLastCompact || Math.abs(window.innerWidth-_cmpLastW) > 6)) requestAnimationFrame(cmpRenderLeft);
+  _cmpLastView = v; _cmpLastW = window.innerWidth; _cmpLastCompact = compact;
+  cmpPostCompact();
 }
+// 전략 칸(iframe)도 나란히 발췌일 때 겹치는 것(이름·가격·회사 소개)을 뺀다 — 대응 종목으로 비교할 때는 티커는 남긴다
+function cmpPostCompact(){ if(cmp.ready) cmpPost({type:'kis:compact', on: cmpEffView()==='split' && cmpCompact(), via: !!cmp.via}); }
 function cmpSetMode(m){
   cmp.mode = m;
   try{ localStorage.setItem('kis-mode', m); }catch(e){}
   if(cmp.ready && cmp.symb) cmpPost({type:'kis:mode', mode:m});
-  if(cmpEffView()==='detail'){ cmpSetView(cmpFolded() ? 'strat' : 'split'); return; }   // 상세만 보던 중이면 전략이 보이게
+  if(cmpEffView()==='detail'){ cmpSetView('split'); return; }   // 상세만 보던 중이면 전략이 보이게
   cmpApplyView(false);
 }
 function cmpClose(){
@@ -11049,7 +11078,7 @@ function cmpKey(k){
   }
   switch(k){
     case '1': cmpSetView('detail'); break;
-    case '2': if(cmpFolded()) return false; cmpSetView('split'); break;
+    case '2': cmpSetView('split'); break;
     case '3': cmpSetView('strat'); break;
     case 's': case 'S': cmpSetView(cmpEffView()==='strat' ? 'detail' : 'strat'); break;
     case 'b': case 'B': cmpSetMode('buy'); break;
