@@ -257,7 +257,8 @@ const measureSignalRow = async page => {
   await page.evaluate(() => closeFullscreen());
   return out;
 };
-const missingActions = (wide, fold) => wide.map(x => FOLD_ALIAS[x] || x).filter(x => !fold.includes(x));
+const FOLD_TEXT = new Set(['그래프 읽는 법']);   // 접힘은 같은 설명을 버튼(ⓘ)이 아니라 글로 늘 보여 준다(원금 vs 자산가치 아래 안내 줄)
+const missingActions = (wide, fold) => wide.map(x => FOLD_ALIAS[x] || x).filter(x => !fold.includes(x) && !FOLD_TEXT.has(x));
 
 const judgeFit = (m, isLong) => {
   const f = [];

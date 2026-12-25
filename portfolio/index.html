@@ -160,10 +160,6 @@ body{background:var(--color-section-bg);color:var(--color-text);font-size:14px;l
 /* ── 글로벌시장: 보유종목 시장별 트리맵 2x2 ── */
 /* 자산군 분포(비중현황 > 트리맵): 투자시장·자산유형 2열, 아래 세부 종목 트리맵 — 좁은 화면은 1열 */
 .dist-top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.type-chips{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:0 0 10px;}
-.type-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--color-text);white-space:nowrap;}
-.type-chip i{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
-.type-chip b{font-weight:800;color:var(--color-secondary);}
 /* 세부 종목도 투자시장·자산유형과 같은 옅은 회색 칸(.dist-cell) */
 .dist-detail{margin-top:10px;}
 .dist-info{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:34px;margin-top:8px;padding:6px 10px;background:var(--color-section-bg);border-radius:var(--radius-sm);font-size:12px;}
@@ -567,12 +563,25 @@ tr[style*="background:#f0fff4"] td:first-child{background:#f0fff4!important;}
 @media(min-width:700px){ .tx-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;} }
 .tx-p{margin:0;}
 .tx-ov{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
-@media(min-width:700px){ .tx-ov{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;} .tx-sums .tx-sum:first-child{border-top:0;} }
+/* 펼침: 왼쪽 세 줄과 오른쪽 할 일이 같은 높이를 나눠 쓴다(상한 480 — 줄이 휑해지지 않게). 막대 = 공제·기준 대비 얼마나 찼는지 */
+.tx-g{display:none;}
+@media(min-width:700px){
+  .card:has(> #taxOverview){display:flex;flex-direction:column;}
+  #taxOverview{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .tx-ov{flex:1 1 auto;max-height:480px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;}
+  .tx-ov > div{min-height:0;display:flex;flex-direction:column;}
+  .tx-ov :is(.tx-sums,.tx-todos){flex:1 1 auto;display:grid;grid-auto-rows:minmax(min-content,1fr);}
+  .tx-ov .tx-sum{align-content:center;row-gap:10px;}
+  .tx-ov .tx-sl b{font-size:15px;} .tx-ov .tx-sl small{font-size:12px;} .tx-ov .tx-sr b{font-size:15px;}
+  .tx-ov .tx-g{display:block;grid-column:1/-1;height:6px;border-radius:3px;background:var(--color-section-bg);overflow:hidden;}
+  .tx-ov .tx-g b{display:block;height:100%;border-radius:3px;background:var(--color-accent);} .tx-ov .tx-g.over b{background:#ff3b30;}
+}
 .tx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 0;border-top:.5px solid var(--color-border);font-size:13px;}
 .tx-row .l{min-width:0;display:flex;flex-direction:column;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;} .tx-row .l small{font-size:11px;color:var(--color-tertiary);}
 .tx-row .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;} .tx-row.dim .v{font-weight:500;color:var(--color-tertiary);}
 .tx-in .fm-input{width:112px;}
 #capGainsTax .tx-cols .tbl-wrap{margin:0;}
+.tx-p table th:first-child{background:transparent;}   /* 회색 카드 안 표: 첫 열 머리글만 흰색으로 뜨던 것 */
 @media(max-width:599px){ .tax-bar{flex-wrap:wrap;} .tax-bar .tax-end{margin-left:0;width:100%;justify-content:space-between;} .cgt-flow .cgt-op{display:none;} .cgt-flow .cgt-t{flex:1 1 30%;} }
 .tx-seg{width:auto;} .tax-end .fm-seg{width:auto;flex:0 0 auto;} .tax-end .fm-seg button{flex:0 0 auto;padding:5px 11px;font-size:12px;}
 /* 배당금관리: 12칸 월 그리드 + 선택한 달·종목의 항목 목록 — 카드는 내용 높이만(월 칸 ≈ 46px) */
@@ -682,102 +691,71 @@ tr.dv-flash > td{animation:dvflash 1.5s ease-out;}
 .dv-flash{animation:dvflash 1.5s ease-out;}
 @keyframes dvflash{0%,55%{background:rgba(0,122,255,.14);}100%{background:transparent;}}
 
-/* ── 비중 ── */
-.biased-wrap{display:flex;gap:0;align-items:flex-start;flex-wrap:wrap;}
-.donut-side{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
-.donut-canvas-wrap{position:relative;}
+/* ── 비중현황(도넛) ──
+   펼침(wide) = 왼쪽 그림(큰 도넛 + 작은 도넛 둘, 목록을 내려도 제자리) | 오른쪽 종목 목록. 접힘(narrow, 폭 <600) = 큰 도넛 → 목록 → 작은 도넛.
+   한 정보 한 번: '총 자산'은 큰 도넛 한 곳, 작은 도넛 가운데에는 제 이름, 종목 목록은 한 벌([유형별 | 비중순]으로 바꿔 본다) */
+.donut-canvas-wrap{position:relative;flex:none;}
 .donut-canvas-wrap canvas{display:block;}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;pointer-events:none;}
 .donut-center .dc-lbl{font-size:11px;color:var(--color-tertiary);}
 .donut-center .dc-val{font-size:15px;font-weight:800;letter-spacing:-.03em;}
-.donut-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin-top:12px;max-width:320px;}
-/* 비중현황: 2열 그리드(윗줄 투자시장·계좌유형 / 아랫줄 자산유형·종목 비중). minmax(0,1fr)+min-width:0으로 가로 스크롤 방지 */
+.donut-center .dc-name{font-size:12.5px;font-weight:700;color:var(--color-secondary);}
 .alloc-card{position:relative;padding-top:5.5px;}  /* 카드 테두리(.5px) 포함 토글 위 여백 = 토글 아래 여백(6px) */
 .alloc-view-tabs{width:fit-content;margin:0 0 6px auto;}  /* 카드 맨 위 우측 정렬 한 줄 — 흐름 안이라 아래 콘텐츠와 겹치지 않음(트리맵 높이는 computeAllocTmHeights가 실측으로 흡수) */
-.alloc-grid{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:14px 20px;align-items:start;}
-.alloc-left{min-width:0;display:flex;flex-direction:column;gap:14px;}
-.alloc-right{min-width:0;display:flex;flex-direction:column;}
-.alloc-bar-cell{grid-column:1/-1;}
-.alloc-cell{min-width:0;display:flex;flex-direction:column;align-items:center;}
+.alloc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 24px;align-items:start;}
+.alloc-main{display:contents;}
+.alloc-big{min-width:0;display:flex;flex-direction:column;align-items:center;}
+.alloc-list{order:1;min-width:0;margin-top:-2px;display:flex;flex-direction:column;gap:12px;}
+.alloc-left{order:2;min-width:0;display:flex;flex-direction:column;gap:14px;}
+.alloc-cell{min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;}
 .alloc-title{font-size:13px;font-weight:600;color:var(--color-tertiary);text-align:center;
   text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px;}
-.alloc-donut-row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;}
-.alloc-legend{display:flex;flex-direction:column;gap:0;justify-content:center;min-width:0;flex:1 1 104px;max-width:200px;}
-.lg-row{display:flex;align-items:center;gap:5px;height:20px;border-bottom:1px solid var(--color-section-bg);}
+.alloc-legend{display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 104px;}
+.alloc-detail-legend{flex:none;}
+.lg-row{display:flex;align-items:center;gap:7px;height:26px;border-bottom:1px solid var(--color-section-bg);}
 .lg-bar{width:3px;height:14px;border-radius:2px;flex-shrink:0;}
-.lg-name{flex:1;min-width:0;font-size:10px;font-weight:700;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.lg-pct{font-size:10px;font-weight:800;min-width:34px;text-align:right;flex-shrink:0;}
-.lg-amt{font-size:9px;color:var(--color-tertiary);min-width:36px;text-align:right;flex-shrink:0;}
-.lg-child{padding-left:9px;}
+.lg-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lg-pct{font-size:12.5px;font-weight:800;min-width:42px;text-align:right;flex-shrink:0;}
+.lg-amt{font-size:11.5px;color:var(--color-tertiary);min-width:52px;text-align:right;flex-shrink:0;}
+.alloc-grid[data-mode="narrow"] .alloc-left .lg-amt{display:none;}
+.lg-head{height:32px;margin-top:6px;border-bottom:1px solid var(--color-border);}
+.lg-head :is(.lg-name,.lg-pct){font-size:13px;}
+.lg-child{height:28px;padding-left:9px;}
 .lg-child .lg-name{font-weight:600;}
-.lg-more{font-size:9px;color:var(--color-tertiary);height:16px;line-height:16px;}
-.alloc-detail-cell{width:100%;}
-.alloc-detail-row{flex-direction:column;gap:6px;width:100%;}
-.alloc-detail-cell .type-chips{width:100%;}
-.alloc-detail-cell .type-chips,.alloc-sort-tabs,.dc-name{display:none;}   /* 유형 칩: 아래 목록의 그룹 이름·비율과 같은 내용(중복)이라 모든 폭에서 숨김 */
-.alloc-detail-legend{width:100%;max-width:460px;flex:none;}
-.alloc-detail-legend .lg-head{height:24px;margin-top:6px;border-bottom:1px solid var(--color-border);}
-.alloc-detail-legend .lg-head .lg-name{font-size:12px;}
-.alloc-detail-legend .lg-head .lg-pct{font-size:12px;}
-.alloc-detail-legend .lg-child .lg-name{font-size:11.5px;}
-.alloc-detail-legend .lg-child .lg-pct{font-size:11px;}
-.alloc-detail-legend .lg-amt{font-size:10px;min-width:44px;}
-/* 좁은 화면(접힘·반분할, JS가 폭<600px일 때 data-mode=narrow 지정): 범례는 도넛 아래, 막대는 금액 숨김 */
-.alloc-grid[data-mode="narrow"]{grid-template-columns:minmax(0,1fr);}
-.alloc-grid[data-mode="narrow"] .alloc-right{order:-1;}   /* 접힘: 세부 종목 도넛을 맨 위로, 나머지는 원래 순서 */
-.alloc-grid[data-mode="narrow"] .alloc-donut-row{flex-wrap:nowrap;width:100%;}
-.alloc-grid[data-mode="narrow"] .alloc-legend{max-width:none;}
-/* 접힘: '총 자산'은 큰 도넛 한 곳만 — 작은 도넛은 가운데에 제 이름을 두고 위 제목 줄을 없앤다.
-   두 벌이던 종목 목록(유형별 범례·비중 막대)은 큰 도넛 아래 한 자리에서 [유형별 | 비중순]으로 바꿔 본다(막대는 renderDonuts가 이 칸으로 옮긴다) */
-.alloc-grid[data-mode="narrow"] .alloc-left :is(.alloc-title,.dc-lbl,.dc-val){display:none;}
-.alloc-grid[data-mode="narrow"] .dc-name{display:block;font-size:12.5px;font-weight:700;color:var(--color-secondary);}
-.alloc-grid[data-mode="narrow"] .alloc-bar-cell{display:none;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-row{gap:12px;}
-.alloc-grid[data-mode="narrow"] .alloc-sort-tabs{display:flex;width:100%;box-sizing:border-box;flex-wrap:nowrap;}
+.alloc-list[data-list="weight"] .alloc-detail-legend,.alloc-list:not([data-list="weight"]) .alloc-bars{display:none;}
+.alloc-sort-tabs{display:flex;box-sizing:border-box;flex-wrap:nowrap;}
 .alloc-grid[data-mode="narrow"] .alloc-sort-tabs button{flex:1 1 0;padding:6px 0;font-size:12.5px;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-row[data-list="weight"] .alloc-detail-legend,
-.alloc-grid[data-mode="narrow"] .alloc-detail-row:not([data-list="weight"]) .alloc-bars{display:none;}
-.alloc-grid[data-mode="narrow"] .alloc-bars{width:100%;}
-.alloc-grid[data-mode="narrow"] .lg-row{height:26px;gap:7px;} .alloc-grid[data-mode="narrow"] .lg-name{font-size:12.5px;} .alloc-grid[data-mode="narrow"] .lg-pct{font-size:12.5px;min-width:42px;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-legend{max-width:none;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-head{height:32px;} .alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-head :is(.lg-name,.lg-pct){font-size:13px;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-child{height:28px;} .alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-child :is(.lg-name,.lg-pct){font-size:12.5px;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-amt{font-size:11.5px;min-width:52px;}
-.alloc-grid[data-mode="wide"] .alloc-detail-row{flex-direction:row;align-items:flex-start;flex-wrap:nowrap;}
-.alloc-grid[data-mode="wide"] .alloc-detail-legend{flex:1 1 170px;width:auto;max-width:none;}
-/* 펼침·펼침+90도: 작은 도넛 범례는 이름이 잘리지 않게 금액을 숨긴다(금액은 가운데 총자산·종목 비중 막대에 있음). 세부 종목 범례는 접힘과 같이 금액까지 */
-.alloc-grid[data-mode="wide"] .alloc-legend .lg-amt{display:none;}
-.alloc-grid[data-mode="wide"] .alloc-detail-legend .lg-amt{display:block;}
-/* 작은 도넛 범례: 이름 칸을 세 범례 중 가장 긴 이름 폭(renderDonuts가 잰 값)으로 통일 — 점유율이 이름 바로 뒤에 오고 % 열이 세 범례에서 세로로 맞는다 */
-.alloc-grid[data-mode="wide"] .alloc-left .lg-name{flex:0 0 var(--lg-name-w,65px);}
-.alloc-grid[data-mode="wide"] .alloc-left .lg-pct{min-width:32px;}
-/* 왼쪽 작은 도넛 줄은 열 폭 전체를 쓰고(내용 폭으로 줄어들면 범례가 도넛 아래로 내려간다) 범례가 남는 폭을 채운다 */
-.alloc-grid[data-mode="wide"] .alloc-left .alloc-donut-row{width:100%;flex-wrap:nowrap;justify-content:flex-start;}
-.alloc-grid[data-mode="wide"] .alloc-left .alloc-donut-row .donut-canvas-wrap{flex:none;}
-.alloc-grid[data-mode="wide"] .alloc-left .alloc-legend{flex:1 1 0;min-width:0;max-width:none;}
-.alloc-grid[data-mode="narrow"] .lg-amt{display:none;}
-.alloc-grid[data-mode="narrow"] .alloc-detail-legend .lg-amt{display:block;}
-.alloc-bar-cell{align-items:stretch;}
-.alloc-bars .bar-row{margin-bottom:5px;gap:6px;}
-.alloc-bars .bar-label{width:172px;font-size:11px;line-height:1.25;white-space:nowrap;overflow:visible;text-overflow:clip;
-  display:block;}
-.alloc-bars .bar-track{height:14px;}
-.alloc-bars .bar-pct{width:100px;font-size:11px;}
-/* 접힘 비중순: 이름 | 막대 | 비중 | 금액 — 유형별 목록과 같은 글자·행 높이 */
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-row{margin:0;height:28px;gap:8px;border-bottom:1px solid var(--color-section-bg);}
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-label{width:96px;font-size:12.5px;text-align:left;overflow:hidden;text-overflow:ellipsis;}
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-track{height:8px;min-width:24px;}
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-pct{width:auto;display:flex;font-size:12.5px;}
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-pct span:nth-child(1){min-width:42px;text-align:right;}
-.alloc-grid[data-mode="narrow"] .alloc-bars .bar-pct span:nth-child(2){min-width:52px;text-align:right;font-size:11.5px!important;margin-left:0!important;font-weight:400;}
-.bar-side{flex:1;min-width:260px;}
-.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
-.bar-label{width:120px;font-size:12px;font-weight:600;text-align:right;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;}
-.bar-track{flex:1;background:var(--color-section-bg);border-radius:4px;height:22px;overflow:hidden;}
+/* 비중순: 이름 | 막대(도넛과 같은 자산유형 색) | 비중 | 금액 — 유형별 목록과 같은 글자·행 높이 */
+.bar-row{display:flex;align-items:center;gap:8px;height:28px;border-bottom:1px solid var(--color-section-bg);}
+.bar-label{width:96px;font-size:12.5px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;}
+.bar-track{flex:1;min-width:24px;height:8px;background:var(--color-section-bg);border-radius:4px;overflow:hidden;}
 .bar-fill{height:100%;border-radius:4px;transition:width .4s;}
-.bar-pct{font-size:12px;font-weight:700;white-space:nowrap;width:110px;flex-shrink:0;}
+.bar-pct{display:flex;font-size:12.5px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.bar-pct span{min-width:42px;text-align:right;}
+.bar-pct span + span{min-width:52px;font-size:11.5px;font-weight:400;color:var(--color-tertiary);}
+/* 펼침: 칸 높이(--h)·목록 폭(--list-w)·행 높이(--lr-t/--lr-w)는 fitAllocDonutLayout()이 화면에 맞춰 잰다 */
+.alloc-grid[data-mode="wide"]{grid-template-columns:minmax(0,1fr) var(--list-w,280px);}
+.alloc-card:has(.alloc-grid[data-mode="wide"]):not([data-view="treemap"]) .alloc-view-tabs{position:absolute;top:5.5px;right:16px;margin:0;z-index:1;}   /* 목록 머리의 [유형별 | 비중순]과 한 줄 */
+.alloc-grid[data-mode="wide"] .alloc-main{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:var(--h);position:sticky;top:0;}
+.alloc-grid[data-mode="wide"] :is(.alloc-title,.alloc-same){display:none;}   /* 자산유형 작은 도넛 = 큰 도넛 안쪽 고리 = 목록의 묶음 이름(같은 정보) */
+.alloc-grid[data-mode="wide"] .alloc-left{align-items:center;gap:12px;}
+.alloc-grid[data-mode="wide"] .dc-name{font-size:11px;}
+.alloc-grid[data-mode="wide"][data-small="side"] .alloc-left{flex-direction:row;justify-content:space-evenly;width:100%;}
+.alloc-grid[data-mode="wide"] .alloc-legend{flex:none;}
+.alloc-grid[data-mode="wide"] .alloc-left :is(.lg-row){height:20px;gap:5px;}
+.alloc-grid[data-mode="wide"] .alloc-left .lg-name{flex:0 0 var(--lg-name-w,65px);font-size:var(--lg-fs,12px);}   /* 두 범례의 이름 칸을 가장 긴 이름 폭으로 통일 — % 열이 세로로 맞는다 */
+.alloc-grid[data-mode="wide"] .alloc-left .lg-pct{min-width:38px;font-size:var(--lg-fs,12px);}
+.alloc-grid[data-mode="wide"] .alloc-left .lg-amt{font-size:11px;}
+.alloc-grid[data-mode="wide"][data-small="side"] .alloc-left .lg-amt{display:none;}
+.alloc-grid[data-mode="wide"] .alloc-list{margin-top:0;gap:8px;}
+.alloc-grid[data-mode="wide"] .alloc-sort-tabs{width:fit-content;}
+.alloc-grid[data-mode="wide"] .lg-child{height:var(--lr-t,24px);}
+.alloc-grid[data-mode="wide"] .lg-head{height:calc(var(--lr-t,24px) + 4px);margin-top:4px;}
+.alloc-grid[data-mode="wide"] .lg-head:first-child{margin-top:0;}
+.alloc-grid[data-mode="wide"] .bar-row{height:var(--lr-w,24px);}
+.alloc-grid[data-mode="wide"] :is(.lg-child .lg-name,.lg-child .lg-pct,.bar-label,.bar-pct){font-size:12px;}
+.alloc-grid[data-mode="wide"] :is(.alloc-list .lg-amt,.bar-pct span + span){font-size:11px;min-width:46px;}
 
 /* ── 세로 막대 그래프(연도별/월별 등 기간 비교 — 가로축 기간, 세로축 금액) ──
    막대 행과 X축 라벨 행을 하나의 스크롤 컨테이너로 묶어야, 열 개수가 많아 가로
@@ -921,6 +899,12 @@ table.eq-measure > colgroup > col, table.eq-measure > thead > tr > th, table.eq-
    (넓은 화면), 좁은 화면에서는 패널이 아래로 자동으로 쌓임 — 정보가
    그림 위에 겹치는 플로팅 툴팁 대신 항상 빈 공간에 고정 표시됨 */
 .pv-chart-body{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+.pv-lg{display:none;}
+@media(min-width:700px){
+  .pv-lg{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:11.5px;color:var(--color-secondary);white-space:nowrap;}
+  .pv-lg span{display:inline-flex;align-items:center;gap:5px;} .pv-lg i{width:7px;height:7px;border-radius:50%;}
+  .subpage[data-sub="monthly_chart"] .notice{display:none;} .pv-canvas-wrap canvas{display:block;}
+}
 .pv-canvas-wrap{position:relative;width:calc(100% - 28px);align-self:center;min-width:0;margin-top:0;}
 .pv-detail{order:-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px;background:var(--color-section-bg);
   border:1px solid var(--color-border);border-radius:10px;padding:8px 12px;min-height:36px;}
@@ -1196,8 +1180,6 @@ table.eq-measure > colgroup > col, table.eq-measure > thead > tr > th, table.eq-
   .summary-grid{grid-template-columns:repeat(2,1fr);}
   .col-hide{display:none;}
   .fold-hide{display:none;}
-  .biased-wrap{flex-direction:column;}
-  .bar-side{min-width:unset;width:100%;}
   .index-grid{grid-template-columns:1fr;}
   table{font-size:10px;}
   th,td{padding:6px 3px;}
@@ -1239,7 +1221,6 @@ table.eq-measure > colgroup > col, table.eq-measure > thead > tr > th, table.eq-
   .ibtn{position:relative;} .ibtn::after{content:'';position:absolute;inset:-9px;}   /* ⓘ는 그림은 그대로, 누르는 범위만 32px로 */
   .div-cal-month{font-size:11px;}
   .card .tbl-wrap.tbl-cap.eqn table.table-auto td span[style*="font-size:10px"]{font-size:11px!important;}
-  .tx-p table th:first-child{background:transparent;}   /* 회색 카드 안 표: 첫 열 머리글만 흰색으로 뜨던 것 */
 }
 /* ── 종목 상세 ⇄ 매매전략 비교 화면(#cmpView) ──
    상단바(52px) 아래 전체를 덮는 시트. [상세|나란히|전략] — 나란히는 펼침·90도 좌우, 접힘 위아래(위 = 차트 발췌), 낮은 화면은 좌우 발췌.
@@ -1445,58 +1426,11 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
     <button onclick="setAllocView('treemap')">트리맵</button>
   </div>
   <div id="allocDonutView">
-  <!-- 배치: 왼쪽 세로 [투자시장/계좌유형/자산유형] · 오른쪽 [세부 종목 비중] · 아래 전폭 [종목 비중 막대] — 좁은 화면(<600px)은 1열 -->
   <div class="alloc-grid">
-    <div class="alloc-left">
-    <div class="alloc-cell">
-      <div class="alloc-title">투자시장</div>
-      <div class="alloc-donut-row">
-        <div class="donut-canvas-wrap">
-          <canvas id="marketDonut" width="200" height="200"></canvas>
-          <div class="donut-center">
-            <div class="dc-name">투자시장</div>
-            <div class="dc-lbl">총 자산</div>
-            <div class="dc-val" id="marketCenter">—</div>
-          </div>
-        </div>
-        <div id="marketLegend" class="alloc-legend"></div>
-      </div>
-    </div>
-    <div class="alloc-cell">
-      <div class="alloc-title">계좌유형</div>
-      <div class="alloc-donut-row">
-        <div class="donut-canvas-wrap">
-          <canvas id="acctTypeDonut" width="200" height="200"></canvas>
-          <div class="donut-center">
-            <div class="dc-name">계좌유형</div>
-            <div class="dc-lbl">총 자산</div>
-            <div class="dc-val" id="acctTypeCenter">—</div>
-          </div>
-        </div>
-        <div id="acctTypeLegend" class="alloc-legend"></div>
-      </div>
-    </div>
-    <div class="alloc-cell">
-      <div class="alloc-title">자산유형</div>
-      <div class="alloc-donut-row">
-        <div class="donut-canvas-wrap">
-          <canvas id="assetTypeDonut" width="200" height="200"></canvas>
-          <div class="donut-center">
-            <div class="dc-name">자산유형</div>
-            <div class="dc-lbl">총 자산</div>
-            <div class="dc-val" id="assetTypeCenter">—</div>
-          </div>
-        </div>
-        <div id="assetTypeLegend" class="alloc-legend"></div>
-      </div>
-    </div>
-    </div>
-    <div class="alloc-right">
-    <!-- 자산유형별 세부 종목 비중: 2중 링(안쪽=자산유형, 바깥=실제 종목) 대형 도넛 — 첫 화면(2×2) 아래 전체 폭 -->
-    <div class="alloc-cell alloc-detail-cell">
-      <div class="alloc-title"><span class="nt-l">자산유형별 세부 종목 비중</span><span class="nt-s">세부 종목 비중</span></div>
-      <div id="assetDetailChips" class="type-chips"></div>
-      <div class="alloc-donut-row alloc-detail-row">
+    <div class="alloc-main">
+      <!-- 2중 링: 안쪽 = 자산유형, 바깥 = 실제 종목 -->
+      <div class="alloc-big">
+        <div class="alloc-title">세부 종목 비중</div>
         <div class="donut-canvas-wrap">
           <canvas id="assetDetailDonut" width="260" height="260"></canvas>
           <div class="donut-center">
@@ -1504,13 +1438,34 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
             <div class="dc-val" id="assetDetailCenter">—</div>
           </div>
         </div>
-        <div class="period-tabs alloc-sort-tabs" id="allocSortTabs"><button type="button" class="active" onclick="setAllocSort('type')">유형별</button><button type="button" onclick="setAllocSort('weight')">비중순</button></div>
-        <div id="assetDetailLegend" class="alloc-legend alloc-detail-legend"></div>
+      </div>
+      <div class="alloc-left">
+      <div class="alloc-cell">
+        <div class="donut-canvas-wrap">
+          <canvas id="marketDonut" width="200" height="200"></canvas>
+          <div class="donut-center"><div class="dc-name">투자시장</div></div>
+        </div>
+        <div id="marketLegend" class="alloc-legend"></div>
+      </div>
+      <div class="alloc-cell">
+        <div class="donut-canvas-wrap">
+          <canvas id="acctTypeDonut" width="200" height="200"></canvas>
+          <div class="donut-center"><div class="dc-name">계좌유형</div></div>
+        </div>
+        <div id="acctTypeLegend" class="alloc-legend"></div>
+      </div>
+      <div class="alloc-cell alloc-same">
+        <div class="donut-canvas-wrap">
+          <canvas id="assetTypeDonut" width="200" height="200"></canvas>
+          <div class="donut-center"><div class="dc-name">자산유형</div></div>
+        </div>
+        <div id="assetTypeLegend" class="alloc-legend"></div>
+      </div>
       </div>
     </div>
-    </div>
-    <div class="alloc-cell alloc-bar-cell">
-      <div class="alloc-title">종목 비중</div>
+    <div class="alloc-list">
+      <div class="period-tabs alloc-sort-tabs" id="allocSortTabs"><button type="button" class="active" onclick="setAllocSort('type')">유형별</button><button type="button" onclick="setAllocSort('weight')">비중순</button></div>
+      <div id="assetDetailLegend" class="alloc-legend alloc-detail-legend"></div>
       <div id="barChart" class="alloc-bars"></div>
     </div>
   </div>
@@ -1679,6 +1634,8 @@ html[data-theme="dark"]:not([data-native-dark]) #cmpFrame{filter:invert(1) hue-r
 <div class="subpage active" data-sub="monthly_chart">
   <div class="card">
     <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;">
+      <!-- 펼침: 기간 버튼 왼쪽 빈 자리가 범례, 긴 설명은 ⓘ 하나(접힘은 아래 안내 줄) -->
+      <div class="pv-lg"><span><svg width="16" height="8" aria-hidden="true"><path d="M0 4h16" stroke="#636366" stroke-width="2.4"/></svg>자산가치</span><span><svg width="16" height="8" aria-hidden="true"><path d="M0 4h16" stroke="#8e8e93" stroke-width="2" stroke-dasharray="4 2"/></svg>투입원금</span><span><i style="background:#34c759"></i>입금</span><span><i style="background:#ff3b30"></i>출금</span><button type="button" class="ibtn" id="pvTip" data-tip="" aria-label="그래프 읽는 법">ⓘ</button></div>
       <div class="period-tabs" id="monthlyChartPeriodTabs">
         <button data-p="1D" onclick="setMonthlyChartPeriod('1D')">1D</button>
         <button data-p="5D" onclick="setMonthlyChartPeriod('5D')">5D</button>
@@ -6248,11 +6205,12 @@ function renderTaxOverview(){
   const cg = cgtData(year), ft = finTotals(year), s = cg.sum;
   const gainMan = Math.round(s.gain/10000), taxMan_ = Math.round(s.tax/10000), over = Math.max(0, ft.endMan - 2000);
   const extra = over>0 ? DT.finExtraTaxMan(ft.endMan, ft.baseMan) : 0;
-  const row = (title, sub, val, cls, go) => `<button type="button" class="tx-sum" onclick="${go}"><span class="tx-sl"><b>${title}</b><small>${sub}</small></span><span class="tx-sr"><b class="${cls||''}">${val}</b><i class="dv-chev"></i></span></button>`;
+  const row = (title, sub, val, cls, go, used, cap) => `<button type="button" class="tx-sum" onclick="${go}"><span class="tx-sl"><b>${title}</b><small>${sub}</small></span><span class="tx-sr"><b class="${cls||''}">${val}</b><i class="dv-chev"></i></span>`
+    + `<i class="tx-g${used>cap?' over':''}" aria-hidden="true"><b style="width:${hideAmounts ? 0 : Math.max(0, Math.min(100, used/cap*100)).toFixed(1)}%"></b></i></button>`;
   const rows =
-    row('해외주식 양도세', `실현손익 ${taxSMan(gainMan)} · 공제 250만원`, taxMan_>0 ? `예상 ${taxMan(taxMan_)}` : '세금 없음', taxMan_>0?'dn':'', "switchSubPage('tax','cgt')")
-  + row('금융소득종합과세', `${isCur?'연말 예상':'합계'} ${taxMan(ft.endMan)} / 2,000만원`, over>0 ? `초과 · 추가 약 ${taxMan(extra)}` : '기준 이내', over>0?'dn':'', "switchSubPage('tax','fit')")
-  + row('건강보험료', '금융소득 1,000만원 초과 시 소득에 반영', ft.endMan>1000 ? '반영돼요' : '영향 없음', '', "switchSubPage('tax','fit')");
+    row('해외주식 양도세', `실현손익 ${taxSMan(gainMan)} · 공제 250만원`, taxMan_>0 ? `예상 ${taxMan(taxMan_)}` : '세금 없음', taxMan_>0?'dn':'', "switchSubPage('tax','cgt')", gainMan, CGT_EXEMPT_MAN)
+  + row('금융소득종합과세', `${isCur?'연말 예상':'합계'} ${taxMan(ft.endMan)} / 2,000만원`, over>0 ? `초과 · 추가 약 ${taxMan(extra)}` : '기준 이내', over>0?'dn':'', "switchSubPage('tax','fit')", ft.endMan, 2000)
+  + row('건강보험료', '금융소득 1,000만원 초과 시 소득에 반영', ft.endMan>1000 ? '반영돼요' : '영향 없음', '', "switchSubPage('tax','fit')", ft.endMan, 1000);
   const todos = taxTodos(year, cg, ft), cnt = todos.filter(t=>t.st!=='note'), done = cnt.filter(t=>t.st==='done').length;
   const todoRows = todos.map(t=>`<div class="tx-todo"><i class="tx-dot ${t.st}"></i><span class="tx-tt">${t.text}</span>${(t.btn||[]).filter(()=>t.st!=='done').map(([l,go])=>`<button type="button" class="btn btn-green dv-btn" onclick="${go}">${l}</button>`).join('')}</div>`).join('');
   taxSetHtml(el, `${taxYearBar(year, '')}
@@ -6273,7 +6231,8 @@ function renderCapitalGainsTax(){
   let notes = '';
   if(s.nUnknown) notes += `<div class="notice">취득가를 알 수 없는 매도 ${s.nUnknown}건은 양도차익 0으로 계산했어요 — 아래 매입 환율·매매 이력을 확인하세요.</div>`;
   if(isCur) notes += `<div class="notice">${gainMan < CGT_EXEMPT_MAN ? `올해 이익을 <b>${taxMan(leftMan)}</b> 더 실현해도 세금이 없어요.` : `기본공제 250만원을 넘었어요 — 과세표준 <b>${taxMan(taxableMan)}</b>에 22%가 붙어요.`}</div>`;
-  const basisTxt = b => b==='est' ? '취득가 추정' : b==='unknown' ? '취득가 모름' : '';
+  const allEst = items.length>0 && items.every(x=>x.x.costBasis==='est');   // 전부 추정이면 행마다 되풀이하지 않고 제목에 한 번
+  const basisTxt = b => b==='est' ? (allEst ? '' : '취득가 추정') : b==='unknown' ? '취득가 모름' : '';
   const rows = items.map(x=>{
     const isApp = x.src==='app';
     const fxg = isApp && Math.abs(x.x.fxGain) >= 10000 ? `환차익 ${x.x.fxGain>=0?'+':'−'}${Math.abs(Math.round(x.x.fxGain/10000)).toLocaleString()}만` : '';
@@ -6298,7 +6257,9 @@ function renderCapitalGainsTax(){
   const manualRows = s.manual.map(m=>`<div class="tx-row"><span class="l">${m.name}<small>${new Date(m.at).toLocaleDateString('ko-KR')}</small></span><span class="v ${m.pnl>=0?'up':'dn'}">${taxSMan(m.pnl/10000)}</span>${iconBtn('del', `deleteCgtManual('${m.id}')`)}</div>`).join('');
   const none = finInputRaw(year,'cgtNone')===1;
   const open = cgtOpeningGroups(cg, year);
-  const fxRows = open.map((g,i)=>`<div class="tx-row"><span class="l">${g.name}<small>${g.ccy==='JPY' ? '원/엔' : '원/달러'}</small></span><div class="tx-in">${fmInput('bfx_'+i, {type:'number', value:set.buyFx[g.key]||'', ph:'매입 환율', attrs:`step="0.01" onchange="saveBuyFx('${divAttr(divQ(g.key))}',this.value)"`})}</div></div>`).join('');
+  // 단위는 제목에 한 번(섞여 있으면 다른 통화 줄에만), 예시 값은 첫 빈칸에만
+  const fxU = g => g.ccy==='JPY' ? '원/엔' : '원/달러', fxUnit = open.every(g=>g.ccy==='JPY') ? '원/엔' : '원/달러', fxEx = open.findIndex(g=>!(set.buyFx[g.key]>0));
+  const fxRows = open.map((g,i)=>`<div class="tx-row"><span class="l">${g.name}${fxU(g)!==fxUnit ? `<small>${fxU(g)}</small>` : ''}</span><div class="tx-in">${fmInput('bfx_'+i, {type:'number', value:set.buyFx[g.key]||'', ph:i===fxEx ? (g.ccy==='JPY' ? '예: 9.2' : '예: 1350') : '', attrs:`step="0.01" aria-label="${divAttr(g.name)} 매입 환율" onchange="saveBuyFx('${divAttr(divQ(g.key))}',this.value)"`})}</div></div>`).join('');
   const seg = fmSeg([['fifo','선입선출'],['avg','이동평균']], set.method, k=>`cgt_m_${k}`, k=>`setCgtMethod('${k}')`);
   const tip = '매수·매도 결제일 환율로 원화 환산한 손익(환차익 포함)이에요. 선입선출이 원칙이고 증권사가 이동평균법으로 신고하면 그 방식도 인정돼요. ISA·연금계좌, 국내 상장 종목, 가상자산은 제외하고 수수료는 반영하지 않아요. 국내 상장 해외 ETF 매매차익은 금융소득에서 다뤄요.';
   taxSetHtml(el, `
@@ -6312,7 +6273,7 @@ function renderCapitalGainsTax(){
     </div>${notes}
     <div class="tx-cols">
       <div class="fm tx-p">
-        <div class="tx-h tx-h-lg"><span>앱 기록 · 자동</span></div>
+        <div class="tx-h tx-h-lg"><span>앱 기록 · 자동${allEst ? ' · 취득가 추정' : ''}</span></div>
         <div class="tbl-wrap tbl-cap dv-st"><table class="table-auto"><thead><tr><th>종목</th><th>결제일</th><th>실현손익</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
         ${candHtml}
       </div>
@@ -6326,7 +6287,7 @@ function renderCapitalGainsTax(){
           ${fmField('손익(만원)', fmInput('cgt_pnl',{type:'number',ph:'손실은 −'}), {cls:'s6 n8'})}
           <div class="fm-f s6 tx-add n4"><button class="btn btn-green" data-fm-primary onclick="addCgtManual()">추가</button></div>
         </div>
-        ${open.length ? `<div class="tx-sub" style="margin-top:14px">이력 전부터 보유한 몫의 매입 환율</div>${fxRows}` : ''}
+        ${open.length ? `<div class="tx-sub" style="margin-top:14px">이력 전부터 보유한 몫의 매입 환율(${fxUnit})</div>${fxRows}` : ''}
       </div>
     </div>`);
 }
@@ -6592,6 +6553,8 @@ function renderSnapStartNotices(){
     const el = document.getElementById(id);
     if(el) el.innerHTML = msg;
   });
+  const tip = document.getElementById('pvTip');
+  if(tip) tip.dataset.tip = '투입원금은 원금기록장 기준이고, 두 선 사이 채움이 손익이에요.' + (dateStr ? ` 자산가치는 최초 스냅샷 기록일(${dateStr})부터 표시하고, 그 전 입출금은 점선만 나와요.` : '');
 }
 
 // 스냅샷 기반 성과를 연도 단위로도 보여주기 위해, 월별 집계(buildMonthlyPerformance)를
@@ -8262,7 +8225,7 @@ function donutSetCenterFont(cv, R){
   if(v) v.style.fontSize = donutClamp(Math.round(R*0.13),11,18)+'px';
   if(l) l.style.fontSize = donutClamp(Math.round(R*0.09),9,11)+'px';
 }
-// 좁은 화면용: 도넛만(조각 안에 %) — 이름은 아래 그룹 범례가 전부 보여준다
+// 큰 도넛(조각 안에 %) — 종목 이름은 목록이 전부 보여준다
 function drawDonutRings(canvasId, tree, size, typeNames){
   const cv=document.getElementById(canvasId); if(!cv) return;
   const ctx=cv.getContext('2d');
@@ -8274,257 +8237,6 @@ function drawDonutRings(canvasId, tree, size, typeNames){
   paintDonutRings(ctx,R,R,R,tree,{outerPct:true,typeNames:typeNames||false});
   donutSetCenterFont(cv,R);
 }
-// 콜아웃 리더선: 시작점은 조각 "중심"이 아니라 자기 조각 영역 안에서 라벨 높이에 가장 가까운 점(it.ang)이다.
-// 종목 = 바깥 링 호 안(반경 OOR), 자산유형 알약 = 안쪽 링 조각 안(반경 RM). 바깥 링을 가로질러 반경 R+10 꺾임점까지 곧게 나온다.
-function calloutStart(it, cx, cy, R){
-  const r = it.hdr ? R*0.48 : R*0.96-2;
-  return [cx+Math.cos(it.ang)*r, cy+Math.sin(it.ang)*r];
-}
-// 시작점 뒤 경로(꺾임점 목록). 반대편으로 옮긴 라벨(viaW)은 링 바깥(반경 it.rW)을 따라 12·6시까지 돌아 나온다 —
-// 여러 개면 반경을 달리해 겹치지 않는 동심 경로가 되고, 호를 잘게 나눠 그려 링 안쪽을 지나지 않는다.
-function calloutPath(it, cx, cy, R){
-  const side=it.side, ex=cx+side*(R+20);
-  if(!it.viaW) return [[cx+Math.cos(it.ang)*(R+10),cy+Math.sin(it.ang)*(R+10)],[ex,it.ly],[ex+side*4,it.ly]];
-  const r=it.rW, sy=Math.sin(it.tha)<0?-1:1, A=sy*Math.PI/2, n=Math.max(1,Math.ceil(Math.abs(A-it.tha)/0.25)), P=[];
-  for(let k=0;k<=n;k++){ const a=it.tha+(A-it.tha)*k/n; P.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); }
-  P.push([ex,it.ly],[ex+side*4,it.ly]);
-  return P;
-}
-// 점 (cx,cy)에서 선분 a→b까지의 최단 거리
-function segDistToPoint(a, b, cx, cy){
-  const dx=b[0]-a[0], dy=b[1]-a[1], l2=dx*dx+dy*dy;
-  const t=l2 ? donutClamp(((cx-a[0])*dx+(cy-a[1])*dy)/l2,0,1) : 0;
-  return Math.hypot(a[0]+t*dx-cx, a[1]+t*dy-cy);
-}
-// 두 선분이 (끝점 접촉 제외) 엇갈리는가
-function segsCross(a, b, c, d){
-  const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
-  const d1=o(a,b,c), d2=o(a,b,d), d3=o(c,d,a), d4=o(c,d,b);
-  return ((d1>1e-6&&d2<-1e-6)||(d1<-1e-6&&d2>1e-6)) && ((d3>1e-6&&d4<-1e-6)||(d3<-1e-6&&d4>1e-6));
-}
-// 콜아웃 라벨 배치.
-// ① 같은 자산군 라벨은 한쪽 옆에 모은다(12·6시 ±60° 안쪽 종목만 반대편으로 옮김). 반원보다 큰 자산군은 어차피 양쪽에 걸치므로 조각 위치대로 둔다.
-// ② 열은 "묶음"의 나열 — 묶음 = [자산유형 알약(안쪽 링에 글자가 안 들어가는 작은 유형만) → 그 자산군 종목들]. 알약이 묶음 맨 위.
-// ③ 세로 위치: 묶음 목표 = 조각 위치와 열 전체 균등 배분의 절반씩. 묶음 사이 최소 간격 BLOCK_GAP, 묶음 안은 LINE 간격.
-//    (간격 제약이 있는 최소제곱 = 등단조 회귀(PAV). 몰려 있는 묶음은 몰린 자리 중심으로 고르게 퍼진다)
-// ④ 배치가 정해지면 각 라벨의 리더선 시작점을 자기 조각 안에서 라벨 높이에 맞춰 고르고, 리더선이 엇갈리면 큰 벌점을 준다.
-// pts: {mid, g: 자산군 번호, w: 호 각도(알약은 0), a0,a1: 조각의 (펼친) 각도 범위, hdr: 알약 여부} — 바깥 링 종목들 뒤에 알약이 이어진다
-function layoutCallouts(pts, cx, cy, R, H, PADV, LINE){
-  const OOR=R*0.96, EL=R+10, TAU=2*Math.PI, BLOCK_GAP=12, EVEN_MAX=40, PULL_IN=0.5, PILL_SEP=0.03;
-  const nrm=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
-  const rawOf=(th,ref)=>th+TAU*Math.round((ref-th)/TAU);   // th를 ref에 가까운 펼친 각도로
-  const items=pts.map(p=>{
-    const th=nrm(p.mid), m=Math.min(0.02,(p.a1-p.a0)*0.25);
-    return {mid:p.mid, g:p.g, w:p.w, a0:p.a0+m, a1:p.a1-m, hdr:!!p.hdr, th, side:Math.cos(th)>=0?1:-1, moved:false, viaW:false, ang:p.mid};
-  });
-  // ① 자산군 응집 — 양쪽에 걸친 자산군은 호가 더 큰 쪽으로, 세로축 근처 종목만 옮긴다
-  const groups=new Map();
-  items.forEach(it=>{ if(!groups.has(it.g)) groups.set(it.g,[]); groups.get(it.g).push(it); });
-  let split=0, splitN=0;   // 흩어진 호 각도 합 / 흩어진 라벨 수
-  groups.forEach(arr=>{
-    const its=arr.filter(it=>!it.hdr), hd=arr.find(it=>it.hdr);
-    const one=its.reduce((s,it)=>s+it.w,0)>Math.PI;
-    its.forEach(it=>{ it.one=one; });
-    let wr=0, wl=0; its.forEach(it=>{ if(it.side===1) wr+=it.w; else wl+=it.w; });
-    const maj=wr>=wl?1:-1;
-    if(hd) hd.side=maj;   // 알약은 종목이 더 많은 쪽 묶음 맨 위에 둔다
-    if(one||!wr||!wl) return;
-    its.forEach(it=>{ if(it.side!==maj && Math.abs(Math.cos(it.th))<0.5){ it.side=maj; it.moved=true; } });
-    let r=0, l=0, nr=0, nl=0; its.forEach(it=>{ if(it.side===1){ r+=it.w; nr++; } else { l+=it.w; nl++; } });
-    if(r<l){ split+=r; splitN+=nr; } else { split+=l; splitN+=nl; }
-  });
-  // 옮긴 종목은 세로축에 가장 가까운 자기 호 안 지점에서 출발해 돌아 나오는 길을 줄인다
-  items.forEach(it=>{
-    if(it.moved){ const A=(it.th<0?-1:1)*Math.PI/2; it.ang=donutClamp(rawOf(A,it.mid),it.a0,it.a1); }
-    it.tha=nrm(it.ang);
-    it.ay=cy+Math.sin(it.tha)*(it.moved?EL:OOR);
-    it.key = it.side===1 ? it.th : (((-it.th)%TAU+TAU)%TAU)-Math.PI/2;   // 열의 위→아래 순서 = 링을 도는 순서
-  });
-  const y0=PADV+LINE/2-3, y1=H-PADV-LINE/2+3, Lspan=y1-y0; let cost=split/TAU*8000+splitN*450, over=0;
-  const cnt={1:0,'-1':0};
-  [1,-1].forEach(side=>{
-    const mem=items.filter(x=>x.side===side); cnt[side]=mem.length; if(!mem.length) return;
-    // ② 묶음 구성
-    const blocks=[], byG=new Map();
-    mem.filter(x=>!x.hdr).sort((a,b)=>a.key-b.key).forEach(it=>{
-      if(it.one){ blocks.push({g:it.g,list:[it],key:it.key}); return; }
-      let b=byG.get(it.g); if(!b){ b={g:it.g,list:[],key:it.key}; byG.set(it.g,b); blocks.push(b); }
-      b.list.push(it);
-    });
-    mem.filter(x=>x.hdr).forEach(h=>{
-      const b=byG.get(h.g);
-      if(b) b.list.unshift(h); else blocks.push({g:h.g,list:[h],key:h.key});
-    });
-    blocks.sort((a,b)=>a.key-b.key);
-    // ③ 세로 위치 — 종목별 목표 = 묶음 평균 + 앵커 편차의 절반(응집 "중간") + 여백 균등 배분 이동(상한 EVEN_MAX).
-    //    열 전체를 한 번의 PAV로 푼다: 묶음 안 최소 간격 LINE, 묶음 사이 LINE+BLOCK_GAP, 알약은 첫 종목 바로 위(목표 −LINE)
-    const B=blocks.length; let total=0;
-    blocks.forEach(b=>{ b.n=b.list.length; total+=b.n*LINE; });
-    const need=total+(B-1)*BLOCK_GAP-LINE, slack=Lspan-need, e=Math.max(0,slack)/(B+1);
-    over=Math.max(over,need-(Lspan+12));
-    const seq=[]; let off=0, evenAcc=0;
-    blocks.forEach((b,bi)=>{
-      const its=b.list.filter(x=>!x.hdr), ideal=(its.length?its:b.list).reduce((s,x)=>s+x.ay,0)/(its.length||b.n);
-      const centerEven=y0+e*(bi+1)+evenAcc+(b.n-1)*LINE/2;
-      const shift=donutClamp(0.5*(centerEven-ideal),-EVEN_MAX,EVEN_MAX);
-      b.list.forEach((it,i)=>{
-        if(seq.length) off+= i===0 ? LINE+BLOCK_GAP : LINE;
-        it.off=off; it.t=ideal+PULL_IN*(it.ay-ideal)+shift; seq.push(it);
-      });
-      if(b.list[0].hdr) b.list[0].t = b.list[1] ? b.list[1].t-LINE : ideal+shift;
-      evenAcc+=b.n*LINE+BLOCK_GAP;
-    });
-    const st=[];
-    seq.forEach(it=>{
-      st.push({sum:it.t-it.off,cnt:1});
-      while(st.length>1){
-        const q=st[st.length-1], a=st[st.length-2];
-        if(a.sum/a.cnt<=q.sum/q.cnt) break;
-        a.sum+=q.sum; a.cnt+=q.cnt; st.pop();
-      }
-    });
-    let k=0; st.forEach(q=>{ const z=q.sum/q.cnt; for(let j=0;j<q.cnt;j++,k++) seq[k].z=z; });
-    const zmax=Math.max(y0,y1-seq[seq.length-1].off);
-    seq.forEach(it=>{ it.ly=Math.min(Math.max(it.z,y0),zmax)+it.off; });
-    // ④ 리더선 시작점: 자기 조각 안에서 꺾임점 높이가 라벨 높이에 가장 가깝게(옮긴 종목은 이미 정해짐)
-    const angFor=(it,lo,hi)=>{
-      const sn=donutClamp((it.ly-cy)/EL,-1,1), t0=side===1?Math.asin(sn):Math.PI-Math.asin(sn);
-      return donutClamp(rawOf(t0,it.mid),Math.min(lo,hi),Math.max(lo,hi));
-    };
-    blocks.forEach(b=>{
-      const h=b.list[0].hdr?b.list[0]:null, f=h?b.list[1]:null;
-      b.list.filter(x=>!x.hdr&&!x.moved).forEach(it=>{
-        let lo=it.a0, hi=it.a1;
-        // 알약 선과 첫 종목 선이 나란히 붙어 달리지 않게 첫 종목은 알약 쪽 가장자리에서 PILL_SEP 떨어진 곳에서 출발한다
-        if(it===f){ if(side===1) lo=Math.max(lo,Math.min(hi,h.a0+PILL_SEP+0.01)); else hi=Math.min(hi,Math.max(lo,h.a1-PILL_SEP-0.01)); }
-        it.ang=angFor(it,lo,hi); it.tha=nrm(it.ang);
-      });
-      if(!h) return;
-      // 알약 선은 묶음의 첫 종목 선보다 열 위쪽(=링 순서상 앞)이어야 안 엇갈린다
-      let lo=h.a0, hi=h.a1;
-      if(f){ if(side===1) hi=Math.min(hi,f.ang-PILL_SEP); else lo=Math.max(lo,f.ang+PILL_SEP); }
-      h.ang=angFor(h,lo,hi); h.tha=nrm(h.ang);
-    });
-  });
-  // 돌아 나오는(viaW) 라벨: 세로축에 가까운 것이 안쪽 반경, 먼 것이 바깥 반경 — 겹치지 않는 동심 경로
-  items.forEach(it=>{ if(it.moved || Math.cos(it.tha)*it.side<0) it.viaW=true; });
-  [1,-1].forEach(side=>[-1,1].forEach(sy=>{
-    items.filter(it=>it.viaW&&it.side===side&&(Math.sin(it.tha)<0?-1:1)===sy).sort((a,b)=>Math.abs(a.tha-sy*Math.PI/2)-Math.abs(b.tha-sy*Math.PI/2))
-      .forEach((it,i)=>{ it.rW=R+22+9*i; });
-  }));
-  // 비용: 리더선 기울기, 돌아 나오는 길이, 링 침범, 선 교차, 좌우 불균형
-  const polys=items.map(it=>{ const T=calloutPath(it,cx,cy,R); return {tail:T, poly:[calloutStart(it,cx,cy,R)].concat(T)}; });
-  const parts={split:Math.round(split/TAU*8000+splitN*450), tilt:0, via:0, clear:0};
-  items.forEach((it,i)=>{
-    const tl=Math.abs(it.ly-(cy+Math.sin(it.ang)*EL)); cost+=tl; parts.tilt+=tl;
-    if(it.viaW){ const v=25+Math.abs(Math.abs(it.tha)-Math.PI/2)*R*0.5; cost+=v; parts.via+=v; }
-    let d=1e9; const T=polys[i].tail; for(let q=0;q<T.length-1;q++) d=Math.min(d,segDistToPoint(T[q],T[q+1],cx,cy));
-    if(d<R+3){ cost+=(R+3-d)*6; parts.clear+=(R+3-d)*6; }
-  });
-  let cross=0;
-  for(let i=0;i<polys.length;i++) for(let j=i+1;j<polys.length;j++){
-    const A=polys[i].poly, C=polys[j].poly; let hit=false;
-    for(let a=0;a<A.length-1&&!hit;a++) for(let c=0;c<C.length-1&&!hit;c++) if(segsCross(A[a],A[a+1],C[c],C[c+1])) hit=true;
-    if(hit) cross++;
-  }
-  cost+=cross*2000+Math.abs(cnt[1]-cnt[-1])*30;
-  return {items,cost,over,cross,parts};
-}
-// 넓은 화면용: 큰 도넛 + 바깥 링 각 조각에서 좌/우로 리더라인을 빼 "종목명 12.3%" 라벨을 양옆에 세로 정렬.
-// 안쪽 링(자산유형) 조각 안에 라벨이 못 들어가는 작은 유형(예: 유망주·원자재)도 같은 방식으로 리더라인을 빼 "● 유형 %" 라벨을 잇는다.
-// 작은 조각이 한 곳에 몰리면 라벨이 길게 퍼지므로, 시작각을 돌려 가며(기본 12시 우선) 리더라인이 가장 짧아지는 각도를 고른다.
-function drawDonutCallouts(canvasId, tree, W, opt){   // opt.degs: 시작각 후보를 직접 지정(검증용)
-  const cv=document.getElementById(canvasId); if(!cv) return;
-  const total=tree.reduce((s,t)=>s+t.value,0);
-  const LINE=18, PADV=44;
-  const vals=tree.flatMap(t=>t.children.map(c=>c.value));
-  // 라벨 글자 영역(약 165px)을 먼저 확보하고 남는 폭으로 도넛 반지름을 정한다 — 긴 종목명이 잘리지 않게
-  const R=donutClamp(W/2-206,100,250);
-  const H=Math.round(Math.max(2*R+2*PADV, Math.ceil((vals.length+tree.length)*0.65)*LINE+tree.length*14+2*PADV));
-  const cx=W/2, cy=H/2, OOR=R*0.96, RM=R*0.48; // RM = 안쪽 링 중간 반지름
-  const mctx=cv.getContext('2d'); // 글자 폭 측정용(캔버스 크기 조정 전이어도 측정은 동일)
-  const outerPts=start=>{ const m=[]; let ang=start; tree.forEach((t,ti)=>t.children.forEach(c=>{ const s=c.value/total*2*Math.PI; m.push({mid:ang+s/2,g:ti,w:s,a0:ang,a1:ang+s}); ang+=s; })); return m; };
-  let best=null;
-  if(total>0){
-    const degs=(opt&&opt.degs)||Array.from({length:36},(_,i)=>-90+i*10);
-    for(const deg of degs){
-      const start=deg*Math.PI/180;
-      const plan=planInnerLabels(mctx,cx,cy,R,tree,total,start,true);
-      const unplaced=plan.filter(s=>!s.label);
-      const L=layoutCallouts(outerPts(start).concat(unplaced.map(s=>({mid:s.mid,g:tree.indexOf(s.t),w:0,hdr:true,a0:s.a0,a1:s.a1}))),cx,cy,R,H,PADV,LINE);
-      if(L.over>0) continue;
-      const dev=Math.min(Math.abs(deg+90),360-Math.abs(deg+90));
-      const score=L.cost + 60*dev/180;   // 12시에서 벗어날수록 약간의 불이익
-      if(!best || score<best.score) best={score,start,L,plan,unplaced};
-    }
-  }
-  const dpr=window.devicePixelRatio||1;
-  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-  cv.style.width=W+'px'; cv.style.height=H+'px';
-  const ctx=cv.getContext('2d');
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-  const start = best ? best.start : -Math.PI/2;
-  const {outer}=paintDonutRings(ctx,cx,cy,R,tree,{start,outerPct:false,typeNames:true,plan:best?best.plan:null});
-  donutSetCenterFont(cv,R);
-  cv._calloutLayout = best ? best.L : null;   // 검증용(교차·간격 확인)
-  if(!best) return;
-  const FONT=`600 12px Pretendard,-apple-system,sans-serif`, FONT_B=`800 12px Pretendard,-apple-system,sans-serif`;
-  const maxTextW=W/2-R-41;
-  const rgba=(hex,a)=>{ const m=/^#([0-9a-f]{6})$/i.exec(hex||''); return m ? `rgba(${parseInt(m[1].slice(0,2),16)},${parseInt(m[1].slice(2,4),16)},${parseInt(m[1].slice(4,6),16)},${a})` : hex; };
-  best.L.items.forEach((it,i)=>{
-    const isType = i>=vals.length;
-    const o = isType ? null : outer[i], u = isType ? best.unplaced[i-vals.length] : null;
-    const side=it.side, ex=cx+side*(R+20), P=calloutPath(it,cx,cy,R);   // 반대편으로 옮긴 라벨은 도넛 위/아래 바깥을 돌아 나온다
-    const [px,py]=calloutStart(it,cx,cy,R);   // 시작점: 자기 조각 안(중심 고정 아님)
-    const trace=(px,py)=>{ ctx.beginPath(); ctx.moveTo(px,py); P.forEach(q=>ctx.lineTo(q[0],q[1])); };
-    if(isType){
-      // 안쪽 링 유형 라벨: 안쪽 링 조각 안에서 출발해 바깥 링을 가로질러 나온다 — 흰 테두리를 먼저 깔아 바깥 링 조각 위에서도 선이 또렷하다
-      const path=()=>trace(px,py);
-      ctx.lineJoin='round';
-      path(); ctx.strokeStyle='#fff'; ctx.lineWidth=3.4; ctx.stroke();
-      path(); ctx.strokeStyle='#8e8e93'; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,py,3.4,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle='#636366'; ctx.beginPath(); ctx.arc(px,py,2.2,0,Math.PI*2); ctx.fill();
-      // "유형 %" 알약 — 바깥 링 종목 라벨(■ 이름 %)과 구분되도록 유형색 테두리·연한 배경
-      const pctStr=sharePctText(u.t.value,total);
-      ctx.font=FONT_B; const pw=ctx.measureText(pctStr).width;
-      const nm=fitCanvasText(ctx,u.t.key,Math.max(20,maxTextW+4-pw-24)), nw=ctx.measureText(nm).width;
-      const bw=8+nw+5+pw+8, bh=16, sx=ex+side*6, bx=side===1?sx:sx-bw, by=it.ly-bh/2;
-      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,8); else ctx.rect(bx,by,bw,bh);
-      ctx.fillStyle=rgba(u.t.color,0.16); ctx.fill(); ctx.strokeStyle=rgba(u.t.color,0.75); ctx.lineWidth=1; ctx.stroke();
-      ctx.textBaseline='middle';
-      if(side===1){
-        ctx.textAlign='left'; ctx.font=FONT_B; ctx.fillStyle='#1c1c1e'; ctx.fillText(nm,bx+8,it.ly+0.5);
-        ctx.fillStyle=u.t.color; ctx.fillText(pctStr,bx+8+nw+5,it.ly+0.5);
-      }else{
-        ctx.textAlign='right'; ctx.font=FONT_B; ctx.fillStyle=u.t.color; ctx.fillText(pctStr,bx+bw-8,it.ly+0.5);
-        ctx.fillStyle='#1c1c1e'; ctx.fillText(nm,bx+bw-8-pw-5,it.ly+0.5);
-      }
-      return;
-    }
-    ctx.strokeStyle='#b4b4bb'; ctx.lineWidth=1;
-    trace(px,py); ctx.stroke();
-    ctx.fillStyle='#8e8e93'; ctx.beginPath(); ctx.arc(px,py,2,0,Math.PI*2); ctx.fill();
-    // 색 견본 + "이름  %" (오른쪽 라벨은 왼쪽 정렬, 왼쪽 라벨은 오른쪽 정렬 — 읽는 순서는 항상 이름→%)
-    const pctStr=sharePctText(o.value,total);
-    ctx.font=FONT_B; const pw=ctx.measureText(pctStr).width;
-    ctx.font=FONT; const nm=fitCanvasText(ctx,o.label,Math.max(20,maxTextW-pw-6)), nw=ctx.measureText(nm).width;
-    const sx=ex+side*6;
-    ctx.fillStyle=o.color; ctx.fillRect(side===1?sx:sx-9, it.ly-4.5, 9, 9);
-    ctx.textBaseline='middle';
-    if(side===1){
-      const tx=sx+13;
-      ctx.textAlign='left'; ctx.font=FONT; ctx.fillStyle='#1c1c1e'; ctx.fillText(nm,tx,it.ly+0.5);
-      ctx.font=FONT_B; ctx.fillStyle=o.typeColor; ctx.fillText(pctStr,tx+nw+6,it.ly+0.5);
-    }else{
-      const tx=sx-13;
-      ctx.textAlign='right'; ctx.font=FONT_B; ctx.fillStyle=o.typeColor; ctx.fillText(pctStr,tx,it.ly+0.5);
-      ctx.font=FONT; ctx.fillStyle='#1c1c1e'; ctx.fillText(nm,tx-pw-6,it.ly+0.5);
-    }
-  });
-  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-}
-
 // 컴팩트 1줄형 범례(색 막대 | 이름 | % | 금액). maxRows 초과분은 "기타 n"으로 합침
 function donutLegendHtml(data, total, maxRows){
   let rows = data;
@@ -8549,40 +8261,46 @@ function donutDetailLegendHtml(tree, total){
   }).join('');
 }
 
-/* 한 화면 맞춤: 왼쪽 세로 3개 도넛(투자시장·계좌유형·자산유형)의 지름 d1과 오른쪽 세부 종목 도넛 지름 d2를 계산한다
-   (폴드7 접힘/펼침 세로/펼침 가로, 데스크톱 공통). 높이 예산: 3·(제목 23 + d1) + 행 간격 2×14 ≤ 가용 높이.
-   d2는 왼쪽 열 높이에 맞춰 좌우 균형을 잡는다(제목·칩 약 70px 제외). 폭 <600px(접힘)은 1열로 쌓고 도넛 옆에 범례.
-   숨겨진 상태(다른 서브탭)면 측정 불가 → 기본값을 돌려주고, 탭이 보일 때 훅이 다시 호출한다. */
-function allocLegendNameW(datas){
+/* 한 화면 맞춤(폴드7 펼침·펼침+90도, 데스크톱 공통): 카드가 화면 끝까지 차는 높이 h를 재서
+   왼쪽 = 큰 도넛(d2) + 작은 도넛 둘(d1), 오른쪽 = 목록(행 높이는 전부 들어오게 20~28px, 그래도 넘치면 목록만 길어지고 왼쪽 그림은 제자리).
+   작은 도넛 둘은 [도넛 범례][도넛 범례]가 한 줄에 들어가면 나란히(side), 아니면 두 줄(stack — 범례에 금액까지).
+   폭 <600px(접힘)은 1열. 숨겨진 상태(다른 서브탭)면 잴 수 없어 기본값을 돌려주고, 탭이 보일 때 훅이 다시 호출한다. */
+function allocLegendNameW(datas, px){
   const ctx = allocLegendNameW._c || (allocLegendNameW._c = document.createElement('canvas').getContext('2d'));
-  ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;   // .lg-name과 같은 글꼴
+  ctx.font = '700 '+px+'px ' + getComputedStyle(document.body).fontFamily;   // .lg-name과 같은 글꼴
   let w = 0;
   datas.forEach(d=>d.forEach(x=>{ w = Math.max(w, ctx.measureText(String(x.label)).width); }));
-  return Math.min(84, Math.ceil(w) + 2);   // 아주 긴 이름만 말줄임 — 큰 도넛 몫을 뺏지 않게 상한
+  return Math.min(px*8, Math.ceil(w) + 2);   // 아주 긴 이름만 말줄임
 }
-function fitAllocDonutLayout(nameW){
-  const def = {mode:'wide', d1:150, d2:240, leg1:6, callout:false, detailW:0};
+function fitAllocDonutLayout(small, tree, nItems){   // small = [투자시장, 계좌유형] 데이터, nItems = 비중순 행 수
+  const def = {d1:120, d2:260, leg1:6};
   const grid = document.querySelector('#allocDonutView .alloc-grid');
   if(!grid || grid.offsetParent===null) return def;
   const W = grid.clientWidth; if(!(W>0)) return def;
-  const narrow = W < 600;
-  const TITLE=23, GAP=14, ROW=20;
-  if(narrow){
+  if(W < 600){
+    grid.dataset.mode = 'narrow'; grid.removeAttribute('style');
     const d1 = donutClamp(Math.floor(W*0.4),100,150);
-    return { mode:'narrow', d1, d2: donutClamp(W-8,170,320), callout:false, detailW:W, leg1:Math.max(3,Math.floor(d1/26)) };   // 접힘 범례 한 줄 26px
+    return { d1, d2: donutClamp(W-8,170,320), leg1:Math.max(3,Math.floor(d1/26)) };   // 접힘 범례 한 줄 26px
   }
-  // 펼침(기본)·펼침+90도 공통: 왼쪽 작은 도넛 3개는 작게(펼침 132px, 펼침+90도 116px) 두고 왼쪽 열을 "도넛+간격 12+범례"에 딱 맞춰,
-  // 남는 폭 전부를 오른쪽 열(자산유형별 세부 종목 도넛)에 넘긴다. 작은 도넛 안의 두 자리 비중(10% 이상) 숫자는 drawDonut이 항상 그린다.
-  // 세로는 페이지 스크롤이 되므로 뷰포트 높이에 맞추지 않는다.
-  const land = window.innerWidth >= 961;          // 펼침+90도(가로): 961px 이상
-  const LEG = 3 + 5 + nameW + 5 + 32, SP = 12;   // 색 막대 + 이름 + 점유율(.lg-row gap 5)
-  const d1 = land ? 116 : 132;
-  const leftW = d1 + SP + LEG, rightW = W - 20 - leftW;
-  // 콜아웃(리더라인 라벨)은 라벨 영역 때문에 도넛 반지름이 W/2-206로 줄어 폭이 넉넉할 때만 이득이다(R≥약 205 → 오른쪽 열 ≥ 820px).
-  // 그보다 좁으면 링 도넛을 열 폭에 맞춰 최대한 키우고 범례는 그 옆에 둔다.
-  const callout = rightW >= 820;
-  const d2 = donutClamp(Math.floor(rightW-218), 200, 500);   // 세부 종목 범례: 이름 + 비중 + 금액이 잘리지 않을 폭을 남긴다
-  return { mode:'wide', d1, d2, callout, leftW, detailW:Math.floor(rightW), leg1:Math.max(3,Math.floor(d1/ROW)) };
+  grid.dataset.mode = 'wide';   // 도넛/트리맵 토글이 목록 머리와 한 줄이 된 뒤에 높이를 잰다
+  const sc = getScroller(), card = grid.closest('.card'), cs = getComputedStyle(card);
+  const top = grid.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+  const h = Math.max(380, Math.floor(sc.clientHeight - 12 - top - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)));
+  const listW = donutClamp(Math.round(W*0.36), 268, 400), L = W - 24 - listW, GAP = 12, LG = 20;
+  const rows = small.map(d=>Math.min(6, d.length)*LG);
+  const legW = px => 3+5+allocLegendNameW(small, px)+5+38;
+  let mode = 'side', fs = 11, d1 = Math.min(Math.floor((L-GAP*3)/2 - 12 - legW(11)), 150, Math.floor(h*0.26)), sh;
+  if(d1 >= 92) sh = Math.max(d1, ...rows);
+  else {
+    mode = 'stack'; fs = 12;
+    d1 = donutClamp(Math.floor((h - L - GAP*4)/2), 104, 140);
+    sh = rows.reduce((s,r)=>s+Math.max(d1,r), 0) + GAP;
+  }
+  const lh = h - 27 - 8, n = tree.reduce((s,t)=>s+t.children.length, 0) + tree.length;   // 목록 몫 = 전체 − [유형별 | 비중순] 줄
+  const rowH = (free, k) => donutClamp(Math.floor(free/Math.max(1,k)*10)/10, 20, 28);
+  grid.dataset.small = mode;
+  grid.style.cssText = `--h:${h}px;--list-w:${listW}px;--lg-name-w:${allocLegendNameW(small, fs)}px;--lg-fs:${fs}px;--lr-t:${rowH(lh - tree.length*8 + 4, n)}px;--lr-w:${rowH(lh, nItems)}px`;
+  return { d1, d2: donutClamp(Math.min(L, h - sh - GAP*3), 200, 520), leg1:6 };
 }
 
 function renderDonuts(){
@@ -8611,63 +8329,44 @@ function renderDonuts(){
     .map(([k,v])=>({label:MARKET_LABELS[k]||k, value:v, color:MARKET_COLS[k]||'#8e8e93'}))
     .sort((a,b)=>b.value-a.value);
 
-  // 범례 이름 칸 폭으로 왼쪽 열 폭이 정해지므로 데이터를 먼저 만든 뒤 레이아웃을 잰다. 글꼴이 늦게 오면 폭이 달라지니 로드 뒤 한 번 다시 그린다
-  const nameW = allocLegendNameW([acctTypeData, assetTypeData, marketData]);
+  const tree = buildAssetClassTree(assets);
+  const treeTotal = tree.reduce((s,t)=>s+t.value,0);   // 그려지는 칸의 합 — 비중의 분모(음수 칸을 빼면 총자산보다 클 수 있다)
+  // 계좌별로 나뉜 같은 종목명 자산도 종목 비중에서는 하나로 합쳐서 표시
+  const byName = {};
+  assets.forEach(a=>{ byName[a.name] = (byName[a.name]||0) + evKRW(a); });
+
+  // 글꼴이 늦게 오면 범례 이름 폭이 달라지니 로드 뒤 한 번 다시 그린다
   if(document.fonts && document.fonts.status !== 'loaded' && !renderDonuts._fontWait){
     renderDonuts._fontWait = true;
     document.fonts.ready.then(()=>renderDonuts());
   }
-  const fit = fitAllocDonutLayout(nameW);
-  const grid = document.querySelector('#allocDonutView .alloc-grid');
-  if(grid){
-    grid.dataset.mode = fit.mode;
-    grid.style.gridTemplateColumns = fit.mode==='wide' && fit.leftW ? fit.leftW+'px minmax(0,1fr)' : '';
-    grid.style.setProperty('--lg-name-w', nameW+'px');
-  }
+  const fit = fitAllocDonutLayout([marketData, acctTypeData], tree, Object.keys(byName).length);
 
+  drawDonut('marketDonut', marketData, fit.d1);
+  document.getElementById('marketLegend').innerHTML=donutLegendHtml(marketData,marketTotal,fit.leg1);
   drawDonut('acctTypeDonut',acctTypeData,fit.d1);
-  document.getElementById('acctTypeCenter').textContent=fmt(total);
   document.getElementById('acctTypeLegend').innerHTML=donutLegendHtml(acctTypeData,total,fit.leg1);
-
-  // ── 자산유형 도넛 ──
   drawDonut('assetTypeDonut', assetTypeData, fit.d1);
-  document.getElementById('assetTypeCenter').textContent=fmt(assetTypeTotal);
   document.getElementById('assetTypeLegend').innerHTML=donutLegendHtml(assetTypeData,assetTypeTotal,fit.leg1);
 
-  // ── 투자시장 도넛 ──
-  drawDonut('marketDonut', marketData, fit.d1);
-  document.getElementById('marketCenter').textContent=fmt(marketTotal);
-  document.getElementById('marketLegend').innerHTML=donutLegendHtml(marketData,marketTotal,fit.leg1);
-
-  // ── 자산유형별 세부 종목 비중(대형 2중 링, 실제 종목명) ──
-  const tree = buildAssetClassTree(assets);
-  const treeTotal = tree.reduce((s,t)=>s+t.value,0);   // 그려지는 칸의 합 — 비중의 분모(음수 칸을 빼면 총자산보다 클 수 있다)
+  // ── 큰 도넛(2중 링: 자산유형 ▸ 실제 종목명)과 유형별 목록 ──
   document.getElementById('assetDetailCenter').textContent=fmt(total);
-  document.getElementById('assetDetailChips').innerHTML=assetTypeChipsHtml(tree,treeTotal);
-  const detailLegend = document.getElementById('assetDetailLegend');
-  if(fit.callout){
-    drawDonutCallouts('assetDetailDonut', tree, fit.detailW);
-    detailLegend.style.display='none'; detailLegend.innerHTML='';
-  }else{
-    drawDonutRings('assetDetailDonut', tree, fit.d2, fit.mode==='wide' ? 'fallback' : false);
-    detailLegend.style.display=''; detailLegend.innerHTML=donutDetailLegendHtml(tree,treeTotal);
-  }
+  drawDonutRings('assetDetailDonut', tree, fit.d2, document.querySelector('#allocDonutView .alloc-grid').dataset.mode==='wide' ? 'fallback' : false);
+  document.getElementById('assetDetailLegend').innerHTML=donutDetailLegendHtml(tree,treeTotal);
 
-  // 막대 그래프: 총자산 대비 % (음수면 막대 없이 텍스트만 표시)
-  // 계좌별로 나뉜 같은 종목명 자산도 종목 비중에서는 하나로 합쳐서 표시
-  const byName = {};
-  assets.forEach(a=>{ byName[a.name] = (byName[a.name]||0) + evKRW(a); });
-  // 접힘은 막대가 큰 도넛 바로 아래라 도넛과 같은 자산유형 색을 쓴다(펼침은 떨어진 칸이라 종목별 색 그대로)
-  const typeColOf = fit.mode==='narrow' ? {} : null;
-  if(typeColOf) tree.forEach(t=>t.list.forEach(a=>{ if(!typeColOf[a.name]) typeColOf[a.name] = t.color; }));
+  // 비중순 목록: 숫자는 총자산 대비 %, 막대 길이는 가장 큰 종목 대비
+  // 막대는 큰 도넛 옆(접힘은 바로 아래)이라 도넛과 같은 자산유형 색을 쓴다
+  const typeColOf = {};
+  tree.forEach(t=>t.list.forEach(a=>{ if(!typeColOf[a.name]) typeColOf[a.name] = t.color; }));
   const assetData = Object.entries(byName)
-    .map(([name,value],i)=>({label:dispName(name), value, color:typeColOf ? typeColOf[name]||'#8e8e93' : ASSET_COLS[i%ASSET_COLS.length]}))
+    .map(([name,value])=>({label:dispName(name), value, color:typeColOf[name]||'#8e8e93'}))
     .sort((a,b)=>b.value-a.value);
   // 보유 종목 전부 표시한다(예전에는 옆 도넛 칸 높이에 맞추려고 상위 몇 개만 그리고 나머지를 "기타 n종목"으로 합쳤다).
   // 세로 스크롤은 허용되므로 합치지 않는다.
+  const topVal = assetData.length ? assetData[0].value : 0;
   document.getElementById('barChart').innerHTML=assetData.map(d=>{
     const pct = total>0 ? (d.value/total)*100 : 0;
-    const barW = Math.max(0, pct); // 음수면 막대 없음
+    const barW = topVal>0 ? Math.max(0, d.value/topVal*100) : 0;   // 가장 큰 종목 = 막대 끝까지(총자산 100% 기준이면 10%도 점으로 보인다). 음수면 막대 없음
     const isNeg = d.value < 0;
     return`<div class="bar-row">
       <div class="bar-label" title="${String(d.label).replace(/"/g,'&quot;')}">${d.label}</div>
@@ -8675,14 +8374,10 @@ function renderDonuts(){
         <div class="bar-fill" style="width:${hideAmounts?0:barW}%;background:${d.color};"></div>
       </div>
       <div class="bar-pct" style="color:${isNeg?'#ff3b30':d.color}">
-        <span style="font-weight:700;">${maskAmt(pct.toFixed(1)+'%')}</span>
-        <span style="font-size:10px;color:var(--color-tertiary);margin-left:4px;">${fmt(d.value)}</span>
+        <span>${maskAmt(pct.toFixed(1)+'%')}</span><span>${fmt(d.value)}</span>
       </div>
     </div>`;
   }).join('');
-  // 접힘: 비중 막대를 큰 도넛 아래 [유형별 | 비중순] 자리로 옮긴다(펼치면 원래 칸으로)
-  const bars = document.getElementById('barChart'), barHost = document.querySelector(fit.mode==='narrow' ? '.alloc-detail-row' : '.alloc-bar-cell');
-  if(barHost && bars.parentElement!==barHost) barHost.appendChild(bars);
   fitBarLabels();
 
   drawAssetClassDistribution();
@@ -8697,7 +8392,7 @@ function fitBarLabels(){
   const base = labels[0].offsetWidth;
   let need = base;
   labels.forEach(l=>{ need = Math.max(need, l.scrollWidth); });
-  const cap = Math.floor(box.clientWidth*(isFold() ? 0.42 : 0.6));   // 접힘은 막대·비중·금액 몫을 남기고 긴 이름은 말줄임
+  const cap = Math.floor(box.clientWidth*0.42);   // 막대·비중·금액 몫을 남기고 긴 이름은 말줄임
   if(need>base) labels.forEach(l=>{ l.style.width = Math.min(need+1, Math.max(base,cap))+'px'; });
 }
 window.addEventListener('resize', ()=>{ try{ fitBarLabels(); }catch(e){} });
@@ -8705,15 +8400,16 @@ window.addEventListener('resize', ()=>{ try{ fitBarLabels(); }catch(e){} });
 /* ════════════════════════════════════════
    기능(C) 트리맵 — 비중 현황의 [도넛][트리맵] 토글
 ════════════════════════════════════════ */
-// 접힘 종목 목록 정렬: 유형별(자산유형으로 묶음) | 비중순(종목 하나씩 큰 순서)
+// 종목 목록 정렬: 유형별(자산유형으로 묶음) | 비중순(종목 하나씩 큰 순서)
 function setAllocSort(k){
-  document.querySelector('.alloc-detail-row').dataset.list = k;
+  document.querySelector('.alloc-list').dataset.list = k;
   document.querySelectorAll('#allocSortTabs button').forEach((b,i)=>b.classList.toggle('active', (i===0)===(k==='type')));
   fitBarLabels();
 }
 let allocView = 'donut';
 function setAllocView(view){
   allocView = view;
+  document.querySelector('.alloc-card').dataset.view = view;
   document.querySelectorAll('#allocViewTabs button').forEach(b=>b.classList.toggle('active', b.textContent===(view==='donut'?'도넛':'트리맵')));
   document.getElementById('allocDonutView').style.display = view==='donut' ? '' : 'none';
   document.getElementById('allocTreemapView').style.display = view==='treemap' ? '' : 'none';
@@ -9371,14 +9067,6 @@ function buildAssetClassTree(assetList){
     .sort((x,y)=>y.value-x.value)
     .map((t,i)=>Object.assign(t, {color:distTypeColor(t.key,i), agg:returnAgg(t.list)}));
 }
-// 자산유형 요약 칩 줄 — "● Core 45.2%  ● 주도주 20.1% …" (세부 종목 도넛)
-function assetTypeChipsHtml(tree, total){
-  return tree.map(t=>{
-    const pct = total>0 ? (t.value/total*100).toFixed(1) : '0.0';
-    return `<span class="type-chip"><i style="background:${t.color};"></i>${t.key}<b>${maskAmt(pct+'%')}</b></span>`;
-  }).join('');
-}
-
 // 캔버스 텍스트 줄바꿈: 공백 단위로 채우고, 한 단어가 넘치면 글자 단위로 자른다. maxLines 초과분은 마지막 줄을 …로 마감
 function wrapCanvasText(ctx, text, maxW, maxLines){
   const fits = s=>ctx.measureText(s).width<=maxW;
