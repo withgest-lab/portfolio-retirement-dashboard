@@ -313,7 +313,32 @@ async function cases(browser, o, app, logs) {
     await f.page.evaluate(() => swipeTabs._cfg.go(['buy', ''])); await sleep(400);
     await overlayCase(f.page, f.cdp, 'sig384 ⋯ 더보기 메뉴', () => openMoreMenu(), '.ios-menu.in', () => closeFoldPop(), -150, [290, 200]);
     await overlayCase(f.page, f.cdp, 'sig384 줄을 눌러 연 크게 보기', async () => { document.querySelector('#grid .sg-row').click(); for (let i = 0; i < 40 && !document.querySelector('#fullscreen-card svg.detail-chart'); i++) await new Promise(r => setTimeout(r, 250)); }, '#fullscreen-backdrop', () => closeFullscreen(), -150, [190, 420]);
+    // 크게 보기 안 차트: [일|주|월]·FOMC 화살표 줄이 탭을 받고, 그 위에서 시작한 밀기는 아무것도 바꾸지 않는다.
+    // 새 페이지에서 한다 — CDP로 민 다음의 첫 탭은 빈 페이지에서도 click이 안 나온다(브라우저 흉내의 특성, 앱 문제가 아님)
     await f.ctx.close();
+    const g = await openPage(browser, o, app, 384, 800, []);
+    await g.page.evaluate(() => { document.querySelector('#grid .sg-row').click(); });
+    await g.page.waitForSelector('#fullscreen-card .fomc-hit', { state: 'attached', timeout: 20000 }).catch(() => {});
+    await sleep(500);
+    const oscSt = () => g.page.evaluate(() => { const c = document.querySelector('#fullscreen-card'), a = c.querySelector('.tf-btn.active'); return (a ? a.dataset.tf : '-') + '/' + (c.querySelector('.fomc-tip') ? 'tip' : '') + '/' + state.mode; });
+    const at = async sel => { await g.page.evaluate(s => { const e = document.querySelector('#fullscreen-card ' + s); if (e) e.scrollIntoView({ block: 'center' }); }, sel); await sleep(400); return g.page.evaluate(s => { const e = document.querySelector('#fullscreen-card ' + s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width * 0.6), Math.round(r.top + r.height / 2)]; }, sel); };   // 스크롤 자석이 멈춘 뒤에 잰다
+    const o0 = await oscSt();
+    const mPt = await at('.tf-btn[data-tf=monthly]');
+    if (mPt) { await g.page.touchscreen.tap(mPt[0], mPt[1]); await sleep(300); }
+    check('sig384 [월]을 누름 → 월봉', (await oscSt()) === 'monthly//buy', `${o0}→${await oscSt()}`);
+    const fPt = await at('.fomc-hit');
+    await g.page.evaluate(() => { const h = document.querySelector('#fullscreen-card .fomc-hit'); if (h) window._fx = JSON.parse(h.dataset.marks).pop()[0]; });
+    if (fPt) {
+      const x = await g.page.evaluate(() => { const h = document.querySelector('#fullscreen-card .fomc-hit'), s = h.ownerSVGElement.getBoundingClientRect(); return Math.round(s.left + window._fx); });
+      await g.page.touchscreen.tap(x, fPt[1]); await sleep(200);
+      check('sig384 FOMC 화살표 줄을 누름 → 결정 내용', (await oscSt()) === 'monthly/tip/buy', await oscSt());
+      await g.page.touchscreen.tap(fPt[0], fPt[1] + 220); await sleep(200);
+      check('sig384 다른 곳을 누르면 닫힘', (await oscSt()) === 'monthly//buy', await oscSt());
+      const oPt = await at('.stack-osc svg');
+      await drag(g.cdp, oPt[0], oPt[1], -140, 0); await sleep(300);
+      check('sig384 RSI·MFI 칸 위에서 옆으로 밀기 → 그대로', (await oscSt()) === 'monthly//buy', await oscSt());
+    }
+    await g.ctx.close();
   }
   res.forEach(r => logs.push(`  ${r.ok ? '✓' : '✗'} ${r.name}${r.extra ? ' — ' + r.extra : ''}`));
   return res;

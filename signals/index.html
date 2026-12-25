@@ -385,8 +385,6 @@
   .period-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .detail-toolbar { margin-bottom: 0; }
 
-  /* 오실레이터(RSI·MFI) 패널 사이의 타임프레임 이름표 */
-  .tf-tag { font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 0 0 6px; }
 
   /* 종목 상세 "크게 보기" - iOS 푸시 화면처럼 페이지 전체를 채운다. 위에는 전폭 유리 바(닫기),
      내용은 폭·화면 크기와 상관없이 항상 세로 한 줄기: 위에 요약, 아래로 큰 차트들이 쌓인다.
@@ -429,7 +427,7 @@
   .card.fullscreen .stage-badge { font-size: 14px; padding: 5px 12px; }
   .card.fullscreen .recovery-line { font-size: 13px; }
   .card.fullscreen .biz-summary { font-size: 14px; }
-  .card.fullscreen .chart-label, .card.fullscreen .tf-tag { font-size: 13px; }
+  .card.fullscreen .chart-label { font-size: 13px; }
   .card.fullscreen .tf-badge { font-size: 12.5px; padding: 5px 10px; }
   /* 차트 하나하나가 흰 카드(포트폴리오의 .card와 같은 모양). 차트 폭은 JS가 이 안쪽 폭을 재서 그린다
      (LARGE_PANEL_PAD와 맞춰야 함). */
@@ -461,6 +459,20 @@
     background: none; border: 0; border-radius: 0; box-shadow: none; padding: 2px 0; margin: 0;
   }
   .card.fullscreen .chart-stack > .chart-block + .chart-block { border-top: 0.5px solid var(--hairline); }
+  /* FOMC 화살표를 누르면 나오는 결정 내용 */
+  .stack-price { position: relative; }
+  .fomc-hit { cursor: pointer; }
+  .fomc-tip {
+    position: absolute; z-index: 3; padding: 7px 11px; border-radius: 12px; background: var(--surface-1);
+    border: 0.5px solid var(--hairline); box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+    font-size: 12px; font-weight: 600; line-height: 1.55; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-primary);
+  }
+  .fomc-tip .more { font-weight: 500; color: var(--text-secondary); }
+  /* RSI·MFI 칸 머리: 이름(선 색 = 범례) + 봉 고르기 */
+  .osc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0; }
+  .osc-head .ttl { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .period-group.tf-group { grid-template-columns: repeat(3, 44px); margin: 0; }
+  .tf-group .period-btn { padding: 0; height: 28px; }
   .hist-head { display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; margin: 2px 0; }
   .hist-head .legend { gap: 2px 10px; font-size: 11.5px; }
   .card.fullscreen .hist-head .ttl { font-size: 13px; }
@@ -1000,14 +1012,14 @@
         </div>
       </section>
       <section>
-        <h3>일/주/월 RSI·MFI 배지는요? 왜 색이 2단계인가요?</h3>
+        <h3>일/주/월 RSI·MFI 배지는요? 언제 색이 켜지나요?</h3>
         <div class="help-group">
         <p><b>RSI</b> — 최근 오른 폭과 내린 폭을 비교해 사자/팔자 힘의 세기를 0~100으로 나타냅니다. <b>30 이하면 과매도</b>로 봅니다.</p>
         <p><b>MFI</b> — RSI와 비슷한데 거래량까지 반영합니다. <b>20 이하면 과매도</b>로 봅니다.</p>
-        <p><span class="dot" style="background:var(--status-warn)"></span> <b>근접(주황)</b> — RSI 35 이하 그리고 MFI 25 이하(과매도 문턱).</p>
-        <p><span class="dot" style="background:var(--status-crit)"></span> <b>확정 과매도(빨강)</b> — RSI 30 이하 그리고 MFI 20 이하. 둘 중 하나만 넘으면 켜지지 않아, 거래량 없이 가격만 흔들린 경우(또는 반대)를 걸러냅니다.</p>
+        <p>색은 <b>주봉과 월봉의 RSI</b>로만 켭니다. <span class="dot" style="background:var(--status-warn)"></span> <b>35 이하면 주황</b>(근접), <span class="dot" style="background:var(--status-crit)"></span> <b>30 이하면 빨강</b>(과매도)입니다. 일봉과 MFI는 값만 보여 줍니다.</p>
+        <p><b>왜 주봉·월봉 RSI만인가요?</b> — 152종목의 과거 신호를 1년 뒤 결과로 비교했습니다. 아무 때나 샀으면 보통 +12.7%에 100번 중 31번 손해였고, <b>주봉 RSI 30 이하</b>에서 샀으면 +21.9%에 26번, <b>월봉 RSI 30 이하</b>는 +24.5%에 25번이었습니다. 일봉 RSI 30 이하는 +11.9%에 33번으로 아무 때나 산 것과 같았고, MFI 조건을 더해도 나아지지 않았습니다(주봉 둘 다 +20.2%에 32번). 종목들이 함께 움직인 시기가 섞여 있으니 참고 수치로 보세요.</p>
         <p><b>다이버전스(●)</b> — 가격은 최근 30봉 신저점인데 RSI/MFI 저점은 이전보다 높은 날입니다. 내리는 힘이 약해진다는 신호지만 하락 중에도 자주 나오니 단독 매수 근거로 쓰지 마세요. 가격 차트의 빨간 점이 이 날이며, 색 단계와 별개로 항상 표시됩니다.</p>
-        <p class="note">일봉에 더해 주봉·월봉도 계산합니다(주·월 기준 RSI/MFI가 잘 맞았다는 경험 반영). 일봉은 단기, 월봉은 장기 흐름이며 점수 합산 없이 값만 보여줍니다.</p>
+        <p class="note">이번 주·이번 달 봉은 그 주나 달이 끝날 때까지 값이 바뀝니다.</p>
         <p class="note"><b>회색 박스 판단에는 쓰지 않습니다</b> — 2단계 이상에서 일봉 다이버전스·과매도가 나온 날과 안 나온 날의 1년 뒤 결과가 같았습니다(중앙값 약 +14%, 손실 32%). 주봉 과매도는 중앙값만 조금 높았습니다(+18% vs +15%).</p>
         </div>
       </section>
@@ -1016,10 +1028,12 @@
         <div class="help-group">
         <p><b>가격</b> — 가격 위에 지금까지의 최고가선(점선)을 겹쳐, 지금이 그 선에서 얼마나 떨어졌는지 보여줍니다. 빨간 점은 강세 다이버전스 감지일입니다. 선 색은 <b>선택 기간의 시작가</b>(기간 시작일 종가, 휴장이면 그 직전 거래일 — 1Y는 1년 전 그날, YTD는 작년 마지막 날) 기준으로 위면 초록, 아래면 빨강이고, 짧은 점선이 그 시작가입니다. 그래프 머리 오른쪽에 <b>시작가 → 현재가 · 수익률</b>(고른 기간 동안의 수익률 — 기간 버튼을 바꾸면 함께 바뀜)이 있고(좁은 화면은 시작·현재 낱말을 빼거나 한 줄 아래로), 수익률 색도 선과 같습니다. <b>주황 선은 200일선</b>(최근 200거래일 종가 평균)으로, 가격이 이 선 위면 긴 흐름이 오르는 중, 아래면 내리는 중으로 봅니다.</p>
         <p><b>차트 묶음</b> — 가격 · RSI·MFI·공포지수 · 낙폭 · 낙폭 국면 히스토그램은 같은 날짜 축의 한 카드입니다. 위아래 시점을 맞춰 보도록 옅은 세로 격자를 같은 날짜에 긋고, 날짜 글자는 맨 아래 히스토그램에만 적습니다. 펼친 화면에서는 기간 버튼~히스토그램이 한 화면에 들어가게 높이를 화면에 맞춥니다(아주 짧은 화면은 기간 버튼이 위로 지나가고, 그래도 모자라면 글자가 작아지지 않게 조금 스크롤됩니다).</p>
-        <p><b>연준 기준금리</b> — 가격 그래프 뒤 옅은 면은 금리 <b>추세 구간</b>입니다: 연준이 금리를 올리던 기간(인상기)은 빨강, 내리던 기간(인하기)은 파랑, 1년 넘게 그대로면 색이 없습니다(같은 방향 결정이 12개월 안에 이어지면 한 사이클로 봅니다. 마지막 결정 뒤 12개월이 안 지났으면 오늘까지 칠해 지금 추세를 보여 줍니다). 아래쪽 계단선은 기준금리(FOMC 목표 범위 상단) 자체로 오른 단은 빨강·내린 단은 파랑이고, 오른쪽 끝에 지금 값(<b>금리 4.00%</b>처럼, 색 = 지금 추세)이 있습니다. 인상기·인하기의 <b>시작에는 출발 금리, 끝에는 도달 금리</b>를 그 계단선 위의 <b>둥근 캡슐(큰 글자, 예: 5.50%)</b>로 적고(지금 이어지는 사이클의 끝은 오른쪽 값), 0.5%p 이상 큰 결정은 캡슐 없는 <b>작은 글자로 이름과 폭</b>을 붙입니다 — <b>빅스텝·빅컷 ±0.5%p · 자이언트 ±0.75%p · 울트라 ±1%p</b>(같은 폭이 연달아면 ×N, 예: 자이언트스텝 +0.75%p ×4). 캡슐 = 그때의 금리 수준(%), 작은 글자 = 한 번에 바꾼 폭(%p)이라 두 숫자가 헷갈리지 않습니다. 그래프 위 경계의 작은 표시는 FOMC 결정일입니다: <b>▲인상(빨강) · ▼인하(파랑) · •동결(회색)</b>, 화살표 개수가 폭입니다(▲ 0.25%p 스몰 · ▲▲ 0.5%p 빅 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p), 그 날짜에 아주 옅은 세로 점선(마우스를 올리면 날짜·폭·결정 뒤 범위). 기간이 길어 촘촘하면 동결 표시부터 생략합니다. 금리 사이클과 주가 흐름을 같은 날짜 축으로 견줘 보는 용도입니다. 자료: FRED·뉴욕 연은(금리), 연준 회의 일정(결정일).</p>
+        <p><b>연준 기준금리</b> — 가격 그래프 뒤 옅은 면은 금리 <b>추세 구간</b>입니다: 연준이 금리를 올리던 기간(인상기)은 빨강, 내리던 기간(인하기)은 파랑, 1년 넘게 그대로면 색이 없습니다(같은 방향 결정이 12개월 안에 이어지면 한 사이클로 봅니다. 마지막 결정 뒤 12개월이 안 지났으면 오늘까지 칠해 지금 추세를 보여 줍니다). 아래쪽 계단선은 기준금리(FOMC 목표 범위 상단) 자체로 오른 단은 빨강·내린 단은 파랑이고, 오른쪽 끝에 지금 값(<b>금리 4.00%</b>처럼, 색 = 지금 추세)이 있습니다. 계단선 위의 둥근 숫자는 고른 기간에서 <b>가장 높았던 금리와 가장 낮았던 금리</b>입니다(지금과 같으면 생략). 그래프 위 경계의 작은 표시는 FOMC 결정일입니다: <b>▲인상(빨강) · ▼인하(파랑) · •동결(회색)</b>, 화살표 개수가 폭입니다(▲ 0.25%p · ▲▲ 0.5%p 빅스텝·빅컷 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p 울트라). <b>화살표를 누르면</b> 날짜와 바뀐 폭, 바뀐 뒤 금리가 나옵니다. 촘촘해서 여러 번이 겹치면 폭이 큰 것부터 3번까지 보여 줍니다. 기간이 길어 촘촘하면 동결 표시부터 생략합니다. 금리 사이클과 주가 흐름을 같은 날짜 축으로 견줘 보는 용도입니다. 자료: FRED·뉴욕 연은(금리), 연준 회의 일정(결정일).</p>
         <p><b>낙폭</b> — 낙폭%를 시간순으로 그린 그래프입니다. 0%(신고가) 아래로 얼마나, 얼마나 오래 내려가 있었는지 보여줍니다. 기본은 회색이고, 아래 히스토그램에서 박스를 고르면 그 국면의 하락 구간은 빨강, 회복 구간은 초록으로 강조됩니다. 앰버 점선은 코로나19·2022 금리인상 같은 시장 전체 충격 시기, 또는 종목별 큰 낙폭(-25% 이상)의 조사된 원인입니다 — 이름은 바로 위 가격 그래프에 한 번만 적고 여기에는 점선과 저점 값만 둡니다(마우스를 올리면 설명). 원인을 못 찾으면 "확인 안 됨"으로 표시했고 아직 조사 안 된 국면도 있으니 참고용으로만 보세요.</p>
         <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 1·2·3단계 선, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 설명 박스도 카드 안 히스토그램 바로 아래에 나옵니다. 같은 박스를 다시 누르면 해제됩니다.</p>
-        <p><b>RSI·MFI·공포지수</b> — 가격 바로 아래 낮은 칸입니다(0~100). 주황 = RSI, 초록 = MFI, 회보라 = CNN 공포·탐욕 지수이고 오른쪽에 지금 값(공포지수는 공포·중립·탐욕 + 점수, 극단 구간 25 이하·75 이상이면 <b>(극)</b> — 예: 공포 10(극))이 있습니다. 왼쪽 숫자 30/20은 과매도 기준선(RSI 30, MFI 20)이고 그 위 글자가 봉 단위입니다. 공포지수가 <b>극단적 공포(25 이하)인 기간은 보라 세로 띠, 극단적 탐욕(75 이상)인 기간은 금색 세로 띠</b>로 칠해 위 가격과 바로 견줄 수 있고, 보라 띠마다 그 기간의 가장 낮은 공포지수를 점 아래 숫자로 적습니다(지금이 바닥이면 오른쪽 값과 같아 생략). 선택 기간이 3년 이하면 일봉 칸이 가격 아래에, 주·월봉 칸은 맨 아래에 붙고, 3~15년이면 주봉, 15년 초과면 월봉입니다(길수록 일봉이 빽빽해져 자동 전환). 공포지수 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
+        <p><b>RSI·MFI</b> — 가격 바로 아래 칸입니다(0~100). 굵은 주황이 RSI, 가는 초록이 MFI이고 오른쪽이 지금 값입니다. 점선은 RSI 30이고, <b>RSI가 그 아래로 내려간 곳만 색을 채우고 가장 낮은 값을 숫자로</b> 적습니다(깊은 순서로 3개까지). MFI는 20 아래인 구간만 선이 굵어집니다.</p>
+        <p><b>일 | 주 | 월</b> — RSI·MFI를 어느 봉으로 볼지 고릅니다. 기본은 6M까지 일봉, 그보다 길면 주봉입니다(보이는 주봉이 26개보다 적으면 일봉). 고른 봉은 다른 종목에서도 이어지고, 기간 버튼을 바꾸면 기본으로 돌아갑니다. 보이는 봉이 12개보다 적은 봉은 고를 수 없습니다.</p>
+        <p><b>공포 띠</b> — CNN 공포·탐욕 지수를 날짜별 색으로 보여 줍니다. <b>진한 보라는 극단적 공포(25 이하), 진한 금색은 극단적 탐욕(75 이상)</b>이고 옅은 색은 그 사이입니다. 띠 아래 숫자는 고른 기간에서 가장 낮았던 값, 오른쪽은 지금 값입니다(극단 구간이면 <b>(극)</b>). 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
         <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
         <p><b>지금만큼 빠졌을 때 샀다면</b> — 이 종목에 실제로 있었던 하락을 <b>한 번에 막대 하나</b>로 보여 줍니다. 신고가에서 다음 신고가까지가 하락 한 번이고, 그 깊이에 처음 닿은 날 종가에 사서 1년 뒤(252거래일) 얼마가 됐는지입니다. 위로 솟은 빨강은 오름, 아래 파랑은 내림이고, +100%가 넘는 막대는 잘라서 숫자만 적습니다. 막대를 누르면 그때의 날짜와 1년 사이 더 빠진 폭이, 표의 줄을 누르면 그 깊이(1·2·3단계)에서 산 결과가 나옵니다. 지금 깊이와 단계 선의 차이가 1%p 안이면 한 줄로 합칩니다.</p>
         <p class="note"><b>박스의 숫자와 다를 수 있습니다</b> — 회색 박스는 그런 날을 <b>날마다</b> 세고(오래 머문 하락이 여러 번 잡힘), 여기서는 <b>하락 한 번을 한 번</b>으로 셉니다. 둘이 반대로 보이면 이유를 한 문장으로 적습니다. 판단도 하락 한 번 기준으로 바꾸면 나은지 시험했지만(그날까지의 자료로 7개 분류 비교) 나아지지 않아 날마다 세는 방식을 그대로 씁니다: 매수로 본 신호의 1년 뒤 +16.1% · 손해 100번 중 28번(지금 방식) vs +15.8% · 29번(하락 한 번 기준), 2026-12-25 검증.</p>
@@ -1067,14 +1081,14 @@
         <p><span class="dot" style="background:var(--stage-3)"></span> <b>매도검토</b> · <span class="dot" style="background:var(--stage-2)"></span> <b>경고</b> · <span class="dot" style="background:var(--stage-1)"></span> <b>주의</b> · <span class="dot" style="background:var(--text-muted)"></span> <b>정상</b> — 천정 대비 낙폭이 종목별 과거 조정의 <b>P50(주의) / P25(경고) / P10(매도검토)</b>에 닿았는지입니다(매수 1·2·3단계와 같은 기준, 주의는 최소 -5%. P의 뜻은 매수 전략 도움말 참고). 대략 -10% / -16% / -29% 안팎이며 종목마다 다릅니다. 표본이 5개 미만이면 기본값 -10% / -17% / -30%를 씁니다. 막대 색은 현재 단계, 진한 세로선 3개는 각 기준입니다. 같은 낙폭을 매수 화면은 "관심", 매도 화면은 "위험 점검"으로 반대 방향에서 봅니다.</p>
         <p><b>신고가 기준</b>(60일 / 120일 / 52주 / 사상최고) — 무엇을 넘어야 "신고가 돌파"로 볼지 고릅니다. 하락 뒤 반등장에선 52주 신고가가 잘 안 나오므로 60·120일 기준을, 강한 상승장에선 사상 최고가 기준을 더 중시합니다.</p>
         <p><b>참고(주요 지수)</b> — SPY·QQQ·DIA·IWM·KODEX 200·KODEX 코스닥150은 계속 모아가는 대상이라 같은 계산이지만 "참고"로만 표시합니다.</p>
-        <p><b>일/주/월 RSI·MFI 배지</b> — 매수 전략과 반대로 <b>과열</b> 기준입니다. RSI 70 이상 그리고 MFI 80 이상이면 확정 과열(빨강), RSI 65·MFI 75 이상이면 근접(주황). <b>●하락다이버전스</b>는 가격이 최근 30봉 신고가인데 RSI/MFI 고점은 이전보다 낮은 날로, 오르는 힘이 식는다는 뜻입니다(가격 차트의 빨간 점). 상승장에서도 자주 나오므로 단독 매도 근거로 쓰지 마세요. 상세 차트 기준선은 RSI 70·MFI 80입니다.</p>
+        <p><b>일/주/월 RSI·MFI 배지</b> — 매수 전략과 반대로 <b>과열</b> 기준입니다. RSI 70 이상 그리고 MFI 80 이상이면 확정 과열(빨강), RSI 65·MFI 75 이상이면 근접(주황). <b>●하락다이버전스</b>는 가격이 최근 30봉 신고가인데 RSI/MFI 고점은 이전보다 낮은 날로, 오르는 힘이 식는다는 뜻입니다(가격 차트의 빨간 점). 상승장에서도 자주 나오므로 단독 매도 근거로 쓰지 마세요. 상세 차트에는 RSI 70 점선이 있고, 그 위로 올라간 곳만 색을 채웁니다. 과열은 1년 뒤 결과와 관계가 거의 없었으니 참고로만 보세요.</p>
         <p><b>사상 최대 낙폭 · 회복기간</b> — 매수 전략과 같은 의미입니다. 회복기간은 과거 조정이 천정을 다시 넘기까지 걸린 기간(최소·중간·최장)입니다.</p>
         </div>
       </section>
       <section>
         <h3>상세 차트 읽는 법</h3>
         <div class="help-group">
-        <p><b>가격 · 돌파/천정</b> — 그래프 제목 줄의 ━200일선 · ┄신고가 · ▲돌파 ▼천정이 범례입니다. 금리 추세 구간·FOMC 결정 표시와 RSI·MFI·공포지수 칸은 매수 전략과 같습니다. 점선은 신고가 기준선(직전 N봉 최고가), ▲는 신고가 돌파, ▼는 천정 확정 지점입니다. 히스토그램에서 박스를 고르면(없으면 진행 중인 사이클) 그 사이클의 <b>돌파 · 천정 · 주의 · 경고 · 매도검토 · 바닥</b> 시점이 함께 표시됩니다.</p>
+        <p><b>가격 · 돌파/천정</b> — 그래프 제목 줄의 ━200일선 · ┄신고가 · ▲돌파 ▼천정이 범례입니다. 금리 표시와 RSI·MFI 칸, 공포 띠는 매수 전략과 같습니다(숫자는 가장 높았던 값). 점선은 신고가 기준선(직전 N봉 최고가), ▲는 신고가 돌파, ▼는 천정 확정 지점입니다. 히스토그램에서 박스를 고르면(없으면 진행 중인 사이클) 그 사이클의 <b>돌파 · 천정 · 주의 · 경고 · 매도검토 · 바닥</b> 시점이 함께 표시됩니다.</p>
         <p><b>천정 대비 낙폭</b> — 0%가 천정이고 아래로 내려갈수록 깊은 조정입니다. 가로선 3개가 주의/경고/매도검토 지점이며 이름과 낙폭은 오른쪽 여백에 적힙니다. 선은 회색이고, 사이클을 선택하면 상승 구간은 초록, 하락 구간은 빨강으로 강조됩니다.</p>
         <p><b>돌파→천정→하락 사이클 히스토그램</b> — 한 사이클(돌파→상승→천정→하락→최저점)을 위 차트들과 같은 날짜축에 나란히 보여줍니다. 0% 선 위 초록 막대는 돌파→천정 상승(높이=상승률), 아래 박스는 천정→최저점 하락(높이=낙폭), 폭은 기간입니다. 위·아래 눈금이 같아(1%당 같은 높이) 길이로 "오른 폭 vs 빠진 폭"을, 기울기(높이÷폭)로 속도를 비교할 수 있습니다. 저점 이후 회복은 연한 회색 박스(저점→이전 신고가 복귀)와 녹색 점선(천정 수준 회복)으로 이어지고, 회복 못 했으면 회색 박스만 남습니다. 연한 색은 지난 사이클, 진한 색은 진행중이며 점선 박스는 천정 미확정('주의' 전)의 현재 하락입니다. 위 막대가 갈수록 낮아지거나 아래 박스가 훨씬 가파르면 경계 신호로 읽습니다. 막대를 누르면 가격 차트에 상승(초록)·하락(빨강) 구간이 표시되고, 아래 상세 박스에 상승/하락 속도가 나옵니다(선택이 없으면 진행중 사이클). 너무 큰 상승은 막대 끝을 ∿로 끊고 실제 %를 적습니다.</p>
         <p><b>과거 신호 성과</b> — 같은 단계에 처음 들어간 뒤 6·12개월 수익률과 추가 하락의 중앙값입니다. 5건 미만이면 "데이터 부족"이며, 같은 천정의 사례끼리는 독립적이지 않아 참고용입니다.</p>
@@ -1211,9 +1225,10 @@
 </div>
 
 <script src="drop-cases.js?v=20261225"></script>
+<script src="osc-view.js?v=20261225"></script>
 <script>
 let DATA = null;
-let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", search: "", mode: "buy", lookback: "250", onlyNew: false };
+let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", osc: null, search: "", mode: "buy", lookback: "250", onlyNew: false };
 let fullscreenSymb = null;
 // 포트폴리오 비교 화면 안에서 열린 경우(?embed=1&symb=…&mode=buy|sell) — 그 종목 크게 보기만 보여주고, 바깥과 postMessage로 주고받는다
 const URLQ = new URLSearchParams(location.search);
@@ -1229,7 +1244,6 @@ function postParent(msg) { if (EMBED && window.parent !== window) { try { window
 // 직전 단계를 미리 알아챌 수 있게 한다. RSI/MFI가 "둘 다" 이 기준을 넘어야
 // 배지가 켜진다(하나만 넘는 경우는 표시 안 함).
 const RSI_OVERSOLD = 30, MFI_OVERSOLD = 20;
-const RSI_NEAR_OVERSOLD = 35, MFI_NEAR_OVERSOLD = 25;
 
 // 기간 선택 버튼(1M~ALL) - [라벨, 일수](ALL은 Infinity, YTD는 고정 일수가 아니라
 // "올해 1/1부터"라는 달력 기준이라 null로 표시하고 sliceByPeriod/periodButtonsHtml에서
@@ -1275,18 +1289,25 @@ function spanDays(records) {
   return (toTs(records[records.length - 1].date) - toTs(records[0].date)) / 86400000;
 }
 
-// RSI·MFI는 최소 14개 봉을 되돌아봐야 의미가 생기는 지표(RSI-14/MFI-14, 업계 표준
-// lookback)라, 표시 구간에 그 타임프레임 봉이 너무 적으면(추세를 읽을 수 없을 만큼
-// 점이 몇 개 안 됨) 오히려 안 보여주는 게 낫다. 봉 개수 기준으로 4단계:
-// - 6개월 미만: 주봉이면 4~13개 점뿐이라 추세 판단 불가 - 일봉만.
-// - 6개월~3년 미만: 주봉 26개 이상 확보되지만 월봉은 아직 6~35개뿐이라 생략 - 일봉+주봉.
-// - 3~15년: 일봉은 너무 빽빽하고 월봉은 아직 부족 - 주봉만.
-// - 15년 초과: 월봉만.
-function timeframesForSpan(days) {
-  if (days < 182) return [["daily", "일봉"]];
-  if (days < 365 * 3) return [["daily", "일봉"], ["weekly", "주봉"]];
-  if (days <= 365 * 15) return [["weekly", "주봉"]];
-  return [["monthly", "월봉"]];
+// RSI·MFI 칸에 쓸 봉(계산은 osc-view.js): 기본은 기간 버튼으로 정하고(6M까지 일봉, 그보다 길면 주봉),
+// 사용자가 [일|주|월]로 고른 봉(state.osc)은 기간을 바꿀 때까지 이어진다.
+// 주봉·월봉의 날짜는 그 봉의 마지막 거래일로 맞춘다 → 진행 중인 봉이 미래에 찍히지 않는다.
+// 반환: { tf, recs, counts }
+function oscForPeriod(detail) {
+  const daily = detail.daily || [];
+  if (!detail._oscBars) {
+    const days = daily.map(r => r.date);
+    const bars = tf => OscView.maskWarmup(OscView.alignDates(detail[tf] || [], days));
+    detail._oscBars = { daily: OscView.maskWarmup(daily), weekly: bars("weekly"), monthly: bars("monthly") };
+  }
+  const cutoff = periodCutoff(daily, state.period), recs = {}, counts = {};
+  OscView.TFS.forEach(k => {
+    const all = detail._oscBars[k];
+    recs[k] = cutoff == null ? all : all.filter(r => toTs(r.date) >= cutoff);
+    counts[k] = recs[k].length;
+  });
+  const tf = OscView.pickTf(state.osc, state.period, counts);
+  return { tf, recs: recs[tf], counts };
 }
 
 function escapeHtml(s) {
@@ -1448,10 +1469,8 @@ function timeframeBadgesHtml(timeframes) {
     const t = (timeframes && timeframes[key]) || {};
     const rsiTxt = t.rsi == null ? "-" : t.rsi.toFixed(0);
     const mfiTxt = t.mfi == null ? "-" : t.mfi.toFixed(0);
-    // RSI·MFI 둘 다 과매도(근접/확정)에 도달해야 알람 - 하나만 넘는 경우는 켜지지 않는다.
-    let cls = "";
-    if (t.rsi != null && t.mfi != null && t.rsi <= RSI_OVERSOLD && t.mfi <= MFI_OVERSOLD) cls = "confirmed";
-    else if (t.rsi != null && t.mfi != null && t.rsi <= RSI_NEAR_OVERSOLD && t.mfi <= MFI_NEAR_OVERSOLD) cls = "near";
+    // 색은 주봉·월봉의 RSI로만 켠다(osc-view.js) — 1년 뒤 결과가 좋았던 것은 이 둘뿐이고, 일봉과 MFI는 더해 주는 것이 없었다.
+    const cls = OscView.oversoldLevel(key, t.rsi);
     return `<span class="tf-badge ${cls}">${label} RSI ${rsiTxt} · MFI ${mfiTxt}${t.divergence ? " ●다이버전스" : ""}</span>`;
   }).join("");
 }
@@ -1739,11 +1758,13 @@ function lineChartSvg(records, opts) {
   const titleTop = opts.cornerTitle ? 10 + (opts.rates && RATES ? 17 : 6) : 0;
   const evTop = usedRows ? 12 + usedRows * rowGap + 4 + (opts.rates && RATES ? 9 : 0) : 0;
   const baseTop = opts.compact ? 5 : (opts.rates && RATES ? 19 : 12);
-  // 압축 칸의 공포지수 극단적 공포 구간이 보이면 바닥 숫자(점 아래) 자리를 아래 여백에 둔다
-  const fngLowRoom = !!opts.compact && opts.series.some(s => s.zone && records.some(r => r[s.key] != null && r[s.key] <= FNG_FEAR));
-  const margin = { top: Math.max(minTop, baseTop, titleTop, evTop), right, bottom: (opts.noXAxis ? 6 : fReg + 10) + (fngLowRoom ? fSmall - 1 : 0), left };
+  // 압축 칸 아래의 공포지수 띠(opts.strip): 사이 6 + 띠 8 + 숫자 한 줄
+  const strip = opts.strip && opts.strip.pts.length ? opts.strip : null;
+  const margin = { top: Math.max(minTop, baseTop, titleTop, evTop), right, bottom: strip ? STRIP_GAP + STRIP_BAR + fSmall + 2 : (opts.noXAxis ? 6 : fReg + 10), left };
   const innerH = H - margin.top - margin.bottom;
   const plotL = margin.left, plotR = W - margin.right, plotB = margin.top + innerH;
+  const stripT = plotB + STRIP_GAP, stripB = stripT + STRIP_BAR;
+  const markB = strip ? stripB : plotB;   // 고른 국면의 점선은 띠까지 내려간다
   // 값 라벨(저점 %)이 내려갈 수 있는 최대 y - 맨 아래 날짜 눈금과 겹치지 않게 그 위에서 멈춘다.
   const labelYMax = plotB - 6;
   const yAt = v => margin.top + innerH - ((v - yMin) / (yMax - yMin)) * innerH;
@@ -1764,36 +1785,13 @@ function lineChartSvg(records, opts) {
   // 연준 기준금리(가격 그래프만): 추세 구간 면 + 금리 계단은 가격 선 아래, 결정 표시는 맨 위(fg)
   const rov = opts.rates ? rateOverlaySvg(dStart, dEnd, { plotL, plotR, top: margin.top, bottom: plotB, dx, fs: fSmall }) : null;
   if (rov) body += rov.bg;
-  // 공포·탐욕 극단 구간(opts.series의 zone): 그 기간을 세로 띠로 — 극단적 공포 = 보라, 극단적 탐욕 = 금색.
-  // 극단적 공포 구간마다 가장 낮은 값(바닥)을 모아 두었다가 선을 다 그린 뒤 점 아래에 숫자로(낙폭 그래프의 저점 숫자와 같은 방식).
   const occ = [];   // 그래프 안에 놓인 글자 사각형(맨 마지막 금리 글자가 피한다)
-  const fngLows = [];
   let kpiI = -1;
   if (opts.kpiAt) {
     const tt = new Date(opts.kpiAt + "T00:00:00").getTime();
     let best = Infinity;
     records.forEach((r, i) => { const dd = Math.abs(new Date(r.date + "T00:00:00").getTime() - tt); if (dd < best) { best = dd; kpiI = i; } });
   }
-  opts.series.filter(s => s.zone).forEach(s => {
-    const half = Math.max(0.6, innerW / Math.max(1, n) / 2);
-    let run = null;
-    const flush = () => {
-      if (!run) return;
-      if (run.fear) fngLows.push({ v: run.minV, i: run.minI });
-      const x1 = Math.max(plotL, run.x0 - half), x2 = Math.min(plotR, run.x1 + half);
-      body += `<rect x="${x1.toFixed(1)}" y="${margin.top}" width="${Math.max(1.2, x2 - x1).toFixed(1)}" height="${innerH}" style="fill:${run.fear ? "var(--fng-fear)" : "var(--fng-greed)"}" opacity="${run.fear ? 0.13 : 0.17}"><title>${run.fear ? "극단적 공포" : "극단적 탐욕"} ${fmtDateFull(run.d0)} ~ ${fmtDateFull(run.d1)}</title></rect>`;
-      run = null;
-    };
-    records.forEach((r, i) => {
-      const v = r[s.key];
-      const z = v == null ? 0 : v <= FNG_FEAR ? 1 : v >= FNG_GREED ? 2 : 0;
-      if (!z) { flush(); return; }
-      if (run && run.fear === (z === 1)) { run.x1 = xAt(i); run.d1 = r.date; if (v < run.minV) { run.minV = v; run.minI = i; } }
-      else { flush(); run = { fear: z === 1, x0: xAt(i), x1: xAt(i), d0: r.date, d1: r.date, minV: v, minI: i }; }
-    });
-    flush();
-  });
-
   // 히스토그램에서 고른 국면의 구간(시작~끝)은 옅은 인디고 배경 띠로 - 선 아래에 깔려 데이터를 가리지 않는다.
   laidOut.filter(ev => ev.isBand).forEach(ev => {
     const bc = ev.color || "var(--select)";   // 매도 모드: 상승 띠=초록, 하락 띠=빨강
@@ -1816,7 +1814,7 @@ function lineChartSvg(records, opts) {
       const color = it.color || "var(--text-muted)";
       body += `<line x1="${plotL}" x2="${plotR}" y1="${it.y}" y2="${it.y}" stroke="${color}" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
       if (opts.gutterThresholds) { gutterThr.push({ y: it.y, label: it.label, color }); return; }   // 라벨은 아래에서 오른쪽 여백에 그린다
-      if (opts.thresholdLabels === false) return;   // 압축 칸: 숫자는 왼쪽 여백에 한 번(opts.thrLabel)
+      if (opts.thresholdLabels === false) return;   // 압축 칸: 숫자는 왼쪽 여백에
       const ty = it.row === 1 ? it.y + rowGap : it.y - 3;
       body += `<text x="${plotR - 4}" y="${ty}" text-anchor="end" font-size="${fReg}" style="${TEXT_HALO}" fill="${color}">${it.label}</text>`;
     });
@@ -1871,15 +1869,6 @@ function lineChartSvg(records, opts) {
       d += (d === "" ? "M" : "L") + x + "," + yAt(r[s.key]) + " ";
     });
     if (!d) return;
-    if (s.zone) {
-      const cf = "lzf" + (++chartUid), cg = "lzg" + chartUid;
-      const yF = yAt(FNG_FEAR), yG = yAt(FNG_GREED);
-      defs += `<clipPath id="${cf}"><rect x="0" y="${yF}" width="${W}" height="${Math.max(0, H - yF)}"/></clipPath><clipPath id="${cg}"><rect x="0" y="0" width="${W}" height="${Math.max(0, yG)}"/></clipPath>`;
-      body += `<path d="${d}" fill="none" style="stroke:${s.color}" stroke-width="${s.width || 1.3}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
-      body += `<path d="${d}" fill="none" style="stroke:var(--fng-fear)" stroke-width="${(s.width || 1.3) + 0.5}" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${cf})"/>`;
-      body += `<path d="${d}" fill="none" style="stroke:var(--fng-greed)" stroke-width="${(s.width || 1.3) + 0.5}" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${cg})"/>`;
-      return;
-    }
     // s.area === "zero": 0 기준선과 선 사이를 옅게 채움.
     if (s.area === "zero") {
       const baseY = Math.min(plotB, Math.max(margin.top, yAt(0)));
@@ -1900,7 +1889,14 @@ function lineChartSvg(records, opts) {
       }
       body += `<path d="${d}L${lastX},${zeroBaseY} L${firstX},${zeroBaseY} Z" fill="url(#${gid})" stroke="none"${clipAttr}/>`;
     }
-    body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dashed ? 'stroke-dasharray="4 4"' : ""} stroke-linecap="round" stroke-linejoin="round"${clipAttr}/>`;
+    body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dashed ? 'stroke-dasharray="4 4"' : ""} stroke-linecap="round" stroke-linejoin="round"${s.opacity ? ` opacity="${s.opacity}"` : ""}${clipAttr}/>`;
+    // s.over({v, dir, fill}): 기준선을 넘은 부분만 강조 — 선을 굵게, fill이면 기준선과 선 사이를 채운다(RSI 30 아래 등)
+    if (s.over) {
+      const oy = yAt(s.over.v), cid = "lov" + (++chartUid), ot = s.over.dir < 0 ? oy : 0, oh = s.over.dir < 0 ? H - oy : oy;
+      defs += `<clipPath id="${cid}"><rect x="0" y="${ot}" width="${W}" height="${Math.max(0, oh)}"/></clipPath>`;
+      if (s.over.fill) body += `<path d="${d}L${lastX},${oy} L${firstX},${oy} Z" fill="${s.color}" opacity="0.3" stroke="none" clip-path="url(#${cid})"/>`;
+      body += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${cid})"/>`;
+    }
     if (s.area === "zero-grad" && hlSegs.length) {
       hlSegs.forEach(seg => {
         const pts = [];
@@ -1941,12 +1937,12 @@ function lineChartSvg(records, opts) {
       const v = records[kpiI][s.key];
       if (v == null) return null;
       const txt = s.split ? nowFmt(v) : String(Math.round(v));
-      const col = s.nowColorFn ? s.nowColorFn(v) : (s.split ? "var(--text-primary)" : s.color);
+      const col = s.split ? "var(--text-primary)" : s.color;
       return { kx, y: yAt(v), txt, col, w: textW(txt, fSmall, true), ph: PH };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
     if (items.length) {
       const right = kx + OFF + Math.max(...items.map(i => i.w)) + PADX <= plotR;
-      const lo = margin.top + fSmall, hi = plotB + Math.min(fSmall, margin.bottom - 3);
+      const lo = margin.top + fSmall, hi = strip ? plotB + 1 : plotB + Math.min(fSmall, margin.bottom - 3);
       let prev = -Infinity;
       items.forEach(it => { it.ly = Math.max(it.y + fSmall * 0.35, prev + STEP, lo); prev = it.ly; });
       let lim = hi;
@@ -1962,26 +1958,54 @@ function lineChartSvg(records, opts) {
     }
   }
 
-  // 공포지수 바닥 숫자: 깊은 바닥부터 점 아래 → 위 → 오른쪽 → 왼쪽 중 다른 숫자·고른 국면 값 알약과 안 겹치는 첫 자리. 바닥이 마지막 점(지금)이면
-  // 오른쪽 거터 '공포 N(극)'과 같은 값이라 뺀다(한 화면 중복 문구 금지).
-  if (fngLows.length) {
-    const lastI = (() => { const zs = opts.series.find(s => s.zone); let k = n - 1; while (k >= 0 && records[k][zs.key] == null) k--; return k; })();
-    const placedF = [];
-    fngLows.filter(f => f.i !== lastI && !(kpiI >= 0 && Math.abs(xAt(f.i) - xAt(kpiI)) < 26)).sort((a, b) => a.v - b.v).forEach(f => {
-      const fx = xAt(f.i), fy = yAt(f.v), txt = String(Math.round(f.v)), w = textW(txt, fSmall, true);
-      const spots = [[fx, fy + fSmall + 3, "middle"], [fx, fy - 5, "middle"], [fx + 6, fy + fSmall * 0.35, "start"], [fx - 6, fy + fSmall * 0.35, "end"]];
+  // 기준선을 넘은 구간의 저점(매도는 고점) 숫자(s.over.max개까지): 점 아래(고점은 위) → 옆 → 반대쪽 중 다른 글자와 안 겹치는 첫 자리.
+  // 마지막 봉이면 오른쪽 거터의 지금 값과 같아 뺀다.
+  opts.series.filter(s => s.over && s.over.max).forEach(s => {
+    const pts = records.map((r, i) => ({ x: xAt(i), v: r[s.key] }));
+    let lastI = n - 1; while (lastI >= 0 && records[lastI][s.key] == null) lastI--;
+    const placedO = [], dn = s.over.dir < 0;
+    OscView.extremes(pts, s.over.v, s.over.dir, s.over.max, 40).forEach(f => {
+      if (f.i === lastI || (kpiI >= 0 && Math.abs(f.x - xAt(kpiI)) < 30)) return;
+      const fy = yAt(f.v), txt = String(Math.round(f.v)), w = textW(txt, fSmall, true);
+      const under = [f.x, fy + fSmall + 2, "middle"], above = [f.x, fy - 5, "middle"];
+      const spots = [dn ? under : above, [f.x + 5, fy + fSmall * 0.35, "start"], [f.x - 5, fy + fSmall * 0.35, "end"], dn ? above : under];
       const spot = spots.map(([x, y, a]) => {
         const an = a === "middle" ? fitAnchor(x, w, plotL, plotR) : a;
         const l = an === "start" ? x : an === "end" ? x - w : x - w / 2;
-        return { x, y, an, l, r: l + w, top: y - fSmall, bot: y + 2 };
-      }).find(q => q.l >= plotL && q.r <= plotR && q.top >= margin.top - 1 && q.bot <= H - 1
-        && !placedF.some(o => q.l < o.r + 3 && q.r > o.l - 3 && q.top < o.bot + 1 && q.bot > o.top - 1)
+        return { x, y, an, l, r: l + w, top: y - fSmall * 0.8, bot: y };
+      }).find(q => q.l >= plotL && q.r <= plotR && q.top >= 0 && q.bot <= (strip ? stripT - 1 : H - 1)
+        && !placedO.some(o => q.l < o.r + 3 && q.r > o.l - 3 && q.top < o.bot + 1 && q.bot > o.top - 1)
         && !kpiItems.some(o => q.l < o.bl + o.bw + 2 && q.r > o.bl - 2 && q.top < o.bt + o.ph + 1 && q.bot > o.bt - 1));
-      body += `<circle cx="${fx}" cy="${fy}" r="2.4" style="fill:var(--fng-fear)" stroke="var(--surface-1)" stroke-width="1"><title>극단적 공포 바닥 ${Math.round(f.v)} · ${fmtDateFull(records[f.i].date)}</title></circle>`;
       if (!spot) return;
-      placedF.push(spot);
-      body += `<text x="${spot.x}" y="${spot.y}" text-anchor="${spot.an}" font-size="${fSmall}" font-weight="700" style="fill:var(--fng-fear);${TEXT_HALO}">${txt}</text>`;
+      placedO.push(spot);
+      occ.push({ l: spot.l, r: spot.r, t: spot.top, b: spot.bot });
+      body += `<text class="osc-low" x="${spot.x}" y="${spot.y}" text-anchor="${spot.an}" font-size="${fSmall}" font-weight="700" style="${TEXT_HALO}" fill="${s.color}">${txt}</text>`;
     });
+  });
+
+  // 공포지수 띠: 5단계 색(보라 = 공포, 금색 = 탐욕) + 가장 극단인 값 하나(매수는 최저, 매도는 최고) + 지금 값(오른쪽).
+  // 고른 국면이 있으면 그 바닥 날짜의 값을 대신 적는다. 이름은 왼쪽 여백에.
+  if (strip) {
+    const mid = stripT + STRIP_BAR / 2, clip = "lst" + (++chartUid), ny = stripB + fSmall + 0.5;
+    const pts = strip.pts.map(q => ({ x: dx(q.date), v: q.v, date: q.date }));
+    defs += `<clipPath id="${clip}"><rect x="${plotL}" y="${stripT}" width="${innerW}" height="${STRIP_BAR}" rx="2.5"/></clipPath>`;
+    body += `<g clip-path="url(#${clip})"><rect x="${plotL}" y="${stripT}" width="${innerW}" height="${STRIP_BAR}" style="fill:var(--fill)"/>`
+      + OscView.fngBands(pts, plotL, plotR, 1.5, Math.max(6, innerW * 0.05)).map(b =>
+        `<rect x="${b.x0.toFixed(1)}" y="${stripT}" width="${(b.x1 - b.x0 + 0.3).toFixed(1)}" height="${STRIP_BAR}" style="fill:${FNG_BAND[b.zone][0]}" opacity="${FNG_BAND[b.zone][1]}"/>`).join("") + `</g>`;
+    body += `<text x="${plotL - 6}" y="${mid + fSmall * 0.35}" text-anchor="end" font-size="${fSmall}" font-weight="600" fill="var(--text-secondary)">공포</text>`;
+    const last = pts[pts.length - 1];
+    if (strip.now != null) body += `<text x="${plotR + 8}" y="${mid + fReg * 0.35}" font-size="${fReg}" font-weight="700" style="fill:${fngColor(strip.now)}">${fngNowLabel(strip.now)}</text>`;
+    let mark = null;
+    if (opts.kpiAt) mark = [...pts].reverse().find(q => q.date <= opts.kpiAt && daysBetween(q.date, opts.kpiAt) <= 6) || null;
+    else {
+      mark = pts.reduce((a, q) => (!a || (strip.dir < 0 ? q.v < a.v : q.v > a.v) ? q : a), null);
+      if (mark && (mark === last || (OscView.fngZone(mark.v) !== (strip.dir < 0 ? 0 : 4)))) mark = null;   // 지금이 가장 극단이거나 극단 구간이 없으면 숫자를 두지 않는다
+    }
+    if (mark) {
+      const txt = String(Math.round(mark.v)), w = textW(txt, fSmall, true);
+      body += `<line x1="${mark.x}" x2="${mark.x}" y1="${stripT - 1.5}" y2="${stripB + 1.5}" stroke="var(--text-primary)" stroke-width="1.2"/>`;
+      body += `<text class="fng-low" x="${mark.x}" y="${ny}" text-anchor="${fitAnchor(mark.x, w, plotL, plotR)}" font-size="${fSmall}" font-weight="700" style="fill:${fngColor(mark.v)}">${txt}</text>`;
+    }
   }
 
   // 이벤트 라벨/점선. 구간 띠(band)는 라벨만(경계선은 위에서 이미 그렸다).
@@ -1994,7 +2018,7 @@ function lineChartSvg(records, opts) {
     const weight = ev.isSelection ? "700" : "500";
     const tooltip = escapeHtml(ev.cause ? ev.cause : (ev.isBand ? ev.label : `${ev.label} 시기와 겹침`));
     if (!ev.isBand) {
-      body += `<line x1="${ev.x}" x2="${ev.x}" y1="${hasLabel ? labelY + 4 : margin.top}" y2="${plotB}" stroke="${color}" stroke-width="1" stroke-dasharray="2 3" opacity="0.75"><title>${tooltip}</title></line>`;
+      body += `<line x1="${ev.x}" x2="${ev.x}" y1="${hasLabel ? labelY + 4 : margin.top}" y2="${markB}" stroke="${color}" stroke-width="1" stroke-dasharray="2 3" opacity="0.75"><title>${tooltip}</title></line>`;
     }
     // 글자는 모든 점선을 그은 뒤에(evText) — 윗줄 이벤트의 점선이 아랫줄 이벤트 글자를 가로지르지 않게(글자 halo가 덮는다)
     if (hasLabel) evText += `<text x="${ev.x}" y="${labelY}" text-anchor="${ev.anchor}" font-size="${fSmall}" font-weight="${weight}" style="${TEXT_HALO}" fill="${color}"><title>${tooltip}</title>${escapeHtml(ev.label)}</text>`;
@@ -2043,15 +2067,24 @@ function lineChartSvg(records, opts) {
       const px = xAt(pi), py = yAt(pv);
       const w = textW(pm.label, fSmall, true);
       const onLeft = px + 6 + w > plotR;
-      const lx = onLeft ? px - 6 : px + 6;
-      const l0 = onLeft ? lx - w : lx, r0 = l0 + w;
+      let lx = onLeft ? px - 6 : px + 6, l0 = onLeft ? lx - w : lx, r0 = l0 + w;
       const base = pm.below ? py + fSmall + 5 : py - 6;
       const step = pm.below ? fSmall + 2 : -(fSmall + 2);
       const fit = y => Math.min(plotB + 2, Math.max(margin.top + fSmall, y));
       const hits = y => placed.some(q => l0 < q.r + 3 && r0 > q.l - 3 && y - fSmall < q.ly + 1 && y + 1 > q.ly - fSmall);
       // 기본 자리 → 같은 방향으로 한 줄씩 → 반대 방향으로 한 줄씩(그래프 안에서) 중 처음 비는 자리
       const cands = [0, 1, 2, 3, 4, -1, -2, -3].map(k => fit(base + k * step));
-      const ly = cands.find(y => !hits(y)) ?? cands[0];
+      let ly = cands.find(y => !hits(y));
+      // 낮은 그래프에서 한 줄씩 옮긴 자리가 모두 차면: 가까운 높이부터 1px씩 훑고, 그래도 없으면 다른 글자 왼쪽으로 비켜 놓는다
+      const free = () => { const ys = []; for (let y = margin.top + fSmall; y <= plotB + 2; y++) ys.push(y); return ys.sort((a, b) => Math.abs(a - base) - Math.abs(b - base)).find(y => !hits(y)); };
+      if (ly == null) ly = free();
+      for (let k = 0; ly == null && k < 3; k++) {
+        const nl = Math.min(...placed.filter(q => q.l < r0 + 3 && q.r > l0 - 3).map(q => q.l)) - 4;
+        if (nl - w < plotL) break;
+        lx = onLeft ? nl : nl - w; l0 = nl - w; r0 = nl;
+        ly = free();
+      }
+      if (ly == null) ly = cands[0];
       placed.push({ l: l0, r: r0, ly });
       occ.push({ l: l0, r: r0, t: ly - fSmall, b: ly + 2 });
       body += `<circle cx="${px}" cy="${py}" r="3.8" fill="${pm.color}" stroke="var(--surface-1)" stroke-width="1.5"><title>${escapeHtml(pm.label)} ${escapeHtml(fmtDateFull(pm.date))}</title></circle>`;
@@ -2127,15 +2160,11 @@ function lineChartSvg(records, opts) {
     occ.push({ l: it.bl, r: it.bl + it.bw, t: it.bt, b: it.bt + it.ph });
   });
 
-  // y축: 위/중간/아래 3곳에 값을 찍는다(각 눈금선 높이에 맞춰). 압축 칸(0~100 고정)은 숫자 대신
-  // 왼쪽 여백 위에 시간축 이름(일봉·주봉·월봉), 기준선 높이에 기준값(예: 30/20 — 색이 곧 어느 지표인지)을 한 번만.
+  // y축: 위/중간/아래 3곳에 값을 찍는다(각 눈금선 높이에 맞춰). 압축 칸(0~100 고정)은 숫자 대신 기준선 값(30 또는 70)만.
   if (opts.compact) {
-    let tagB = -Infinity;
-    if (opts.leftTag) { tagB = margin.top + fSmall; body += `<text x="${plotL - 6}" y="${tagB}" text-anchor="end" font-size="${fSmall}" font-weight="600" fill="var(--text-secondary)">${escapeHtml(opts.leftTag)}</text>`; }
-    if (opts.thrLabel && thresholds.length) {
-      const ty = thresholds.reduce((a, t) => a + yAt(t.value), 0) / thresholds.length + fSmall * 0.35;
-      body += `<text x="${plotL - 6}" y="${Math.min(plotB + 2, Math.max(ty, tagB + fSmall + 1))}" text-anchor="end" font-size="${fSmall}" font-weight="600">${opts.thrLabel}</text>`;
-    }
+    thresholds.forEach(t => {
+      body += `<text x="${plotL - 6}" y="${yAt(t.value) + fSmall * 0.35}" text-anchor="end" font-size="${fSmall}" font-weight="600" fill="${t.color}">${t.value}</text>`;
+    });
   } else {
     [[margin.top, axisLabels[0]], [margin.top + innerH / 2, axisLabels[1]], [plotB, axisLabels[2]]].forEach(([gy, lbl]) => {
       body += `<text x="${plotL - 6}" y="${gy + fReg * 0.35}" text-anchor="end" font-size="${fReg}" fill="var(--text-muted)">${lbl}</text>`;
@@ -2153,10 +2182,9 @@ function lineChartSvg(records, opts) {
     if (idx < 0) return null;
     const v = records[idx][s.key];
     const nowColor = s.split && splitBase[s.key] != null ? (v >= splitBase[s.key] ? "var(--gain)" : "var(--loss)") : null;
-    if (s.nowLabel) return { color: s.nowColorFn ? s.nowColorFn(v) : s.color, label: s.nowLabel(v), x: xAt(idx), y: yAt(v), text: nowFmt(v) };
     return { color: s.color, nowColor, tag: s.nowTag, x: xAt(idx), y: yAt(v), text: nowFmt(v) };
   }).filter(Boolean);
-  const baseMax = plotB + 4;
+  const baseMax = strip ? stripT + STRIP_BAR / 2 + fReg * 0.35 - nowRowGap : plotB + 4;   // 띠의 지금 값과 한 줄 떨어지게
   const deferredNow = [];
 
   if (multiLabel) {
@@ -2171,7 +2199,7 @@ function lineChartSvg(records, opts) {
     let next = baseMax + nowRowGap;
     for (let i = rows.length - 1; i >= 0; i--) { rows[i].by = Math.min(rows[i].by, next - nowRowGap); next = rows[i].by; }
     rows.forEach(r => {
-      const label = r.label || (r.tag ? `${r.tag} ${r.text}` : `지금 ${r.text}`);
+      const label = r.tag ? `${r.tag} ${r.text}` : `지금 ${r.text}`;
       body += `<text x="${gx}" y="${r.by}" font-size="${fReg}" font-weight="700" fill="${r.color}">${label}</text>`;
     });
   } else {
@@ -2208,39 +2236,35 @@ function lineChartSvg(records, opts) {
       if (x < l - 1 || x > r + 1) return false;
       return lineKeys.some(k => { if (rec[k] == null) return false; const y = yAt(rec[k]); return y >= t - 1 && y <= b + 1; });
     });
-    // 금리 수준(level) = 틴트 캡슐 + 큰 글자(5.50%), 결정 폭(step) = 캡슐 없이 한 단계 작은 글자(빅스텝 +0.5%p) — 두 숫자가 한눈에 구분되게
+    // 금리 수준 = 계단선 위의 틴트 캡슐
     rov.pend.forEach(q => {
-      const lvl = q.kind === "level";
-      const fsR = lvl ? fSmall : Math.max(8, fSmall - 1.5), pad = lvl ? 4 : 0;
-      const w = textW(q.txt, fsR, true) + pad * 2;
+      const pad = 4, w = textW(q.txt, fSmall, true) + pad * 2;
       let spot = null;
       for (const strict of [true, false]) {
         for (const [x, yy, a] of q.cands) {
           const an = a === "middle" ? fitAnchor(x, w, plotL, plotR) : a;
           const l = an === "start" ? x : an === "end" ? x - w : x - w / 2, r = l + w;
-          const t = yy - fsR - (lvl ? 1 : 0), b = yy + (lvl ? 3.5 : 2);
-          if (l < plotL || r > plotR || t < margin.top || b > plotB) continue;
+          const t = yy - fSmall - 1, b = yy + 3.5;
+          if (l < plotL || r > plotR || t < margin.top || b > plotB + 3) continue;
           if (occ.concat(mine).some(o => l < o.r + 3 && r > o.l - 3 && t < o.b + 1 && b > o.t - 1)) continue;
           if (strict && crossesLine(l, r, t, b)) continue;
-          spot = { x, yy, an, l, r, t, b };
+          spot = { yy, l, r, t, b };
           break;
         }
         if (spot) break;
       }
-      if (spot) {
-        const { yy, an, l, r, t, b } = spot;
-        mine.push({ l, r, t, b });
-        const tx = an === "start" ? l + pad : an === "end" ? r - pad : (l + r) / 2;
-        if (lvl) {
-          const bh = b - t;
-          body += `<rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="${(bh / 2).toFixed(1)}" style="fill:var(--surface-1)"/>`
-            + `<rect x="${l.toFixed(1)}" y="${t.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="${(bh / 2).toFixed(1)}" style="fill:${q.color};stroke:${q.color}" fill-opacity="0.13" stroke-opacity="0.45" stroke-width="0.8"><title>기준금리 ${q.txt}</title></rect>`;
-        }
-        body += `<text x="${tx.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${an}" font-size="${fsR}" font-weight="${q.weight}" style="fill:${q.color};${lvl ? "" : TEXT_HALO}">${q.txt}</text>`;
-      }
+      if (!spot) return;
+      mine.push(spot);
+      const cap = `x="${spot.l.toFixed(1)}" y="${spot.t.toFixed(1)}" width="${w.toFixed(1)}" height="${(spot.b - spot.t).toFixed(1)}" rx="${((spot.b - spot.t) / 2).toFixed(1)}"`;
+      body += `<rect ${cap} style="fill:var(--surface-1)"/><rect ${cap} style="fill:${q.color};stroke:${q.color}" fill-opacity="0.1" stroke-opacity="0.4" stroke-width="0.8"><title>기준금리 ${q.txt}</title></rect>`;
+      body += `<text class="rate-lv" x="${((spot.l + spot.r) / 2).toFixed(1)}" y="${spot.yy.toFixed(1)}" text-anchor="middle" font-size="${fSmall}" font-weight="700" style="fill:${q.color}">${q.txt}</text>`;
     });
   }
-  if (rov) body += rov.fg;
+  if (rov) {
+    body += rov.fg;
+    // 화살표는 폭 5~7px이라 하나씩 맞히기 어렵다 → 줄 전체(높이 30px)가 탭을 받아 x로 고른다(wireDetailContainer의 .fomc-hit)
+    if (rov.marks.length) body += `<rect class="fomc-hit" x="${plotL - 6}" y="${Math.max(0, margin.top - 24)}" width="${innerW + 12}" height="30" fill="transparent" data-marks="${escapeHtml(JSON.stringify(rov.marks))}"/>`;
+  }
   body += titleSvg;
 
   // 임계선 라벨(오른쪽 거터) + "지금" 두 줄 묶음을 한 열로 배치: 원하는 높이(선·점 높이) 순으로 위에서 아래로 밀고, 아래 한계를 넘으면
@@ -2353,6 +2377,12 @@ function rateDecisions() {
   out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return (RATES._dec = out);
 }
+// 결정 하나를 글로: '22.06.16 자이언트스텝 +0.75%p → 1.5~1.75%
+function fomcText(d) {
+  const a = Math.abs(d.delta), u = d.dir > 0;
+  const name = !d.dir ? "동결" : (a >= 0.99 ? "울트라" : a >= 0.74 ? "자이언트" : a >= 0.49 ? "빅" : "") + (a >= 0.49 ? (u ? "스텝" : "컷") : u ? "인상" : "인하");
+  return `${fmtDateFull(d.date)} ${d.unscheduled ? "긴급 " : ""}${name}${d.dir ? " " + fmtPp(d.delta) : ""} → ${fmtRateRange(d.k)}`;
+}
 // 추세 사이클(캐시): [{dir, start, end}] — end는 마지막 변경일(지금 이어지는 사이클의 '오늘까지'는 그릴 때 정한다)
 function rateCycles() {
   if (!RATES) return [];
@@ -2381,6 +2411,7 @@ function rateOverlaySvg(dStart, dEnd, g) {
   const clampX = x => Math.min(Math.max(x, plotL), plotR);
   const up = "var(--price-up)", down = "var(--price-down)";
   let bg = "", fg = "";
+  const marks = [];   // 화살표 줄에서 누를 수 있는 결정 [x, 폭의 크기, 글]
   const pend = [];   // 금리 글자 요청 — lineChartSvg가 다른 글자를 다 놓은 뒤 빈자리에 놓는다(겹치면 금리 글자가 비키거나 빠짐)
   // 1) 추세 구간(옅은 면)
   const cyc = rateCycles();
@@ -2414,50 +2445,16 @@ function rateOverlaySvg(dStart, dEnd, g) {
     });
     bg += `<g opacity="0.9">${tread}${risers}</g>`;
     const tr = rateTrendAt(dEnd);
-    // 금리 글자(그래프 위 맨 앞 층): ① 인상기·인하기 시작 = 첫 결정 전 수준(단 왼쪽), 끝 = 마지막 결정 뒤 수준(단 오른쪽)
-    //   — 지금 이어지는 사이클의 끝 값은 오른쪽 거터 '금리 N%'와 같아 뺀다. ② 0.5%p 이상 결정은 이름(빅스텝·빅컷·자이언트·울트라),
-    //   같은 폭이 연달아 나오면 한 번에 '×N'. 서로·그래프 밖과 겹치면 다음 자리, 자리가 없으면 뺀다.
-    // kind "level" = 금리 수준(그 계단선 위에 얹힌 틴트 캡슐, 큰 글자 · %), "step" = 결정 폭(캡슐 없는 작은 글자 · 부호 + %p)
-    const putR = (txt, cands, color, weight, kind) => { pend.push({ txt, cands, color, weight, kind }); };
-    const onL = fs * 0.36;   // 캡슐을 계단선 높이 가운데에 얹는 글자 기준선 보정
-    const lv = v => `${(+v).toFixed(2)}%`;
-    const cycAll = rateCycles();
-    let prevEnd = null;   // 앞 사이클 끝에 적은 수준 — 다음 사이클 시작이 같은 수준(그 사이 동결)이면 한 번만 적는다
-    cycAll.forEach((c, ci) => {
-      const col = c.dir > 0 ? up : down;
-      const ongoing = ci === cycAll.length - 1 && daysBetween(c.end, dEnd) <= 365;
-      if (c.start >= dStart && c.start <= dEnd) {
-        const k = rateIdx(c.start), pre = RATES.steps[k - 1] ? RATES.steps[k - 1][1] : null;
-        if (pre != null && !(prevEnd != null && Math.abs(prevEnd - pre) < 1e-6)) {
-          const x = clampX(dx(c.start)), yy = y(pre), xPrev = k >= 2 ? clampX(dx(RATES.steps[k - 1][0])) : plotL;
-          // 캡슐은 그 수준의 계단선(앞 결정 ~ 사이클 시작) 위에 — 가격선을 피해 왼쪽으로 30px씩 밀어 보고, 그다음 선 위·아래
-          const on = [3, 33, 63, 93, 123].filter(d => x - d > xPrev + 24).map(d => [x - d, yy + onL, "end"]);
-          putR(lv(pre), [...(on.length ? on : [[x - 3, yy + onL, "end"]]), [x - 3, yy - 5, "end"], [x - 3, yy + fs + 5, "end"], [x + 3, yy - 5, "start"]], col, 700, "level");
-        }
-      }
-      prevEnd = null;
-      if (!ongoing && c.end >= dStart && c.end <= dEnd) {
-        const k = rateIdx(c.end), post = RATES.steps[k][1];
-        const x = clampX(dx(c.end)), yy = y(post), xNext = RATES.steps[k + 1] ? clampX(dx(RATES.steps[k + 1][0])) : plotR;
-        const on = [3, 33, 63, 93, 123].filter(d => x + d < xNext - 24).map(d => [x + d, yy + onL, "start"]);
-        putR(lv(post), [...(on.length ? on : [[x + 3, yy + onL, "start"]]), [x + 3, yy - 5, "start"], [x + 3, yy + fs + 5, "start"], [x - 3, yy - 5, "end"]], col, 700, "level");
-        prevEnd = post;
-      }
-    });
-    const stepName = d => { const a = Math.abs(d), u = d > 0; return a >= 0.99 ? (u ? "울트라스텝" : "울트라컷") : a >= 0.74 ? (u ? "자이언트스텝" : "자이언트컷") : a >= 0.49 ? (u ? "빅스텝" : "빅컷") : ""; };
-    const chg = rateDecisions().filter(d => d.dir && d.date >= dStart && d.date <= dEnd);
-    const groups = [];
-    chg.forEach(d => {
-      const g = groups[groups.length - 1];
-      if (g && g.last === chg.indexOf(d) - 1 && Math.abs(g.delta - d.delta) < 0.01) { g.n++; g.last++; }
-      else groups.push({ d, delta: d.delta, n: 1, last: chg.indexOf(d) });
-    });
-    // 자리는 큰 결정부터(울트라 > 자이언트 > 빅, 같은 폭이면 긴 연속 먼저) — 빅스텝 하나에 자이언트 ×4가 밀려 빠지지 않게
-    groups.filter(g => stepName(g.delta)).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || b.n - a.n).forEach(g => {
-      const k = g.d.k, x = clampX(dx(RATES.steps[k][0]));
-      const yTop = Math.min(y(RATES.steps[k][1]), y(RATES.steps[k - 1][1])), yMid = (y(RATES.steps[k][1]) + y(RATES.steps[k - 1][1])) / 2;
-      const txt = `${stepName(g.delta)} ${fmtPp(g.delta)}` + (g.n > 1 ? ` ×${g.n}` : "");
-      putR(txt, [[x, yTop - 4, "middle"], [x + 4, yMid + fs * 0.3, "start"], [x - 4, yMid + fs * 0.3, "end"], [x, yTop - 4 - fs, "middle"]], g.delta > 0 ? up : down, 600, "step");
+    // 금리 숫자는 셋만: 기간 안 가장 높은 값·가장 낮은 값(그 계단선 위의 캡슐) + 지금(오른쪽 거터). 지금과 같은 값은 적지 않는다.
+    // 결정 폭(빅스텝 등)은 화살표 개수로 보이고, 화살표 줄을 누르면 글로 나온다(marks).
+    const nowV = pts[pts.length - 1][1], onL = fs * 0.36;   // onL: 캡슐을 계단선 높이 가운데에 얹는 글자 기준선 보정
+    [Math.max(...vals), Math.min(...vals)].filter((v, i, a) => a.indexOf(v) === i && Math.abs(v - nowV) > 1e-6).forEach(v => {
+      const g0 = pts.map((p, i) => ({ v: p[1], a: clampX(dx(p[0])), b: i + 1 < pts.length ? clampX(dx(pts[i + 1][0])) : plotR }))
+        .filter(q => q.v === v).sort((p, q) => (q.b - q.a) - (p.b - p.a))[0];
+      const m = (g0.a + g0.b) / 2, yy = y(v);
+      const on = [0, -30, 30, -60, 60, -90, 90, -120, 120].map(d => m + d).filter(x => x > g0.a + 22 && x < g0.b - 22).map(x => [x, yy + onL, "middle"]);
+      pend.push({ txt: `${v.toFixed(2)}%`, color: "var(--text-secondary)",
+        cands: [...(on.length ? on : [[m, yy + onL, "middle"]]), [m, yy - 6, "middle"], [m, yy + fs + 6, "middle"], [g0.a - 3, yy + onL, "end"], [g0.b + 3, yy + onL, "start"]] });
     });
     label = { y: y(pts[pts.length - 1][1]), text: `금리 ${RATES.steps[k1][1].toFixed(2)}%`, color: tr > 0 ? up : tr < 0 ? down : "var(--text-secondary)",
       title: `기준금리 ${fmtRateRange(k1)} · ${tr > 0 ? "인상 추세" : tr < 0 ? "인하 추세" : "동결"}` };
@@ -2472,9 +2469,8 @@ function rateOverlaySvg(dStart, dEnd, g) {
     dec.forEach(d => {
       if (!d.dir && !showHold) return;
       const x = clampX(dx(d.date));
+      marks.push([Math.round(x * 10) / 10, Math.abs(d.delta), fomcText(d)]);
       const col = d.dir > 0 ? up : d.dir < 0 ? down : "var(--text-muted)";
-      const stepWord = a => (a >= 0.99 ? "울트라" : a >= 0.74 ? "자이언트" : a >= 0.49 ? "빅" : "스몰");
-      const tip = `${fmtDateFull(d.date)} ${d.dir > 0 ? "인상 " + fmtPp(d.delta) : d.dir < 0 ? "인하 " + fmtPp(d.delta) : "동결"}${d.dir ? `(${stepWord(Math.abs(d.delta))} ${d.dir > 0 ? "스텝" : "컷"})` : ""}${d.unscheduled ? "(긴급)" : ""} → ${fmtRateRange(d.k)}`;
       if (showLine) bg += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top}" y2="${bottom}" style="stroke:${col}" stroke-width="1" stroke-dasharray="1.5 3" opacity="${d.dir ? 0.32 : 0.2}"/>`;
       if (x - lastX < (d.dir ? 4 : 6)) return;
       lastX = x;
@@ -2487,19 +2483,19 @@ function rateOverlaySvg(dStart, dEnd, g) {
           const b0 = gy - q * sy;
           const path = d.dir > 0 ? `M${(x - w).toFixed(1)},${b0.toFixed(1)} L${(x + w).toFixed(1)},${b0.toFixed(1)} L${x.toFixed(1)},${(b0 - h).toFixed(1)} Z`
             : `M${(x - w).toFixed(1)},${(b0 - h).toFixed(1)} L${(x + w).toFixed(1)},${(b0 - h).toFixed(1)} L${x.toFixed(1)},${b0.toFixed(1)} Z`;
-          fg += `<path d="${path}" style="fill:${col}" stroke="var(--surface-1)" stroke-width="0.6"><title>${tip}</title></path>`;
+          fg += `<path d="${path}" style="fill:${col}" stroke="var(--surface-1)" stroke-width="0.6"/>`;
         }
       } else {
-        fg += `<circle cx="${x.toFixed(1)}" cy="${(gy - 2.4).toFixed(1)}" r="1.7" style="fill:${col}" opacity="0.8"><title>${tip}</title></circle>`;
+        fg += `<circle cx="${x.toFixed(1)}" cy="${(gy - 2.4).toFixed(1)}" r="1.7" style="fill:${col}" opacity="0.8"/>`;
       }
     });
   }
-  return { bg, fg, label, pend };
+  return { bg, fg, label, pend, marks };
 }
 
-// ---- CNN 공포·탐욕 지수(0~100): RSI·MFI 칸의 세 번째 선 ----
+// ---- CNN 공포·탐욕 지수(0~100): RSI·MFI 칸 아래의 얇은 띠 ----
 // 전략 저장소가 공개 데이터셋(JakeLaoyu/fear-greed-index, MIT, 2011~)으로 만든 fng.json({data:[[날짜, 점수]]}).
-// 극단적 공포(≤25) = 보라, 극단적 탐욕(≥75) = 금색(빨강·파랑은 금리·가격이 써서 섞지 않는다). 없으면 그 선만 뺀다.
+// 극단적 공포(≤25) = 보라, 극단적 탐욕(≥75) = 금색(빨강·파랑은 금리·가격이 써서 섞지 않는다). 없으면 띠만 뺀다.
 let FNG = null;
 async function loadFng() {
   try {
@@ -2508,24 +2504,21 @@ async function loadFng() {
   } catch (e) { /* 공포지수 없이 그린다 */ }
 }
 const FNG_FEAR = 25, FNG_GREED = 75;
-// 그 날짜(봉) 직전의 공포지수 — tol일 넘게 비어 있으면 null(주·월봉은 더 넓게)
-function fngOn(date, tol) {
-  if (!FNG) return null;
-  const d = FNG.d;
-  let lo = 0, hi = d.length - 1, k = -1;
-  while (lo <= hi) { const m = (lo + hi) >> 1; if (d[m] <= date) { k = m; lo = m + 1; } else hi = m - 1; }
-  return k < 0 || daysBetween(d[k], date) > tol ? null : FNG.v[k];
-}
-function withFng(records, tfKey) {
-  if (!FNG || !records) return records;
-  const tol = tfKey === "monthly" ? 40 : tfKey === "weekly" ? 10 : 6;
-  return records.map(r => ({ ...r, fng: fngOn(r.date, tol) }));
+const STRIP_GAP = 6, STRIP_BAR = 8;
+// 띠 색 5단계 [색, 불투명도]: 극단적 공포 · 공포 · 중립 · 탐욕 · 극단적 탐욕
+const FNG_BAND = [["var(--fng-fear)", 0.95], ["var(--fng-fear)", 0.2], ["var(--text-muted)", 0.12], ["var(--fng-greed)", 0.2], ["var(--fng-greed)", 0.95]];
+// 화면 구간의 일별 값(봉 단위와 상관없이 늘 일별 — 주말 값만 뽑으면 바닥이 달라진다). now = 기준일 앞 6일 안의 마지막 값.
+function fngStrip(domainStart, domainEnd, dir) {
+  if (!FNG || !domainStart || !domainEnd) return null;
+  const pts = [];
+  FNG.d.forEach((d, i) => { if (d >= domainStart && d <= domainEnd) pts.push({ date: d, v: FNG.v[i] }); });
+  if (!pts.length) return null;
+  const last = pts[pts.length - 1];
+  return { pts, dir, now: daysBetween(last.date, domainEnd) <= 6 ? last.v : null };
 }
 // 거터 지금 값(한 줄): 방향(공포·중립·탐욕) + 점수, 극단 구간(25 이하·75 이상)이면 "(극)" — CNN 5단계(극공포·공포·중립·탐욕·극탐욕)와 같은 뜻.
 const fngNowLabel = v => { const r = Math.round(v); return v <= FNG_FEAR ? `공포 ${r}(극)` : v < 45 ? `공포 ${r}` : v <= 55 ? `중립 ${r}` : v < FNG_GREED ? `탐욕 ${r}` : `탐욕 ${r}(극)`; };
 const fngColor = v => (v <= FNG_FEAR ? "var(--fng-fear)" : v >= FNG_GREED ? "var(--fng-greed)" : "var(--fng-line)");
-const FNG_SERIES = { key: "fng", color: "var(--fng-line)", width: 1.3, labelCurrent: true, zone: true,
-  nowLabel: v => fngNowLabel(v), nowColorFn: fngColor };
 
 // 가격 그래프 제목(그래프 안 0번 줄): "가격 ━200일선" (매도는 ┄신고가 · ▲돌파 ▼천정 — 좁으면 뺀다)
 function priceTitle(sell, chartW) {
@@ -2593,42 +2586,35 @@ function priceChartBlock(records, currency, eventMarkers, chartOpts) {
   return `<div class="chart-block stack-price">${chart}</div>`;
 }
 
-// RSI·MFI·공포지수 압축 칸(0~100): 가격 바로 아래. 날짜 축 없음(묶음 맨 아래 히스토그램에), 기준선 숫자·시간축 이름은 왼쪽 여백,
-// 지금 값은 오른쪽 거터("RSI 25"·"MFI 17"·"공포 10(극)"). 공포지수는 극단 구간을 세로 띠로(보라 공포/금색 탐욕).
-function oscillatorChartBlock(records, tag, chartOpts, eventMarkers) {
-  const W = (chartOpts && chartOpts.width) || 320;
-  const H = (chartOpts && chartOpts.height) || 64;
-  const sellMode = !!(chartOpts && chartOpts.sell);
-  const [rv, mv] = sellMode ? [RSI_OVERBOUGHT, MFI_OVERBOUGHT] : [RSI_OVERSOLD, MFI_OVERSOLD];
-  const hasFng = records.some(r => r.fng != null);
-  const chart = lineChartSvg(records, {
-    height: H, width: W,
-    marginLeft: chartOpts && chartOpts.marginLeft,
-    marginRight: chartOpts && chartOpts.marginRight,
-    domainStart: chartOpts && chartOpts.domainStart,
-    domainEnd: chartOpts && chartOpts.domainEnd,
+// RSI·MFI 칸(0~100, 가격 바로 아래 한 칸) + 공포지수 띠. 머리 줄: 이름(선 색 = 범례) + [일|주|월].
+// RSI가 주인공: 기준선(30, 매도 70)을 넘은 곳만 채우고 저점 숫자를 적는다. MFI는 가늘게, 20 아래(매도 80 위)인 구간만 굵게.
+// osc = oscForPeriod()의 결과, 지금 값은 오른쪽 거터, 날짜 글자는 묶음 맨 아래 히스토그램에만.
+const TF_NAME = { daily: "일봉", weekly: "주봉", monthly: "월봉" };
+function oscillatorChartBlock(osc, chartOpts, eventMarkers) {
+  const sell = !!chartOpts.sell, dir = sell ? 1 : -1;
+  const chart = lineChartSvg(osc.recs, {
+    ...chartOpts,
+    noXAxis: true,
     yMin: 0, yMax: 100,
     compact: true,
     thresholdLabels: false,
-    thresholds: [
-      { value: rv, label: `RSI${rv}`, color: "var(--series-2)" },
-      { value: mv, label: `MFI${mv}`, color: "var(--series-3)" },
-    ],
-    thrLabel: `<tspan style="fill:var(--series-2)">${rv}</tspan><tspan style="fill:var(--text-muted)">/</tspan><tspan style="fill:var(--series-3)">${mv}</tspan>`,
-    leftTag: tag,
+    thresholds: [{ value: sell ? RSI_OVERBOUGHT : RSI_OVERSOLD, color: "var(--series-2)" }],
     series: [
-      ...(hasFng ? [FNG_SERIES] : []),
-      { key: "rsi", color: "var(--series-2)", width: 1.6, labelCurrent: true, nowTag: "RSI" },
-      { key: "mfi", color: "var(--series-3)", width: 1.6, labelCurrent: true, nowTag: "MFI" },
+      { key: "mfi", color: "var(--series-3)", width: 1.1, opacity: 0.75, labelCurrent: true, nowTag: "MFI", over: { v: sell ? MFI_OVERBOUGHT : MFI_OVERSOLD, dir } },
+      { key: "rsi", color: "var(--series-2)", width: 1.8, labelCurrent: true, nowTag: "RSI", over: { v: sell ? RSI_OVERBOUGHT : RSI_OVERSOLD, dir, fill: true, max: sell ? 1 : 3 } },
     ],
+    strip: fngStrip(chartOpts.domainStart, chartOpts.domainEnd, dir),
     // 히스토그램에서 고른 국면의 바닥 날짜는 점선만(값은 선과 거터에서 읽힌다 — 글자 줄을 따로 쓰지 않는다).
     eventMarkers,
     eventLabels: false,
-    kpiAt: chartOpts && chartOpts.kpiAt,
-    noXAxis: chartOpts && chartOpts.noXAxis,
-    xTicks: chartOpts && chartOpts.xTicks,
   });
-  return `<div class="chart-block stack-osc">${chart}</div>`;
+  const seg = OscView.TFS.map(k => {
+    const on = k === osc.tf, off = !on && !OscView.canPick(k, osc.counts);
+    return `<button type="button" class="period-btn tf-btn${on ? " active" : ""}" data-tf="${k}" aria-label="${TF_NAME[k]}" aria-pressed="${on}"${off ? " disabled" : ""}>${TF_NAME[k][0]}</button>`;
+  }).join("");
+  return `<div class="chart-block stack-osc">
+    <div class="osc-head"><span class="ttl"><span style="color:var(--series-2)">RSI</span> · <span style="color:var(--series-3)">MFI</span></span><div class="period-group tf-group" role="group" aria-label="봉 단위">${seg}</div></div>
+    ${chart}</div>`;
 }
 
 function underwaterDetailBlock(records, eventMarkers, chartOpts) {
@@ -2676,12 +2662,12 @@ function stackHeights(sell, chartW, fit, hasUp) {
   // 실기기 펼침은 크롬 탭 줄·주소창·작업 표시줄 때문에 높이가 650(기본)·576(90도) 안팎 — 그 높이에서도 기간 탭까지 한 화면에.
   const avail = fit.room - 4;
   const tb = fit.tb != null ? fit.tb : (window.innerWidth < 620 ? 66 : 36);
-  const over = fit.over != null ? fit.over : (sell ? 76 : 58);
-  const wt = sell ? { price: 0.35, osc: 0.11, uw: 0.18, hist: 0.36 } : { price: 0.36, osc: 0.11, uw: 0.22, hist: 0.31 };
-  // 최소 높이(글자·라벨이 겹치지 않는 선): RSI칸 48 = 거터 세 줄(RSI·MFI·공포)이 들어가는 높이
-  const oscMin = FNG ? 58 : 48;   // 공포지수가 있으면 바닥 숫자 자리(아래 여백)만큼 더
+  const over = fit.over != null ? fit.over : (sell ? 106 : 88);
+  const wt = sell ? { price: 0.34, osc: 0.14, uw: 0.17, hist: 0.35 } : { price: 0.35, osc: 0.14, uw: 0.21, hist: 0.30 };
+  // 최소 높이(글자·라벨이 겹치지 않는 선): RSI칸 = 거터 두 줄(RSI·MFI) 44 + 공포지수 띠와 그 숫자 26
+  const oscMin = FNG ? 70 : 48;
   const mn = sell ? { price: 120, osc: oscMin, uw: 66, hist: hasUp ? 120 : 100 } : { price: 120, osc: oscMin, uw: 70, hist: 100 };
-  const mx = { price: 340, osc: 84, uw: 250, hist: sell && hasUp ? 380 : 300 };
+  const mx = { price: 340, osc: FNG ? 110 : 84, uw: 250, hist: sell && hasUp ? 380 : 300 };
   const minSum = Object.values(mn).reduce((x, y) => x + y, 0);
   const short = avail - tb - over < minSum;   // 최소 높이로도 안 되면 기간 탭만 위로 지나가게(차트 카드만 한 화면)
   const Hc = Math.max(0, avail - over - (short ? 0 : tb));
@@ -2691,7 +2677,7 @@ function stackHeights(sell, chartW, fit, hasUp) {
   let excess = Object.keys(wt).reduce((x, k) => x + out[k], 0) - Hc;
   ["hist", "price", "uw", "osc"].forEach(k => { if (excess <= 0) return; const cut = Math.min(excess, out[k] - mn[k]); out[k] -= cut; excess -= cut; });
   // 가격 위 이벤트 이름 줄: 낮은 그래프는 2줄, 그 밖 3줄(넘치는 이름은 점선만 — 마우스를 올리면 설명)
-  out.evRows = out.price < 200 ? 2 : 3;
+  out.evRows = out.price < 185 ? 2 : 3;
   return out;
 }
 
@@ -2889,6 +2875,11 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     }
   }
 
+  // 이미 놓인 글자 상자 — 뒤에 놓는 글자(선택한 국면의 바닥, 돌파·천정, 단계 이름)는 이 목록을 피해 빈자리에 놓는다.
+  const taken = [];
+  const boxOf = (x, y, w, anchor) => { const l = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x; return { l, r: l + w, t: y - fs, b: y + 2 }; };
+  const isFree = b => !taken.some(o => b.l < o.r + 2 && b.r > o.l - 2 && b.t < o.b - 1 && b.b > o.t + 1);
+
   // 상승 막대(돌파→천정): 하락 박스와 같은 날짜축이라 폭=기간(선형), 높이=상승률(보이는 최대 상승률 기준). 하락 박스의 시작(천정일)에서
   // 바로 이어지며, 누르면 그 사이클의 하락 박스와 같은 선택이 된다(key). key가 없으면(미확정 후보) 선택 불가 점선 막대.
   if (upH) {
@@ -2920,7 +2911,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
         const wy = zeroY - h + 4;
         mark += `<path d="M${xs} ${wy} q${w / 6} -3 ${w / 3} 0 t${w / 3} 0 t${w / 3} 0" fill="none" stroke="var(--surface-1)" stroke-width="1.6" style="pointer-events:none"/>`;
         const lbl = `+${Math.round(r.gain * 100)}%`;
-        if (w >= textW(lbl, fs, true) + 6 && h >= fs * 2 + 8) mark += `<text x="${xs + w / 2}" y="${wy + fs + 3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--surface-1)" style="pointer-events:none">${lbl}</text>`;
+        if (w >= textW(lbl, fs, true) + 6 && h >= fs * 2 + 8) taken.push(boxOf(xs + w / 2, wy + fs + 3, textW(lbl, fs, true), "middle")), mark += `<text x="${xs + w / 2}" y="${wy + fs + 3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--surface-1)" style="pointer-events:none">${lbl}</text>`;
       }
       if (r.key) {
         const sel = !!selectedEpisode && selectedEpisode.start === r.key.start && selectedEpisode.end === r.key.end;
@@ -2988,6 +2979,8 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     nowLbl = { trX: trX0, tY: tY0, text, onLeft: onLeft0, ly: ly0, l: onLeft0 ? trX0 - 6 - lw0 : trX0 + 6, r: onLeft0 ? trX0 - 6 : trX0 + 6 + lw0, top: ly0 - fs, bot: ly0 + 2 };
   }
 
+  if (nowLbl) taken.push({ l: nowLbl.l, r: nowLbl.r, t: nowLbl.top, b: nowLbl.bot });
+
   // ---- 박스 안 경로: 시작 -> 저점(들) -> 회복(완결)/지금(진행중) 을 선으로 잇는다 ----
   // 진행중 박스는 항상, 완결 박스는 선택했을 때만. 박스가 너무 작으면(약 10px 미만) 그리지 않고, 글자는 박스가 넉넉할 때만
   // 붙인다(작으면 글자 없이 선과 점만). 하락 구간은 배경(연회색/톤 낮춘 빨강)과 구분되는 진한 빨강, 회복 구간은 초록.
@@ -3030,6 +3023,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
         const ly = cands.find(y => !hitsNow(y) && !hitsPlaced(y));
         if (ly === undefined) return;
         placed.push({ cx, w, ly });
+        taken.push(boxOf(cx, ly, w, "middle"));
         svg += `<text x="${cx}" y="${ly}" text-anchor="middle" font-size="${fs}" font-weight="700" style="${TEXT_HALO}" fill="var(--trace-down)">${txt}</text>`;
       });
     }
@@ -3071,32 +3065,48 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     const pw = textW(peakTxt, fs, true), bwid = textW(brkTxt, fs, true);
     if (rise) {
       const bx = clx(cm.breakout), topY = zeroY - rh - 4;
-      const ba = fitAnchor(bx, bwid, plotL, plotR) === "end" ? "end" : "start";
+      const ba = bx + bwid > plotR ? "end" : "start";
       svg += mk(bx, topY, brkTxt, "var(--gain)", ba);
+      taken.push(boxOf(bx, topY, bwid, ba));
       const bl = ba === "end" ? bx - bwid : bx, br = bl + bwid;
-      // ▼천정 자리: 상승 막대 위 끝 → 0% 선 오른쪽 → ▲돌파 한 줄 위 중 ▲돌파 글자와 겹치지 않는 첫 자리(상승 막대가 아주 낮을 때 대비)
-      const spots = [[px, topY, "end"], [px + 3, zeroY - 4, "start"], [px, topY - fs - 2, "end"], [px - 3, zeroY - 4, "end"]];
+      // ▼천정 자리: 상승 막대 위 끝 → 0% 선 오른쪽 → ▲돌파 한 줄 위 → 0% 선 아래 중 ▲돌파·상승률 글자와 겹치지 않는 첫 자리(상승 막대가 아주 낮을 때 대비)
+      const spots = [[px, topY, "end"], [px + 3, zeroY - 4, "start"], [px, topY - fs - 2, "end"], [px - 3, zeroY - 4, "end"], [px + 3, topY, "start"], [px - 5, zeroY + fs + 2, "end"], [px + 5, zeroY + fs + 2, "start"]];
       const free = spots.find(([x, y, a]) => {
         const l = a === "end" ? x - pw : x, r = l + pw;
-        return !(l < br + 3 && r > bl - 3 && Math.abs(y - topY) < fs + 1) && r <= plotR && l >= plotL;
+        return !(l < br + 3 && r > bl - 3 && Math.abs(y - topY) < fs + 1) && r <= plotR && l >= plotL && isFree(boxOf(x, y, pw, a));
       }) || spots[2];
       svg += mk(free[0], free[1], peakTxt, "var(--status-crit)", free[2]);
+      taken.push(boxOf(free[0], free[1], pw, free[2]));
     } else {
-      svg += mk(px, zeroY - 4, peakTxt, "var(--status-crit)", fitAnchor(px, pw, plotL, plotR));
+      // 위 영역이 없으면 0% 선 위에 글자 자리가 없다 — 선 바로 아래(박스 왼쪽 바깥 → 박스 안)에 적는다.
+      const py = upH ? zeroY - 4 : zeroY + fs + 2;
+      const spots = upH ? [[px, py, fitAnchor(px, pw, plotL, plotR)]] : [[px - 5, py, "end"], [px + 5, py, "start"]];
+      const inPlot = ([x, y, a]) => { const b = boxOf(x, y, pw, a); return b.l >= plotL && b.r <= plotR; };
+      const at = spots.find(q => inPlot(q) && isFree(boxOf(q[0], q[1], pw, q[2]))) || spots.find(inPlot) || spots[0];
+      svg += mk(at[0], at[1], peakTxt, "var(--status-crit)", at[2]);
+      taken.push(boxOf(at[0], at[1], pw, at[2]));
     }
     const dots = (cm.stages || []).map(st => {
       const lv = chartOpts.levelLines && chartOpts.levelLines[st.k - 1];
       if (!lv) return null;
       return { k: st.k, x: clx(st.date), y: zeroY + yAtFixed(Math.max(lv.value, yMin)), label: lv.label };
     }).filter(Boolean).sort((a, b) => a.y - b.y);
-    let prevY = -Infinity;
     dots.forEach(d => {
-      const w = textW(d.label, fs, true);
-      const onLeft = d.x + 6 + w > plotR;
-      const ly = Math.max(d.y + fs * 0.35, prevY + fs + 1);
-      prevY = ly;
+      const w = textW(d.label, fs, true), y0 = d.y + fs * 0.35;
+      // 점 오른쪽 같은 높이부터, 막혀 있으면 조금씩 위아래·왼쪽으로 옮겨 가며 빈자리를 찾는다(끝까지 없으면 점만 — 이름과 값은 오른쪽 거터에도 있다).
+      let at = null;
+      for (let dy = 0; dy <= fs * 2 + 6 && !at; dy++) {
+        for (const [x, a] of [[d.x + 6, "start"], [d.x - 6, "end"]]) {
+          for (const y of dy ? [y0 + dy, y0 - dy] : [y0]) {
+            const bx = boxOf(x, y, w, a);
+            if (!at && bx.l >= plotL && bx.r <= plotR && y - fs >= zeroY && y <= zeroY + innerH + 2 && isFree(bx)) at = { x, y, a, bx };
+          }
+        }
+      }
       svg += `<circle cx="${d.x}" cy="${d.y}" r="3.6" fill="${["var(--stage-1)", "var(--stage-2)", "var(--stage-3)"][d.k - 1]}" stroke="var(--surface-1)" stroke-width="1.5" style="pointer-events:none"><title>${escapeHtml(d.label)} 진입</title></circle>`;
-      svg += mk(onLeft ? d.x - 6 : d.x + 6, ly, escapeHtml(d.label), ["var(--stage-1-line)", "var(--stage-2-line)", "var(--stage-3-line)"][d.k - 1], onLeft ? "end" : "start");
+      if (!at) return;
+      taken.push(at.bx);
+      svg += mk(at.x, at.y, escapeHtml(d.label), ["var(--stage-1-line)", "var(--stage-2-line)", "var(--stage-3-line)"][d.k - 1], at.a);
     });
   }
 
@@ -3268,12 +3278,13 @@ function freshEpisodes(detail) {
   return (detail._eps = keep.concat(out));
 }
 
-// 차트 묶음 오른쪽 거터에 들어갈 글자(금리 지금 값·공포지수 지금 값) — 공용 오른쪽 여백 계산에 넣는다.
-function stackGutterStrings(domainEnd, oscRecs) {
+// 차트 묶음 오른쪽 거터에 들어갈 글자(금리·RSI·MFI·공포지수 지금 값) — 공용 오른쪽 여백 계산에 넣는다.
+function stackGutterStrings(domainEnd, osc) {
   const out = [];
   if (RATES && domainEnd) { const k = rateIdx(domainEnd); if (k >= 0) out.push(`금리 ${RATES.steps[k][1].toFixed(2)}%`); }
-  const lastF = oscRecs ? [...oscRecs].reverse().find(r => r.fng != null) : null;
-  if (lastF) out.push(FNG_SERIES.nowLabel(lastF.fng));
+  ["rsi", "mfi"].forEach(k => { const r = [...osc.recs].reverse().find(q => q[k] != null); if (r) out.push(`${k.toUpperCase()} ${Math.round(r[k])}`); });
+  const f = fngStrip(domainEnd && addDays(domainEnd, -6), domainEnd, -1);
+  if (f && f.now != null) out.push(fngNowLabel(f.now));
   return out;
 }
 
@@ -3288,9 +3299,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const underwaterSlice = sliceByPeriod(fullUnderwater, state.period);
   const events = computeDetailEvents(detail);
 
-  const seriesForTf = { daily: detail.daily, weekly: detail.weekly, monthly: detail.monthly };
-  const tfPlan = timeframesForSpan(spanDays(underwaterSlice));
-  const oscSets = tfPlan.map(([key, label]) => ({ key, label, recs: withFng(sliceByPeriod(seriesForTf[key], state.period), key) }));
+  const osc = oscForPeriod(detail);
 
   // 차트 폭은 컨테이너에서 잰 실제 폭(availW, px)을 그대로 viewBox 폭으로 쓴다(viewBox 1단위 = 화면 1px).
   const chartW = Math.max(240, Math.round(availW > 0 ? availW : 640));
@@ -3325,13 +3334,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const lastDepthSlice = [...underwaterSlice].reverse().find(r => r.depth != null);
   if (lastDepthSlice) rightStrings.push(pctTxt(lastDepthSlice.depth));
   stageLines(detail.percentiles).forEach(l => rightStrings.push(`${l.label} ${pctTxt(l.value)}`));
-  oscSets.forEach(o => {
-    const last = [...o.recs].reverse().find(r => r.rsi != null || r.mfi != null);
-    if (!last) return;
-    if (last.rsi != null) rightStrings.push(`RSI ${Math.round(last.rsi)}`);
-    if (last.mfi != null) rightStrings.push(`MFI ${Math.round(last.mfi)}`);
-  });
-  rightStrings.push(...stackGutterStrings(domainEnd, oscSets[0] && oscSets[0].recs));
+  rightStrings.push(...stackGutterStrings(domainEnd, osc));
   if (nowEp && nowDepth != null) rightStrings.push(`지금 ${pctTxt(nowDepth)}`);
   const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
@@ -3339,7 +3342,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const common = { width: chartW, marginLeft: sharedLeft, marginRight: sharedRight, domainStart, domainEnd, xTicks };
   const bigChart = { ...common, height: hs.price, noXAxis: true, evRows: hs.evRows };
   const bigUw = { ...common, height: hs.uw, noXAxis: true };
-  const bigOsc = { ...common, height: hs.osc, noXAxis: true };
+  const bigOsc = { ...common, height: hs.osc };
   const bigHist = { ...common, height: hs.hist, nowDepth, nowTroughDate: nowTroughRec ? nowTroughRec.date : null, underwater: fullUnderwater };
 
   const troughDates = selectedEpisode
@@ -3373,13 +3376,12 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
       : `<span class="hist-now"><span class="nw">진행중(${fmtDateFull(nowEp.start_date)}~)</span> · <span class="nw">지금 <b>${(nowDepth * 100).toFixed(1)}%</b></span> · <span class="nw"><b class="down">바닥 갱신 중(하락 진행)</b></span></span>`;
   }
 
-  const [osc0, ...oscRest] = oscSets;
   return `
     <div class="stack-group${hs.short ? " snap-stack" : ""}">
       <div class="chart-stack">
         <div class="detail-toolbar stack-tools">${periodButtonsHtml(maxDays)}</div>
         ${priceChartBlock(priceSlice, t.currency, events.concat(priceMarkers), { ...bigChart, base: periodBaseRec(detail.daily, state.period) })}
-        ${osc0 ? oscillatorChartBlock(osc0.recs, osc0.label, bigOsc, buildSelectionMarkers("osc", osc0.recs, troughDates)) : ""}
+        ${oscillatorChartBlock(osc, bigOsc, buildSelectionMarkers("osc", osc.recs, troughDates))}
         ${underwaterDetailBlock(underwaterSlice, events.concat(uwMarkers), bigUw)}
         <div class="chart-block stack-hist">
           <div class="chart-label hist-head"><span class="ttl">낙폭 국면</span>
@@ -3392,7 +3394,6 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
       </div>
     </div>
     ${dropCasesHtml(t, detail, fit && fit.dcPick, chartW)}
-    ${oscRest.map(o => oscillatorChartBlock(o.recs, o.label, { ...common, height: hs.osc + F.reg + 10 }, buildSelectionMarkers("osc", o.recs, troughDates))).join("")}
   `;
 }
 
@@ -3439,12 +3440,44 @@ function episodeDetailHtml(episode, cause, trough) {
 
 function wireDetailContainer(container, t, detail) {
   wireDropCases(container, t, detail);
-  container.querySelectorAll(".period-btn").forEach(btn => {
+  container.querySelectorAll(".tf-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      state.osc = btn.dataset.tf;
+      renderDetailInto(container, t, detail);
+    });
+  });
+  container.querySelectorAll(".period-btn[data-period]").forEach(btn => {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;
       state.period = btn.dataset.period;
+      state.osc = null;   // 고른 봉은 그 기간에서만 — 기간을 바꾸면 기본 봉으로
       renderDetailInto(container, t, detail);
     });
+  });
+
+  // FOMC 화살표 줄: 누른 x에서 14px 안의 결정(금리가 바뀐 것 먼저, 폭이 큰 것부터 3개까지)을 그 자리에 글로. 다시 누르거나 다른 곳을 누르면 닫힌다.
+  const fomc = container.querySelector(".fomc-hit");
+  if (fomc) fomc.addEventListener("click", (e) => {
+    const svg = fomc.ownerSVGElement, blk = svg.closest(".chart-block"), rc = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / rc.width;
+    const x = (e.clientX - rc.left) * k, near = JSON.parse(fomc.dataset.marks).map(m => [...m, Math.abs(m[0] - x)]).filter(m => m[3] <= 14);
+    const old = blk.querySelector(".fomc-tip"), moved = near.filter(m => m[1] > 0);
+    const list = moved.length ? moved.sort((a, b) => b[1] - a[1] || a[3] - b[3]).slice(0, 3).sort((a, b) => a[0] - b[0]) : near.sort((a, b) => a[3] - b[3]).slice(0, 1);
+    const key = list.map(m => m[2]).join("|");
+    if (old) { old.close(); if (old.dataset.key === key) return; }
+    if (!list.length) return;
+    const tip = document.createElement("div");
+    tip.className = "fomc-tip";
+    tip.dataset.key = key;
+    tip.setAttribute("role", "status");
+    tip.innerHTML = list.map(m => `<div>${escapeHtml(m[2])}</div>`).join("") + (moved.length > 3 ? `<div class="more">가까이에 ${moved.length - 3}번 더</div>` : "");
+    blk.appendChild(tip);
+    const b0 = blk.getBoundingClientRect(), cx = rc.left - b0.left + list.reduce((a, m) => a + m[0], 0) / list.length / k;
+    tip.style.left = Math.round(clamp(cx - tip.offsetWidth / 2, 0, blk.clientWidth - tip.offsetWidth)) + "px";
+    tip.style.top = Math.round(rc.top - b0.top + (+fomc.getAttribute("y") + 32) / k) + "px";
+    const away = ev => { if (ev.target !== fomc) tip.close(); };
+    tip.close = () => { tip.remove(); document.removeEventListener("pointerdown", away, true); };
+    document.addEventListener("pointerdown", away, true);
   });
 
   // 히스토그램 국면 선택 — 막대마다 click을 달면 손가락 폭(약 28px)보다 좁은 박스(4~13px)는 잘 안 맞고, 위에 그린 기준 점선·회복 꼬리·점이
@@ -4590,9 +4623,7 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const domainEnd = series.length ? series[series.length - 1].date : null;
   const evs = by.events;
 
-  const seriesForTf = { daily: detail.daily, weekly: detail.weekly, monthly: detail.monthly };
-  const tfPlan = timeframesForSpan(spanDays(slice));
-  const oscSets = tfPlan.map(([key, label]) => ({ key, label, recs: withFng(sliceByPeriod(seriesForTf[key], state.period), key) }));
+  const osc = oscForPeriod(detail);
   const chartW = Math.max(240, Math.round(availW > 0 ? availW : 640));
   const F = CHART_FONT;
 
@@ -4647,13 +4678,7 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
   const lastRec = slice[slice.length - 1];
   if (lastRec) rightStrings.push(fmtExactPrice(lastRec.close, t.currency), pctTxt(lastRec.depth));
   levelLines.forEach(l => rightStrings.push(`${l.label} ${pctTxt(l.value)}`));
-  oscSets.forEach(o => {
-    const last = [...o.recs].reverse().find(r => r.rsi != null || r.mfi != null);
-    if (!last) return;
-    if (last.rsi != null) rightStrings.push(`RSI ${Math.round(last.rsi)}`);
-    if (last.mfi != null) rightStrings.push(`MFI ${Math.round(last.mfi)}`);
-  });
-  rightStrings.push(...stackGutterStrings(domainEnd, oscSets[0] && oscSets[0].recs));
+  rightStrings.push(...stackGutterStrings(domainEnd, osc));
   if ((nowEv || candidate) && nowDepth != null) rightStrings.push(`지금 ${pctTxt(nowDepth)}`);
   const sharedRight = estimateRightMargin(rightStrings, F.reg, chartW);
   const xTicks = stackTickDates(domainStart, domainEnd, chartW - sharedLeft - sharedRight);
@@ -4755,14 +4780,13 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
     + (incompleteCount ? `<span>${sw(85, 75)}진행중 ${incompleteCount}회</span>` : "")
     + `<span><i style="background:color-mix(in srgb, var(--text-muted) 28%, transparent)"></i>회복 구간</span>`
     + (candidate ? `<span><i style="background:transparent;border:1.5px dashed var(--status-crit);box-sizing:border-box"></i>미확정</span>` : "");
-  const [osc0, ...oscRest] = oscSets;
 
   return `
     <div class="stack-group${hs.short ? " snap-stack" : ""}">
       <div class="chart-stack">
         <div class="detail-toolbar stack-tools">${periodButtonsHtml(maxDays)}</div>
         <div class="chart-block stack-price">${priceChart}</div>
-        ${osc0 ? oscillatorChartBlock(osc0.recs, osc0.label, { ...common, height: hs.osc, noXAxis: true, sell: true, kpiAt: troughDates[0] }, buildSelectionMarkers("osc", osc0.recs, troughDates)) : ""}
+        ${oscillatorChartBlock(osc, { ...common, height: hs.osc, sell: true, kpiAt: troughDates[0] }, buildSelectionMarkers("osc", osc.recs, troughDates))}
         <div class="chart-block stack-uw">${uwChart}</div>
         <div class="chart-block stack-hist">
           <div class="chart-label hist-head"><span class="ttl">사이클</span><span class="legend">${histLegend}</span>${nowSummaryHtml.replace(/^<div class="hist-now">/, '<span class="hist-now">').replace(/<\/div>$/, "</span>")}</div>
@@ -4780,7 +4804,6 @@ function sellDetailContentHtml(t, detail, selectedEpisode, availW, fit) {
       <div class="chart-label"><span class="ttl">보강 신호</span> <span class="sub">· ${by.hits}/${by.avail} 해당 · 등급에는 반영하지 않음</span></div>
       ${sellSignalsHtml(sell, by, t)}
     </div>
-    ${oscRest.map(o => oscillatorChartBlock(o.recs, o.label, { ...common, height: hs.osc + F.reg + 10, sell: true }, buildSelectionMarkers("osc", o.recs, troughDates))).join("")}
   `;
 }
 
