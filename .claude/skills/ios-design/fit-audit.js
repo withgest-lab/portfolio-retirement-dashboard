@@ -156,7 +156,7 @@ const IN_PAGE_TEXTOVERLAP = () => {
 async function measureOverlap(page) { return page.evaluate(IN_PAGE_TEXTOVERLAP); }
 
 // ⑦ 접힘 전용 검사
-const FOLD_DONE = new Set(['portfolio', 'signals']);   // 접힘 개편을 마친 앱 — 현금흐름은 개편하면서 추가한다
+const FOLD_DONE = new Set(['portfolio', 'signals', 'retirement']);   // 접힘 개편을 마친 앱(새 앱은 개편하면서 추가)
 const FOLD_SMALL_OK = '.hold-mkt, .vbar-xaxis, .vbar-value, .fi-bar-cap, .fi-guide, .fi-m, svg';   // 시장지표 8칸(사용자 요청)·차트 축 글자(매매전략 그래프는 svg)
 const IN_PAGE_SMALL = okSel => {
   const small = {}, low = {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -343,6 +343,7 @@ async function sweep(browser, preset, o) {
         for (let y = h - 80, H = await at(0, ''); y < H; y += h - 80) { fails.push(...judgeOverlap(await measureOverlap(page))); H = await at(y, 'hidden'); }
       }
       if (o.boxes || folded) fails.push(...judgeOverlap(await measureOverlap(page)));
+      if (preset === 'retirement' && fit.locked && fit.over > 2) fails.push('스크롤 잠김: 아래 ' + fit.over + 'px를 볼 수 없음');   // 내용이 늦게 길어졌는데 fit-noscroll이 남은 경우(긴 화면 예외 없음)
       if (o.folded && FOLD_DONE.has(preset)) {
         if (!folded) { if (!wideActs[name]) wideActs[name] = await measureActions(page, false); }
         else { fails.push(...judgeFoldSmall(await measureFoldSmall(page))); const miss = wideActs[name] ? missingActions(wideActs[name], (await measureActions(page, true)).concat(preset === 'signals' && a !== 'view' ? await measureSignalRow(page) : [])) : []; if (miss.length) fails.push('접힘에 없는 동작 ' + miss.slice(0, 6).join(', ')); }

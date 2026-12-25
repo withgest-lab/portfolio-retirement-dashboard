@@ -261,6 +261,15 @@ async function cases(browser, o, app, logs) {
     await page.evaluate(() => setMainTab('design')); await sleep(400);
     await zoomCase(page, cdp, 'ret750');
     await ctx.close();
+    // 접힘: ⋯ 메뉴 위에서는 뒤 화면 그대로, 짧은 보기(건보료)에서 긴 보기(위기·대책)로 넘어가도 아래까지 스크롤된다
+    const f = await openPage(browser, o, app, 384, 800, []);
+    await overlayCase(f.page, f.cdp, 'ret384 ⋯ 더보기 메뉴', () => openMoreMenu(), '.ios-menu.in', () => closeFoldPop(), -150, [290, 200]);
+    await goStep(f.page, ['result', 'tb-hi']); await sleep(500);
+    await goStep(f.page, ['result', 'tb-risk']); await sleep(3000);
+    await drag(f.cdp, 200, 700, 0, -400, 250);
+    const sc = await f.page.evaluate(() => { const b = document.body; return { over: b.scrollHeight - b.clientHeight, top: Math.round(b.scrollTop || document.scrollingElement.scrollTop) }; });
+    check('ret384 건보료 → 위기·대책 뒤 세로 스크롤', sc.over <= 2 || sc.top > 5, JSON.stringify(sc));
+    await f.ctx.close();
   }
   if (app === 'signals') {
     const { ctx, page, cdp } = await openPage(browser, o, app, 750, 700, []);
