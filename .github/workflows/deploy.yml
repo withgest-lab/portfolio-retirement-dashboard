@@ -80,6 +80,7 @@ jobs:
           cp -r retirement "$SITE_DIR/retirement"
           cp -r shared "$SITE_DIR/shared"
           cp signals/index.html "$SITE_DIR/signals/index.html"
+          cp signals/drop-cases.js "$SITE_DIR/signals/drop-cases.js"
 
       # 데이터는 전략 저장소 data 브랜치를 통째로 한 번에 받는다(공개 저장소라 토큰 불필요). Pages(CDN) 캐시를 거치지 않고,
       # 파일 154개를 따로 받다가 중간에 갈리는 일 없이 한 시점의 스냅샷만 쓴다.

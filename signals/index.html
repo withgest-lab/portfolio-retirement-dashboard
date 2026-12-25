@@ -315,6 +315,9 @@
   .stage-1 { background: var(--stage-1); color: var(--on-yellow); }
   .stage-2 { background: var(--stage-2); }
   .stage-3 { background: var(--stage-3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-3) 22%, transparent); }
+  .stage-badge.soft.stage-1 { background: color-mix(in srgb, var(--stage-1) 22%, transparent); color: var(--stage-1-line); }
+  .stage-badge.soft.stage-2 { background: color-mix(in srgb, var(--stage-2) 16%, transparent); color: var(--stage-2-line); }
+  .stage-badge.soft.stage-3 { background: color-mix(in srgb, var(--stage-3) 13%, transparent); color: var(--stage-3-line); box-shadow: none; }
 
   .price-row { margin-top: 10px; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
   .price-row .pct.up { color: var(--price-up); }
@@ -553,42 +556,50 @@
   .sell-summary b.down { color: var(--loss); }
   .sell-summary b.up { color: var(--gain); }
   .card.fullscreen .sell-summary { font-size: 14px; }
-  /* 의견 요약(맨 위 2~3줄) */
-  .opinion { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary); }
+  /* 회색 박스(매수·매도 공용): 결론 하나만 크게 → 이유 한 문장 → 헤어라인으로 나눈 칸(살 가격·이유 막대).
+     맨 아래 자료 이름(.ev-src)과 '알아두실 점' 스위치는 한 줄을 나눠 쓴다 */
+  .opinion { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+    margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
+  .opinion > * { flex: 1 1 100%; min-width: 0; }
   .opinion b { color: var(--text-primary); }
-  .op-head { display: flex; gap: 8px; align-items: baseline; }
-  .op-chip small { font-weight: 500; opacity: 0.92; }
+  .opinion .nw { white-space: nowrap; }
+  .op-ans { font-size: 18px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; color: var(--text-primary); }
+  .op-ans small { margin-left: 7px; font-size: 12px; font-weight: 700; letter-spacing: 0; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; color: inherit; background: color-mix(in srgb, currentColor 13%, transparent); }
+  .op-strong .op-ans, .op-split .op-ans { color: var(--gain); }
+  .op-hot .op-ans, .op-mixed .op-ans { color: var(--stage-2-line); }
+  .op-alert .op-ans { color: var(--stage-3-line); }
+  .op-watch .op-ans { color: var(--stage-1-line); }
+  .op-why { margin-top: 2px; color: var(--text-primary); text-wrap: balance; }
+  .op-l2 { margin-top: 4px; text-wrap: balance; }
+  .op-sec { margin-top: 9px; padding-top: 8px; border-top: 0.5px solid var(--hairline); font-variant-numeric: tabular-nums; }
+  .op-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+  .op-cap b { font-weight: 600; color: var(--text-secondary); }
+  .op-tail { margin-top: 3px; text-wrap: balance; }
+  /* 살 가격 한 줄: 차례 · 가격 · 표시(지금 차례·도달) ……… 거리 */
+  .pl-row { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; white-space: nowrap; }
+  .pl-row > b { font-weight: 600; min-width: 2em; } .pl-row > b:empty { display: none; }
+  .pl-px { font-size: 1.12em; font-weight: 700; color: var(--text-primary); }
+  .pl-tag { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .pl-gap { margin-left: auto; color: var(--text-primary); }
+  .pl-row.now .pl-tag { padding: 1px 7px; border-radius: 999px; color: var(--gain); background: color-mix(in srgb, var(--gain) 14%, transparent); }
+  .pl-row.done > *, .pl-row.done .pl-px { color: var(--text-muted); font-weight: 500; }
+  /* 이유 막대 둘: 나은 쪽만 진하게(비슷하면 둘 다 옅게) — 색은 상승·하락 축과 섞이지 않게 회색 */
+  .eb-row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 3.4em; align-items: center; gap: 8px; padding: 2px 0; white-space: nowrap; }
+  .eb-t { height: 9px; }
+  .eb-t i { display: block; height: 100%; border-radius: 3px; background: var(--text-muted); opacity: .5; }
+  .eb-row b { text-align: right; font-weight: 600; color: var(--text-secondary); }
+  .eb-row.good .eb-l, .eb-row.good b { color: var(--text-primary); font-weight: 700; }
+  .eb-row.good .eb-t i { background: var(--text-primary); opacity: .78; }
+  .opinion > .ev-src { flex: 1 1 0; margin-top: 7px; font-size: 11px; color: var(--text-muted); text-wrap: balance; }
+  /* 목록 줄의 칩 — 박스 결론과 같은 낱말 */
   .op-chip { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: #fff; line-height: 1.4; white-space: nowrap; }
-  .op-l1 { font-weight: 700; color: var(--text-primary); font-size: 13px; }
-  .op-l2 { margin-top: 3px; }
-  .op-l3 { margin-top: 3px; }
-  .op-l3.op-more { color: var(--accent); font-weight: 600; }
-  .op-l3 .ic { width: 12px; height: 12px; vertical-align: -2px; margin-left: 2px; }
   .op-strong .op-chip { background: var(--gain); }
   .op-split .op-chip { background: color-mix(in srgb, var(--gain) 16%, transparent); color: var(--gain); }
   .op-hot .op-chip { background: var(--stage-2); }
-  /* 판단 박스 문장: 낱말 중간에서 끊지 않고 ` · ` 조각(.nw) 단위로만 줄바꿈, 두 줄 길이 균형 */
-  .opinion .op-l1, .opinion .op-l2, .opinion .op-l3 { word-break: keep-all; text-wrap: balance; }
-  .opinion .nw { white-space: nowrap; }
-  .perf-note .nw, .perf-members .nw, .hist-now .nw { white-space: nowrap; }
-  .opinion .op-l3 b { font-variant-numeric: tabular-nums; }
-  /* 근거: 결론 한 줄 + 2칸 비교(줄마다 숫자 종류 하나 — 수익률 % / 손해·놓침 100번 중 N번). 값 열은 내용 폭, 나은 쪽만 굵게 */
-  .opinion .op-l2 { margin-top: 5px; }
-  .op-verdict { font-weight: 700; color: var(--text-primary); }
-  .op-vsub { color: var(--text-secondary); word-break: keep-all; text-wrap: balance; }
-  .ev-grid { display: grid; grid-template-columns: max-content max-content max-content; column-gap: 14px; row-gap: 1px;
-    justify-content: start; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .ev-grid .ev-col { font-size: 11px; color: var(--text-muted); text-align: right; white-space: nowrap; }
-  .ev-grid .ev-row { white-space: nowrap; color: var(--text-secondary); }
-  .ev-grid .ev-row b { color: var(--text-primary); font-weight: 600; }
-  .ev-grid .ev-row small { font-size: 11px; color: var(--text-muted); }
-  .ev-grid .ev-v { text-align: right; white-space: nowrap; color: var(--text-secondary); }
-  .ev-grid .ev-v.good { color: var(--text-primary); font-weight: 700; }
-  .ev-src { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-  .opinion .op-l3 { margin-top: 5px; }
+  .hist-now .nw, .perf-block .nw { white-space: nowrap; }
   .op-notes p b { font-weight: 600; }
   /* 알아두실 점: 박스 오른쪽 아래 스위치(포트폴리오 .tgl-banner와 같은 모양, 이름 고정), 켜면 박스 안에 종목별 인사이트 */
-  .op-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .opinion > .op-foot { flex: 0 0 auto; margin: 7px 0 0 auto; }
   .tgl-banner { display: inline-flex; align-items: center; gap: 7px; border: none; cursor: pointer; border-radius: 999px; box-sizing: border-box;
     min-height: 26px; padding: 0 8px 0 11px; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 11.5px;
     font-weight: 600; white-space: nowrap; transition: background .15s, color .15s; -webkit-tap-highlight-color: transparent; }
@@ -614,38 +625,31 @@
   .moves-table td.mv-up { color: var(--price-up); }
   .moves-table td.mv-down { color: var(--price-down); }
   .card.fullscreen .moves-table { font-size: 13.5px; }
-  /* 과거에 이런 하락에서 샀다면 — 한 표(행 = 하락 종류, 열 = 출처 × 수익률·손해). 첫 열이 남는 폭, 값 열은 내용 폭.
-     지금 단계 줄: 판단에 쓴 쪽 칸(+ 하락 종류 칸) = 파랑 틴트, 다른 쪽 칸 = 회색 틴트(같은 단계를 비교해 보라는 뜻). */
-  .sell-table.buy-perf th, .sell-table.buy-perf td { white-space: nowrap; }
-  .sell-table.buy-perf th:not(.lbl), .sell-table.buy-perf td:not(.lbl) { width: 1%; padding-left: 12px; }
-  .sell-table.buy-perf th { vertical-align: bottom; line-height: 1.25; }
-  .sell-table.buy-perf tr:not(.grp) > th { text-align: right; }
-  .sell-table.buy-perf th.lbl, .sell-table.buy-perf td.lbl { text-align: left; }
-  .sell-table.buy-perf th small { display: block; font-size: 10px; font-weight: 400; }
-  .sell-table.buy-perf tr.grp th { border-bottom: 0; padding-bottom: 0; }
-  .sell-table.buy-perf th.grp-h { text-align: center; color: var(--text-secondary); font-weight: 600; padding-left: 16px; }
-  .sell-table.buy-perf th.grp-h + th.grp-h { border-left: 0.5px solid var(--hairline); }
-  /* 좁은 화면: 묶음 이름·하락 종류는 낱말 단위로 줄바꿈(표 최소 폭이 카드 목록 폭을 밀어 가로 넘침이 생기지 않게) */
-  .sell-table.buy-perf th.grp-h, .sell-table.buy-perf td.lbl { white-space: normal; word-break: keep-all; text-wrap: balance; }
-  .sell-table.buy-perf td.lbl .now-tag, .sell-table.buy-perf td.lbl .base-tag { white-space: nowrap; }
-  .sell-table.buy-perf tr > td:nth-child(4), .sell-table.buy-perf tr:not(.grp) > th:nth-child(3) { border-left: 0.5px solid var(--hairline); padding-left: 16px; }
-  .sell-table.buy-perf td.few { color: var(--text-muted); }
-  .sell-table.buy-perf td.muted { color: var(--text-muted); text-align: right; }
-  .sell-table.buy-perf tr.now td { font-weight: 700; color: var(--text-primary); }
-  .sell-table.buy-perf tr.now td.up { color: var(--gain); }
-  .sell-table.buy-perf tr.now td.down { color: var(--loss); }
-  .sell-table.buy-perf tr.now td.few, .sell-table.buy-perf tr.now td.muted { color: var(--text-muted); }
-  .sell-table.buy-perf td.now-p { background: color-mix(in srgb, var(--accent) 11%, transparent); }
-  .sell-table.buy-perf td.now-o { background: var(--fill); }
-  .sell-table.buy-perf tr.base td { color: var(--text-secondary); border-top: 1px solid var(--hairline); }
-  .perf-members { font-size: 11.5px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.5; word-break: keep-all; text-wrap: balance; }
-  .perf-members b { color: var(--text-secondary); font-weight: 600; }
-  .card.fullscreen .perf-members { font-size: 12.5px; }
-  .now-tag { font-size: 10.5px; font-weight: 700; color: var(--accent); }
-  .base-tag { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
-  .used-tag { font-size: 10.5px; font-weight: 700; color: var(--accent); }
-  .perf-sum { font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin: 0 0 2px; word-break: keep-all; text-wrap: balance; line-height: 1.5; }
-  .card.fullscreen .perf-sum { font-size: 14px; }
+  /* 과거 결과(지금만큼 빠졌을 때 샀다면): 결론 → 하락마다 막대 하나 → 깊이 표(줄을 누르면 위가 그 깊이로) */
+  .dc-ans { margin-top: 5px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text-primary); word-break: keep-all; text-wrap: balance; }
+  .dc-ans b { font-weight: 800; }
+  .dc-sub, .dc-why, .dc-one, .dc-grp { font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; text-wrap: balance; }
+  .dc-why, .dc-grp { margin-top: 5px; }
+  .dc-one b { color: var(--text-primary); font-weight: 600; }
+  .dc-svg { display: block; max-width: 100%; margin: 8px 0 4px; cursor: pointer; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+  .dc-bar { opacity: .88; } .dc-bar.dim { opacity: .32; } .dc-bar.on { opacity: 1; }
+  .dc-table { margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .dc-head, .dc-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px 42px 54px; align-items: center; gap: 6px; width: 100%; padding: 6px 8px; text-align: right; box-sizing: border-box; }
+  .dc-head { padding-top: 0; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+  .dc-head > :first-child, .dc-l { text-align: left; }
+  .dc-row { min-height: 44px; border: 0; border-top: 0.5px solid var(--hairline); background: transparent; color: var(--text-primary); font: inherit; font-weight: 600; white-space: nowrap; }
+  button.dc-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dc-l b { display: block; font-weight: 600; } .dc-l small { font-size: 11.5px; font-weight: 400; color: var(--text-secondary); }
+  .dc-row.on { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 8px; border-top-color: transparent; }
+  .dc-row.on + .dc-row { border-top-color: transparent; }
+  .dc-row.on .dc-l b { color: var(--accent); }
+  .dc-row .mv-up { color: var(--price-up); } .dc-row .mv-down { color: var(--price-down); }
+  .dc-two { display: grid; gap: 0 24px; align-items: start; }
+  .dc-two > div { min-width: 0; }
+  .dc-two .dc-table { margin-top: 2px; }
+  .dc-base { font-weight: 500; color: var(--text-secondary); border-top: 1px solid var(--hairline); }
+  .card.fullscreen .dc-ans { font-size: 16px; }
+  .card.fullscreen :is(.dc-sub, .dc-why, .dc-one, .dc-grp) { font-size: 13px; }
   .perf-note { word-break: keep-all; text-wrap: balance; }
   .op-watch .op-chip { background: var(--stage-1); color: var(--on-yellow); }
   .op-wait .op-chip, .op-ok .op-chip, .op-ref .op-chip, .op-unknown .op-chip { background: var(--fill); color: var(--text-secondary); }
@@ -653,7 +657,7 @@
   .op-mixed .op-chip { background: var(--stage-2); }
   .op-alert .op-chip { background: var(--status-crit); }
   .card.fullscreen .opinion { font-size: 14px; }
-  .card.fullscreen .op-l1 { font-size: 15px; }
+  .card.fullscreen .op-ans { font-size: 20px; }
 
   /* 크게 보기 머리글 오른쪽 묶음(신고가 기준·내 보유 상세·닫기) */
   .fs-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -808,7 +812,6 @@
     html:not(.embed) .card.fullscreen .tf-badges { gap: 5px 4px; }
     html:not(.embed) .card.fullscreen .tf-badge { font-size: 11.5px; padding: 4px 8px; }
     html:not(.embed) .stack-tools .period-btn { min-height: 28px; }
-    html:not(.embed) .sell-table.buy-perf th small { font-size: 10.5px; }
     html:not(.embed) .fs-sub-f { display: block; flex: 1 1 100%; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--text-secondary); }
   }
   /* 두 칸(≥700px): 위 = 거르기 두 줄(카드 없이 바탕 위), 아래 = 목록 | 상세 */
@@ -858,11 +861,6 @@
     .pane-view .card.fullscreen { padding: 0 14px 16px; }
     .pane-view .card .fs-hero { padding-top: 12px; }
     .pane-view .stats-col:first-child > :first-child { margin-top: 0; }
-    /* 판단 박스: '알아두실 점' 스위치는 마지막 문장과 같은 줄 오른쪽 아래(문장이 길면 다음 줄로) */
-    html:not(.embed) .opinion:has(.op-foot) { display: flex; flex-wrap: wrap; gap: 0 10px; }
-    html:not(.embed) .opinion > * { flex: 1 1 100%; min-width: 0; }
-    html:not(.embed) .opinion > .op-l3 { flex: 1 1 0; min-width: min-content; }
-    html:not(.embed) .opinion > .op-foot { flex: 0 0 auto; align-self: flex-end; margin-left: auto; }
     .pane-view .pv-wait { min-height: 100%; }
     /* 가격 줄(상세 머리·크게 보기 공용): 가격 · 등락 · 낙폭 ……… 단계 */
     .px-line { display: flex; align-items: baseline; gap: 0 9px; white-space: nowrap; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
@@ -887,7 +885,7 @@
     html:not(.embed) .fullscreen-backdrop .fs-stats { margin-top: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
     html:not(.embed) .fullscreen-backdrop .stats-col { display: flex; flex-direction: column; }
     html:not(.embed) .fullscreen-backdrop .stats-col > :first-child { margin-top: 0; }
-    html:not(.embed) .fullscreen-backdrop .stats-col > .opinion { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: center; }   /* 판단 박스가 오른쪽 칸 높이까지 */
+    html:not(.embed) .fullscreen-backdrop .stats-col > .opinion { flex: 1 1 auto; align-content: space-between; }   /* 판단 박스가 오른쪽 칸 높이까지 */
     .fs-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
     .fs-badges > * { margin-top: 0 !important; }
   }
@@ -948,17 +946,17 @@
     <div class="help-body">
       <div class="help-pane" data-pane="buy">
       <section>
-        <h3>맨 위 회색 박스 — 3분할 매수 기준 의견</h3>
+        <h3>맨 위 회색 박스 — 지금 살 때인가</h3>
         <div class="help-group">
-        <p>칩이 <b>지금 할 일</b>입니다 — <b>1차 매수 시작</b> · <b>2차 매수</b> · <b>3차 매수</b> · <b>더 기다리기</b> · <b>추가 매수 보류</b> · 판단 보류. 옆 글이 이유입니다. 그 아래가 <b>근거</b>: 첫 줄이 결론(<b>매수 타이밍 근거 있음/없음</b>, 기다리기면 <b>기다릴 근거 있음</b> 또는 <b>지금 살 근거 없음</b>), 작은 표가 그 숫자입니다 — 매수·보류 카드는 <b>이럴 때 샀다면 vs 아무 때나 샀다면</b>, 기다리기 카드는 <b>지금 사면 vs 기다렸다 사면</b>. 나은 쪽 숫자가 굵게 보입니다. 맨 아래 줄이 3분할 가격(기다리기·보류면 1차가 되는 가격)입니다. 칩은 근거와 반대로 말하지 않습니다. 매수 지시가 아니라 판단 자료이며 최종 판단은 직접 하세요.</p>
-        <p><b>숫자 읽는 법</b> — <b>%는 수익률만</b>(예: 1년 뒤 +23%), <b>"100번 중 N번"은 그런 일이 있었던 횟수</b>(예: 손해 100번 중 17번 = 그런 날 100번 샀다면 17번은 1년 뒤 산 값보다 낮았음), 가격 거리는 <b>"N% 아래"</b>(예: 2차 ¥7,461(14% 아래) = 1차보다 14% 낮은 가격)로 씁니다.</p>
-        <p><b>3분할 진행 기준</b> — <b>1차</b>: 이번 하락에서 매수 판단이 처음 나온 날의 가격. 매수 판단은 2단계 이상(과거 조정 바닥 중 깊은 25%)이면서 <b>지난 날 중 이보다 깊었던 날이 100번 중 25번 이하</b>(시간상 드문 편)이고 급등 뒤가 아닐 때(1년 전 대비 +30% 이하), 또는 사상 최대 낙폭일 때입니다. 2단계는 하락 한 번당 바닥 하나만 세서 그 하락이 얼마나 오래 갔는지를 못 보므로, 오래 빠져 있던 종목에서는 2단계도 흔한 가격대일 수 있습니다 — 그런 날(<b>깊지만 흔한 깊이</b>)은 1차가 아니고 더 기다립니다(그날 샀다면 1년 뒤 +11.2% · 손해 100번 중 34번으로 아무 때나 +13.5% · 30번보다 못했고, 기다렸다 1차 때 사면 +16.3% · 28번, 2026-11-21 검증). <b>2차·3차</b>: 과거 1차 신호 뒤 1년 안 최저점의 중앙값·하위 25% 지점입니다(묶음별, 그날까지 1년이 끝난 신호만 — 지수 -8%·-14%, 미국ETF -12%·-23%, 미국주식 -8%·-20%, 한국주식 -17%·-30%, 일본주식 -14%·-24%). 그래서 2차는 100번 중 50번쯤, 3차는 25번쯤 체결됩니다. <b>기한 1년</b>: 2·3차 가격이 1년 안에 안 오면 남은 몫은 사지 않고 현금으로 둡니다(하락이 1년 넘게 이어지면 새 1차). 1차 신호 뒤 1차가보다 3% 넘게 반등했는데 지금 매수 판단이 아니면 다시 기다리기입니다. <b>적극</b>은 드물게 깊은 하락(지난 날 100번 중 이보다 깊었던 날이 10번 이하)이면서 이 종목·묶음 과거가 아무 때나보다 뚜렷이 좋았을 때(1년 뒤 수익률 3%p 이상 높고, 손해가 100번 중 3번 이상 적음)만 붙습니다.</p>
-        <p><b>추가 매수 보류</b> — 매수 판단이어도 이 종목·묶음의 같은 판단 결과가 아무 때나보다 나빴을 때입니다(1년 뒤 수익률이 3%p 넘게 낮거나, 비슷한데 손해가 100번 중 3번 넘게 많음). 그날까지의 자료로 이렇게 분류된 1차 신호는 실제로도 1년 뒤 +10% · 손해 100번 중 35번으로, 근거가 비슷·나았던 신호(+16% · 23~27번)보다 못했습니다(1,073번 검증). 더 깊은 '드물게 깊은 하락'의 근거가 괜찮으면 그 가격을 <b>다시 볼 가격</b>으로 보여 줍니다.</p>
-        <p><b>더 기다리기</b> — 아직 2단계 전(흔한 깊이·얕은 조정), 2단계지만 자주 있던 깊이(<b>깊지만 흔한 깊이</b>, 1차는 드문 깊이 선 가격)이거나 <b>급등 뒤 하락</b>(2단계 이상인데 1년 전보다 30% 넘게 높음)이면서 <b>기다린 쪽이 실제로 나았을 때</b>입니다. <b>기다렸다 사면</b> = 같은 하락에서 1차 신호(매수 판단)가 나온 날 산다, 그 전에 신고가가 오면 그날 산다(<b>놓침</b>). 1단계·얕은 조정은 모든 묶음에서 기다린 쪽이 나았습니다(1단계: 바로 +11.0% · 손해 100번 중 34번 vs 기다림 +14.7% · 30번, 148종목 그날까지의 자료로 검증). 급등 뒤 하락은 묶음마다 달라, 그 묶음에서 기다린 쪽이 바로 산 것보다 낫지 않았으면 기다리지 않고 매수 판단으로 봅니다(미국주식: 바로 +34% vs 기다림 +26%, 100번 중 43번은 기다리다 놓침). 이렇게 바꾼 규칙을 과거에 적용하면 급등 뒤 하락 날 결과가 +8.9% · 손해 42번 → +11.9% · 38번으로 나아졌습니다(2026-11-21). 급등 뒤 하락은 1년 전 기준가가 매일 뒤로 밀리므로 가격이 그대로여도 풀릴 수 있습니다(가격 줄의 "가격 그대로면 약 N주 뒤"). <b>판단 보류</b> — 과거 하락 사례 5번 미만.</p>
-        <p class="note"><b>낱말 뜻</b> — <b>아무 때나 샀다면</b>: 판단과 상관없이 매일 샀을 때(타이밍을 재지 않음). <b>수익률 1년 뒤</b>: 그때 샀다면 1년 뒤 수익률의 가운데 값(절반은 이보다 좋았음). <b>손해 100번 중 N번</b>: 1년 뒤에도 산 값보다 낮았던 횟수(손실 금액이 아님). <b>놓침 100번 중 N번</b>: 기다리다 1차 신호 전에 신고가가 와 버린 횟수. <b>과거 하락 N번</b>: 그 판단이 나온 하락 중 1년 뒤 결과가 있는 횟수 — 5번 미만이면 비슷한 종목 묶음 값을 씁니다. 결론은 수익률 차이 3%p, 손해 차이 100번 중 3번을 기준으로 "있음·없음·비슷"을 정합니다.</p>
+        <p>모든 종목이 같은 순서입니다. ① <b>결론</b>: 지금 <b>1차·2차·3차 매수</b>, <b>기다리기</b>, <b>매수 보류</b>, 판단 보류 중 하나로, 목록 줄의 칩과 같은 말입니다. ② <b>살 가격</b>: 1·2·3차로 나눠 살 실제 가격과, 그 가격이 지금보다 얼마나 아래(위)인지. ③ <b>이유</b>: 판단을 가른 숫자 한 가지를 막대 둘로 견줍니다. 매수·보류는 <b>이럴 때 사면 / 아무 때나</b>, 기다리기는 <b>지금 사면 / 기다렸다 사면</b>이고 나은 쪽이 진합니다(둘 다 옅으면 비슷). 매수 지시가 아니라 판단 자료이며 최종 판단은 직접 하세요.</p>
+        <p><b>숫자 읽는 법</b> — <b>%는 수익률만</b>(예: 1년 뒤 +23%), <b>"100번 중 N번"은 그런 일이 있었던 횟수</b>(예: 손해 100번 중 17번 = 그런 날 100번 샀다면 17번은 1년 뒤 산 값보다 낮았음), 가격 거리는 <b>"N% 아래"</b>(지금 가격 기준)로 씁니다. 빠진 정도는 <b>1·2·3단계</b>, 나눠 사는 차례는 <b>1·2·3차</b>입니다 — 단계와 차례는 서로 다른 숫자입니다.</p>
+        <p><b>3분할 진행 기준</b> — <b>1차</b>: 이번 하락에서 매수 판단이 처음 나온 날의 가격. 매수 판단은 2단계 이상(과거 조정 바닥 중 깊은 25%)이면서 <b>지난 날 중 이보다 깊었던 날이 100번 중 25번 이하</b>(시간상 드문 편)이고 급등 뒤가 아닐 때(1년 전 대비 +30% 이하), 또는 사상 최대 낙폭일 때입니다. 2단계는 하락 한 번당 바닥 하나만 세서 그 하락이 얼마나 오래 갔는지를 못 보므로, 오래 빠져 있던 종목에서는 2단계도 흔한 가격대일 수 있습니다 — 그런 날(<b>깊지만 이 종목엔 자주 있던 깊이</b>)은 1차가 아니고 기다립니다(그날 샀다면 1년 뒤 +11.2% · 손해 100번 중 34번으로 아무 때나 +13.5% · 30번보다 못했고, 기다렸다 1차 때 사면 +16.3% · 28번, 2026-11-21 검증). <b>2차·3차</b>: 과거 1차 신호 뒤 1년 안 최저점의 중앙값·하위 25% 지점입니다(묶음별, 그날까지 1년이 끝난 신호만 — 지수 -8%·-14%, 미국ETF -12%·-23%, 미국주식 -8%·-20%, 한국주식 -17%·-30%, 일본주식 -14%·-24%). 그래서 2차는 100번 중 50번쯤, 3차는 25번쯤 체결됩니다. <b>기한 1년</b>: 2·3차 가격이 1년 안에 안 오면 남은 몫은 사지 않고 현금으로 둡니다(하락이 1년 넘게 이어지면 새 1차). 1차 신호 뒤 1차가보다 3% 넘게 반등했는데 지금 매수 판단이 아니면 다시 기다리기입니다. <b>적극</b>은 드물게 깊은 하락(지난 날 100번 중 이보다 깊었던 날이 10번 이하)이면서 이 종목·묶음 과거가 아무 때나보다 뚜렷이 좋았을 때(1년 뒤 수익률 3%p 이상 높고, 손해가 100번 중 3번 이상 적음)만 붙습니다.</p>
+        <p><b>매수 보류</b> — 매수 판단이어도 이 종목·묶음의 같은 판단 결과가 아무 때나보다 나빴을 때입니다(1년 뒤 수익률이 3%p 넘게 낮거나, 비슷한데 손해가 100번 중 3번 넘게 많음). 그날까지의 자료로 이렇게 분류된 1차 신호는 실제로도 1년 뒤 +10% · 손해 100번 중 35번으로, 근거가 비슷·나았던 신호(+16% · 23~27번)보다 못했습니다(1,073번 검증). 더 깊은 '드물게 깊은 하락'의 근거가 괜찮으면 그 가격을 <b>다시 볼 가격</b>으로 보여 줍니다.</p>
+        <p><b>기다리기</b> — 아직 2단계 전(흔한 깊이·얕은 조정), 2단계지만 자주 있던 깊이(1차는 드문 깊이 선 가격)이거나 <b>급등 뒤 하락</b>(2단계 이상인데 1년 전보다 30% 넘게 높음)이면서 <b>기다린 쪽이 실제로 나았을 때</b>입니다. <b>기다렸다 사면</b> = 같은 하락에서 1차 신호(매수 판단)가 나온 날 산다, 그 전에 신고가가 오면 그날 산다(박스의 "100번 중 N번은 1차 신호 전에 신고가로 올라감"). 1단계·얕은 조정은 모든 묶음에서 기다린 쪽이 나았습니다(1단계: 바로 +11.0% · 손해 100번 중 34번 vs 기다림 +14.7% · 30번, 148종목 그날까지의 자료로 검증). 급등 뒤 하락은 묶음마다 달라, 그 묶음에서 기다린 쪽이 바로 산 것보다 낫지 않았으면 기다리지 않고 매수 판단으로 봅니다(미국주식: 바로 +34% vs 기다림 +26%, 100번 중 43번은 기다리다 신고가). 이렇게 바꾼 규칙을 과거에 적용하면 급등 뒤 하락 날 결과가 +8.9% · 손해 42번 → +11.9% · 38번으로 나아졌습니다(2026-11-21). 급등 뒤 하락은 1년 전 기준가가 매일 뒤로 밀리므로 가격이 그대로여도 풀릴 수 있습니다("가격이 그대로면 약 N주 뒤 1차"). <b>판단 보류</b> — 과거 하락 사례 5번 미만.</p>
+        <p class="note"><b>낱말 뜻</b> — <b>아무 때나</b>: 판단과 상관없이 매일 샀을 때(타이밍을 재지 않음). <b>1년 뒤 수익률 · 보통</b>: 여러 번의 결과를 줄 세웠을 때 가운데 값(절반은 이보다 좋았음). <b>손해 100번 중 N번</b>: 1년 뒤에도 산 값보다 낮았던 횟수(손실 금액이 아님). <b>이 종목 기준 / 비슷한 종목 기준</b>: 이 종목에서 그런 하락이 5번 이상이면 이 종목의 결과를, 적으면 같은 분류 종목 전체(지수·미국ETF·한국ETF·미국주식·한국주식·일본주식)의 결과를 씁니다. 수익률 차이 3%p, 손해 차이 100번 중 3번이 넘어야 '나았다·나빴다'로 봅니다.</p>
         <p class="note"><b>근거(2026-11 검증, 148종목·약 20년)</b> — 과거 매일 <b>그날까지의 자료만으로</b> 판단을 다시 내려 1년 뒤를 셌습니다. 1년 뒤 수익률 · 손해(100번 중): 아무 때나 +14% · 29번, <b>드물게 깊은 하락 +16% · 27번</b>, 깊은 조정 +13% · 33번, <b>급등 뒤 하락 +12% · 39번</b>, 1단계 조정 +11% · 34번. 지수만 보면 드물게 깊은 하락이 +18% · 6번으로 가장 뚜렷했습니다. 한국 개별주는 어떤 판단에서도 아무 때나(손해 42번)와 비슷하거나 나빴습니다.</p>
         <p class="note"><b>3분할 방식 검증</b>(1차 신호 1,091번, 간격도 그날까지의 자료로) — 1년 뒤 수익률 · 손해(100번 중) · 나쁜 10번의 수익률: 1차 날 한 번에 +14% · 29번 · -20%, <b>2·3차를 가격으로만(지금 방식)</b> +8% · <b>21번</b> · <b>-7%</b>(평균 투입 59%), 가격 또는 6·9개월 뒤 +10% · 27번 · -13%, 0·3·6개월 시간으로만 +10% · 31번 · -15%. 시간으로 나눠 사면 한 번에 사는 것보다 수익·손해 모두 나을 게 없었고, 가격으로만 사는 지금 방식이 손해 횟수와 나쁜 경우를 가장 크게 줄였습니다 — <b>수익을 키우기보다 손해를 줄이는 방법</b>이고, 못 채운 몫(평균 41%)은 현금으로 남습니다. 한국 개별주는 3분할이 수익과 손해 모두 나았습니다. 간격을 종목 변동성에 맞추면 오히려 체결이 벌어져(변동성 높낮이별 2차 체결 100번 중 42~61번 vs 묶음 간격 50~57번) 묶음 간격을 쓰고, 비트코인처럼 1차 신호가 적어 전체 종목 간격을 쓰는 종목만 변동성만큼 넓힙니다. 지금 남아 있는 종목만으로 센 결과(망한 종목 제외)라 실제보다 좋게 나옵니다.</p>
-        <p class="note"><b>알아두실 점</b> — 박스 오른쪽 아래 스위치를 켜면 그 종목에 맞는 데이터 인사이트(기다린 비용과 기다린 뒤 수익, 산 뒤 더 빠진 비율, 못 채운 몫과 체결률, 2·3차 가격과 단계 선, 사례 쏠림, 3분할 결과)가 박스 안에 나옵니다. 기본은 꺼짐입니다.</p>
+        <p class="note"><b>알아두실 점</b> — 박스 오른쪽 아래 스위치를 켜면 막대에 안 쓴 나머지 숫자(1년 뒤 손해 횟수 등)와 그 종목에 맞는 설명(1차 신호까지 보통 걸린 시간, 2·3차 가격이 온 비율, 3분할 결과)이 박스 안에 나옵니다. 기본은 꺼짐입니다.</p>
         </div>
       </section>
       <section>
@@ -972,11 +970,11 @@
         <h3>MDD 단계는 뭘 의미하나요?</h3>
         <div class="help-group">
         <p>종목별로 가능한 전 기간(대개 수십 년)의 낙폭 국면(고점→저점→신고가 복귀) 깊이 분포를 구하고, 오늘 낙폭이 그 어디쯤인지로 단계를 매깁니다.</p>
-        <p><span class="dot" style="background:var(--stage-3)"></span> <b>3단계(매우 깊음)</b> — 과거 국면 중 가장 깊었던 10% 수준(P10)까지 낙폭이 도달. 과거 국면이 10개 이상일 때만 매깁니다(적으면 P10이 사실상 최저값이라 최대 2단계).</p>
-        <p><span class="dot" style="background:var(--stage-2)"></span> <b>2단계(깊은 조정)</b> — 과거 국면 중 가장 깊었던 25% 수준(P25)</p>
-        <p><span class="dot" style="background:var(--stage-1)"></span> <b>1단계(평소 조정)</b> — 과거 국면 중간값(P50, 평소 정도 낙폭) 수준</p>
-        <p><span class="dot" style="background:var(--text-muted)"></span> <b>0(신호없음)</b> — 아직 평소 수준의 낙폭</p>
-        <p class="note"><b>P 숫자의 뜻</b> — <b>P50</b>은 과거 조정의 절반이 이보다 깊었던 깊이(평소), <b>P25</b>는 25%만 이보다 깊었던 깊이(깊은 조정), <b>P10</b>은 10%만 이보다 깊었던 깊이입니다. 숫자가 작을수록 드뭅니다. 종목마다 자기 과거로 계산합니다(완결 조정 5개 미만이면 판단 보류).</p>
+        <p><span class="dot" style="background:var(--stage-3)"></span> <b>3단계(매우 깊음)</b> — 과거 국면 중 가장 깊었던 10% 수준까지 낙폭이 도달. 과거 국면이 10개 이상일 때만 매깁니다(적으면 그 선이 사실상 최저값이라 최대 2단계).</p>
+        <p><span class="dot" style="background:var(--stage-2)"></span> <b>2단계(깊은 조정)</b> — 과거 국면 중 가장 깊었던 25% 수준</p>
+        <p><span class="dot" style="background:var(--stage-1)"></span> <b>1단계(평소 조정)</b> — 과거 국면 중간값(평소 정도 낙폭) 수준</p>
+        <p><span class="dot" style="background:var(--text-muted)"></span> <b>1단계 전</b> — 아직 평소 수준의 낙폭</p>
+        <p class="note">1단계 선은 과거 조정의 절반이, 2단계 선은 25%만, 3단계 선은 10%만 이보다 깊었던 깊이입니다. 종목마다 자기 과거로 계산합니다(완결 조정 5개 미만이면 판단 보류).</p>
         <p class="note"><b>단계는 깊이 사실이고 "살 때인가"는 회색 박스가 따로 말합니다</b> — 조정 횟수로 센 단계라, 수년씩 깊게 빠져 있던 종목은 3단계에 오래 머뭅니다(예: 엔비디아는 지난 19년 중 절반 이상). 그래서 회색 박스는 "지난 날들 중 이보다 깊었던 날의 비율"과 "1년 전 대비"를 함께 봅니다. 비트코인 ETF(IBIT)는 상장이 짧아 비트코인 현물(2015~)의 통계를 씁니다.</p>
         <p class="note">그래프 가로축 날짜는 <b>'22.9</b>처럼 월까지만, 박스·점 등 특정 지점을 가리킬 때만 <b>'22.09.22</b>처럼 날짜까지 표시합니다.</p>
         <p class="note">평균·표준편차 대신 백분위를 씁니다. 2008·2020 같은 소수의 극단치가 평균을 왜곡하기 쉽기 때문입니다.</p>
@@ -986,7 +984,7 @@
       <section>
         <h3>낙폭 게이지 차트는 어떻게 읽나요?</h3>
         <div class="help-group">
-        <p>가로 막대가 "0%(신고가)"에서 왼쪽으로 갈수록 더 깊은 낙폭입니다. 채워진 막대가 오늘의 낙폭 위치이고, 막대 색은 지금 단계(정상=회색, 1단계=노랑, 2단계=주황, 3단계=빨강)를 연하게 나타냅니다. 3개의 진한 세로선(P50/P25/P10)이 단계가 바뀌는 지점입니다.</p>
+        <p>가로 막대가 "0%(신고가)"에서 왼쪽으로 갈수록 더 깊은 낙폭입니다. 채워진 막대가 오늘의 낙폭 위치이고, 막대 색은 지금 단계(정상=회색, 1단계=노랑, 2단계=주황, 3단계=빨강)를 연하게 나타냅니다. 3개의 진한 세로선이 1·2·3단계가 시작되는 지점입니다.</p>
         </div>
       </section>
       <section>
@@ -1020,10 +1018,11 @@
         <p><b>차트 묶음</b> — 가격 · RSI·MFI·공포지수 · 낙폭 · 낙폭 국면 히스토그램은 같은 날짜 축의 한 카드입니다. 위아래 시점을 맞춰 보도록 옅은 세로 격자를 같은 날짜에 긋고, 날짜 글자는 맨 아래 히스토그램에만 적습니다. 펼친 화면에서는 기간 버튼~히스토그램이 한 화면에 들어가게 높이를 화면에 맞춥니다(아주 짧은 화면은 기간 버튼이 위로 지나가고, 그래도 모자라면 글자가 작아지지 않게 조금 스크롤됩니다).</p>
         <p><b>연준 기준금리</b> — 가격 그래프 뒤 옅은 면은 금리 <b>추세 구간</b>입니다: 연준이 금리를 올리던 기간(인상기)은 빨강, 내리던 기간(인하기)은 파랑, 1년 넘게 그대로면 색이 없습니다(같은 방향 결정이 12개월 안에 이어지면 한 사이클로 봅니다. 마지막 결정 뒤 12개월이 안 지났으면 오늘까지 칠해 지금 추세를 보여 줍니다). 아래쪽 계단선은 기준금리(FOMC 목표 범위 상단) 자체로 오른 단은 빨강·내린 단은 파랑이고, 오른쪽 끝에 지금 값(<b>금리 4.00%</b>처럼, 색 = 지금 추세)이 있습니다. 인상기·인하기의 <b>시작에는 출발 금리, 끝에는 도달 금리</b>를 그 계단선 위의 <b>둥근 캡슐(큰 글자, 예: 5.50%)</b>로 적고(지금 이어지는 사이클의 끝은 오른쪽 값), 0.5%p 이상 큰 결정은 캡슐 없는 <b>작은 글자로 이름과 폭</b>을 붙입니다 — <b>빅스텝·빅컷 ±0.5%p · 자이언트 ±0.75%p · 울트라 ±1%p</b>(같은 폭이 연달아면 ×N, 예: 자이언트스텝 +0.75%p ×4). 캡슐 = 그때의 금리 수준(%), 작은 글자 = 한 번에 바꾼 폭(%p)이라 두 숫자가 헷갈리지 않습니다. 그래프 위 경계의 작은 표시는 FOMC 결정일입니다: <b>▲인상(빨강) · ▼인하(파랑) · •동결(회색)</b>, 화살표 개수가 폭입니다(▲ 0.25%p 스몰 · ▲▲ 0.5%p 빅 · ▲▲▲ 0.75%p 자이언트 · ▲▲▲▲ 1%p), 그 날짜에 아주 옅은 세로 점선(마우스를 올리면 날짜·폭·결정 뒤 범위). 기간이 길어 촘촘하면 동결 표시부터 생략합니다. 금리 사이클과 주가 흐름을 같은 날짜 축으로 견줘 보는 용도입니다. 자료: FRED·뉴욕 연은(금리), 연준 회의 일정(결정일).</p>
         <p><b>낙폭</b> — 낙폭%를 시간순으로 그린 그래프입니다. 0%(신고가) 아래로 얼마나, 얼마나 오래 내려가 있었는지 보여줍니다. 기본은 회색이고, 아래 히스토그램에서 박스를 고르면 그 국면의 하락 구간은 빨강, 회복 구간은 초록으로 강조됩니다. 앰버 점선은 코로나19·2022 금리인상 같은 시장 전체 충격 시기, 또는 종목별 큰 낙폭(-25% 이상)의 조사된 원인입니다 — 이름은 바로 위 가격 그래프에 한 번만 적고 여기에는 점선과 저점 값만 둡니다(마우스를 올리면 설명). 원인을 못 찾으면 "확인 안 됨"으로 표시했고 아직 조사 안 된 국면도 있으니 참고용으로만 보세요.</p>
-        <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 P50/P25/P10, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 설명 박스도 카드 안 히스토그램 바로 아래에 나옵니다. 같은 박스를 다시 누르면 해제됩니다.</p>
+        <p><b>낙폭 국면 히스토그램</b> — 과거 국면을 막대로 나열합니다. 세로 길이는 깊이, 가로 폭은 신고가 복귀까지 걸린 기간입니다(얇으면 빨리, 두꺼우면 오래). 점선은 1·2·3단계 선, 회색은 완결, 빨강은 진행중입니다. 진행중 박스는 매일 갱신되는 낙폭으로 다시 계산해 지금까지의 가장 깊은 낙폭까지 그립니다. 아래 점이 이번 바닥, 오른쪽 끝 점이 지금이고, 둘을 잇는 초록 선이 회복한 폭입니다. 박스를 누르면(박스 근처를 눌러도 가장 가까운 국면이 골라집니다) 하늘색 테두리와 바닥 날짜가 표시되고, 과거 완결 박스는 안에 시작→최저점→신고가 복귀 경로가 점선으로 그려집니다. 박스를 고르면 위 그림에 그 국면 바닥 날짜의 값이 함께 찍힙니다(가격 위 바닥 날짜·바닥 가격, RSI·MFI·공포지수 숫자, 낙폭 %). 설명 박스도 카드 안 히스토그램 바로 아래에 나옵니다. 같은 박스를 다시 누르면 해제됩니다.</p>
         <p><b>RSI·MFI·공포지수</b> — 가격 바로 아래 낮은 칸입니다(0~100). 주황 = RSI, 초록 = MFI, 회보라 = CNN 공포·탐욕 지수이고 오른쪽에 지금 값(공포지수는 공포·중립·탐욕 + 점수, 극단 구간 25 이하·75 이상이면 <b>(극)</b> — 예: 공포 10(극))이 있습니다. 왼쪽 숫자 30/20은 과매도 기준선(RSI 30, MFI 20)이고 그 위 글자가 봉 단위입니다. 공포지수가 <b>극단적 공포(25 이하)인 기간은 보라 세로 띠, 극단적 탐욕(75 이상)인 기간은 금색 세로 띠</b>로 칠해 위 가격과 바로 견줄 수 있고, 보라 띠마다 그 기간의 가장 낮은 공포지수를 점 아래 숫자로 적습니다(지금이 바닥이면 오른쪽 값과 같아 생략). 선택 기간이 3년 이하면 일봉 칸이 가격 아래에, 주·월봉 칸은 맨 아래에 붙고, 3~15년이면 주봉, 15년 초과면 월봉입니다(길수록 일봉이 빽빽해져 자동 전환). 공포지수 자료: CNN Fear &amp; Greed Index, 2011년부터의 이력은 공개 데이터셋 <a href="https://github.com/JakeLaoyu/fear-greed-index" target="_blank" rel="noopener">JakeLaoyu/fear-greed-index</a>(MIT).</p>
         <p><b>기간 버튼(1Y~ALL)</b> — 고른 기간이 가격·낙폭·RSI·MFI 차트에 모두 적용됩니다. 상승장·하락장이 언제 시작됐는지 보려면 10Y 이상으로 늘려 보세요. 보유 데이터보다 긴 기간은 흐리게 표시되며 선택할 수 없습니다.</p>
-        <p><b>과거에 이런 하락에서 샀다면</b> — 하락 종류(드물게 깊은 하락·깊은 조정·깊지만 흔한 깊이·급등 뒤 하락·1단계 조정·얕은 조정·사상 최대 낙폭)별로 그런 날 샀다면 1년 뒤 수익률과 손해(100번 중 N번)가 어땠는지, 맨 아래 <b>아무 때나</b>(비교 기준)와 견주는 한 표입니다. 왼쪽 열 묶음이 회색 박스 판단에 쓴 자료(<b>판단에 씀</b>), 오른쪽이 견줘 볼 다른 자료(이 종목 또는 비슷한 묶음 — 묶음에 든 종목은 표 아래 한 줄)입니다. 지금 단계 줄은 판단에 쓴 쪽이 파랑, 다른 쪽이 회색으로 칠해져 같은 단계를 나란히 볼 수 있습니다. 맨 위 한 줄이 결론, 초록 칸은 아무 때나보다 나았던 칸, 빨강은 못했던 칸, 회색 글자는 과거 사례 5번 미만이라 판단에 쓰지 않는 칸입니다. 하락 종류는 과거 매일 그날까지의 자료만으로 나눴습니다.</p>
+        <p><b>지금만큼 빠졌을 때 샀다면</b> — 이 종목에 실제로 있었던 하락을 <b>한 번에 막대 하나</b>로 보여 줍니다. 신고가에서 다음 신고가까지가 하락 한 번이고, 그 깊이에 처음 닿은 날 종가에 사서 1년 뒤(252거래일) 얼마가 됐는지입니다. 위로 솟은 빨강은 오름, 아래 파랑은 내림이고, +100%가 넘는 막대는 잘라서 숫자만 적습니다. 막대를 누르면 그때의 날짜와 1년 사이 더 빠진 폭이, 표의 줄을 누르면 그 깊이(1·2·3단계)에서 산 결과가 나옵니다. 지금 깊이와 단계 선의 차이가 1%p 안이면 한 줄로 합칩니다.</p>
+        <p class="note"><b>박스의 숫자와 다를 수 있습니다</b> — 회색 박스는 그런 날을 <b>날마다</b> 세고(오래 머문 하락이 여러 번 잡힘), 여기서는 <b>하락 한 번을 한 번</b>으로 셉니다. 둘이 반대로 보이면 이유를 한 문장으로 적습니다. 판단도 하락 한 번 기준으로 바꾸면 나은지 시험했지만(그날까지의 자료로 7개 분류 비교) 나아지지 않아 날마다 세는 방식을 그대로 씁니다: 매수로 본 신호의 1년 뒤 +16.1% · 손해 100번 중 28번(지금 방식) vs +15.8% · 29번(하락 한 번 기준), 2026-12-25 검증.</p>
         <p><b>크게 보기 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-expand"/></svg></b> — 한 종목의 요약과 차트를 화면 전체로 봅니다. 펼친 화면은 목록에서 고른 종목이 오른쪽에 바로 나오고 그 위 "크게 보기"로 넓히며, 접힌 화면은 종목 줄을 누르면 열립니다. "닫기"·Esc·기기의 뒤로 가기로 돌아옵니다.</p>
         </div>
       </section>
@@ -1034,7 +1033,7 @@
         <p><b>NEW</b> — 오늘 처음 생긴 신호 표시(MDD 단계 상승 · RSI·MFI 과매도 진입 · 다이버전스). 분류 칩 맨 앞의 NEW를 누르면 새 신호만 모아 봅니다.</p>
         <p><b>데이터 부족</b> — 최근 상장 등으로 과거 낙폭 국면이 5개 미만이면 단계 판정을 생략합니다.</p>
         <p><b>필터 칩</b> — 분류 칩(미국지수·한국지수·미국ETF·한국ETF·미국주식·한국주식·일본주식·비트코인)은 여러 개를 함께 고를 수 있고, "모든분류"를 누르면 초기화됩니다. 미국지수는 S&amp;P500·나스닥100·다우·러셀2000 대표 ETF(SPY·QQQ·DIA·IWM), 한국지수는 코스피200·코스닥150 대표 ETF(KODEX 200·KODEX 코스닥150), 비트코인은 현물(코인베이스, 달러)과 미국 현물 ETF(IBIT)입니다. 단계 칩은 "1단계+"=1단계 이상, "3단계"=3단계만 보여줍니다.</p>
-        <p><b>정렬</b> — "분류순"은 위 분류 순서(같은 분류 안은 시가총액순), "매수판단순"은 3차 매수 → 2차 → 1차 → 더 기다리기 → 추가 매수 보류 → 판단 보류 순이고, 같은 상태 안은 판단이 깊은 순(드물게 깊은 하락 → 깊은 조정 → 깊지만 흔한 깊이 → 급등 뒤 하락 → …)입니다.</p>
+        <p><b>정렬</b> — "분류순"은 위 분류 순서(같은 분류 안은 시가총액순), "매수판단순"은 3차 매수 → 2차 → 1차 → 기다리기 → 매수 보류 → 판단 보류 순이고, 같은 상태 안은 판단이 깊은 순(드물게 깊은 하락 → 깊은 조정 → 깊지만 자주 있던 깊이 → 급등 뒤 하락 → …)입니다.</p>
         </div>
       </section>
       <section>
@@ -1211,6 +1210,7 @@
   <div class="card fullscreen" id="fullscreen-card"></div>
 </div>
 
+<script src="drop-cases.js?v=20261225"></script>
 <script>
 let DATA = null;
 let state = { stage: "all", category: new Set(), sort: "cap", period: "3Y", search: "", mode: "buy", lookback: "250", onlyNew: false };
@@ -1400,10 +1400,12 @@ function recoverySpan(min, med, max) {
   return [`최소 ${fmtDays(min)}`, `중간 ${fmtDays(med)}`, `최장 ${fmtDays(max)}`].map(x => (EMBED ? x : `<span class="nw">${x}</span>`)).join(" · ");
 }
 
-// 단계 배지는 깊이 사실만 말한다(과거 조정 대비 P50/P25/P10). "살 때인가"는 회색 판단 박스의 칩이 따로 말한다 — 같은 낱말을 쓰지 않는다.
-function stageLabel(stage) {
-  return { 0: "신호없음", 1: "1단계·평소 조정", 2: "2단계·깊은 조정", 3: "3단계·매우 깊음" }[stage] || "신호없음";
+// 깊이는 어디서나 "1·2·3단계 + 실제 낙폭"으로만 부른다(P50·P25·P10 같은 말은 쓰지 않는다). 3단계 선은 과거 하락 10번부터 쓴다(엔진 classify_stage와 같다).
+function stageLines(pct) {
+  return pct ? [["p50", 1], ["p25", 2], ["p10", 3]].filter(([k]) => k !== "p10" || pct.count >= 10).map(([k, i]) => ({ value: pct[k], stage: i, label: `${i}단계` })) : [];
 }
+// 단계 배지는 깊이 사실만 말한다 — "살 때인가"는 회색 박스의 결론이 맡으므로 배지는 옅은 색(카드에서 진한 색은 결론 하나)
+function stageLabel(stage) { return stage > 0 ? `낙폭 ${stage}단계` : "1단계 전"; }
 
 // ---- 낙폭 위치 막대 ----
 
@@ -1411,14 +1413,14 @@ function stageLabel(stage) {
 // 구간 경계 세로선은 같은 계열의 진한 색 + 흰 테두리로 막대 색과 구분되게 그린다.
 // items: [{value, label}] 1·2·3단계 순서(더 깊은 값이 뒤).
 function gaugeSvg(depth, items, zeroLabel) {
-  const W = 280, margin = { left: 6, right: 6, top: 22, bottom: 13 };
+  const W = 280, margin = { left: 6, right: 6, top: 22, bottom: 15 };   // 라벨은 눈금 위 끝에서 3 띄운다
   const innerW = W - margin.left - margin.right;
   let domainMin = Math.min(depth, items.length ? items[items.length - 1].value : 0, -0.05) * 1.15;
   if (domainMin >= 0) domainMin = -0.1;
   const x = v => margin.left + ((v - domainMin) / (0 - domainMin)) * innerW;
   const lines = ["", "var(--stage-1-line)", "var(--stage-2-line)", "var(--stage-3-line)"];
   const laid = layoutLabelsByExtent(items.map((it, i) => ({ color: lines[i + 1], label: it.label, x: x(it.value), w: textW(it.label, 8) })), 0, W, 3, null, true);
-  margin.top += [0, 1, 11][Math.max(0, ...laid.map(it => it.row))];   // 라벨이 몰리면 두 줄·세 줄 — 그만큼만 위로 늘린다
+  margin.top += [0, 3.5, 13.5][Math.max(0, ...laid.map(it => it.row))];   // 라벨이 몰리면 두 줄·세 줄 — 그만큼만 위로 늘린다
   const barY = margin.top, barH = 15, H = margin.top + barH + margin.bottom;
   const stageNow = items.filter(it => depth <= it.value).length;
   const fills = ["var(--text-muted)", "var(--stage-1)", "var(--stage-2)", "var(--stage-3)"];
@@ -1428,7 +1430,7 @@ function gaugeSvg(depth, items, zeroLabel) {
   laid.forEach(it => {
     svg += `<line x1="${it.x}" x2="${it.x}" y1="${barY - 4}" y2="${barY + barH + 4}" stroke="var(--surface-1)" stroke-width="5" stroke-linecap="round"/>`;
     svg += `<line x1="${it.x}" x2="${it.x}" y1="${barY - 4}" y2="${barY + barH + 4}" stroke="${it.color}" stroke-width="2" stroke-linecap="round"/>`;
-    const ty = barY - 5 - 10 * it.row;
+    const ty = barY - 7.5 - 10 * it.row;
     svg += `<text x="${it.x}" y="${ty}" font-size="8" font-weight="600" text-anchor="${it.anchor}" fill="${it.color}">${it.label}</text>`;
   });
   svg += `<text x="${margin.left}" y="${H - 2}" font-size="9" fill="var(--text-muted)">${(domainMin * 100).toFixed(0)}%</text>`;
@@ -1437,9 +1439,7 @@ function gaugeSvg(depth, items, zeroLabel) {
 }
 
 function depthGaugeSvg(depth, percentiles) {
-  const pct = v => `(${(v * 100).toFixed(0)}%)`;
-  const items = percentiles ? ["p50", "p25", "p10"].map(k => ({ value: percentiles[k], label: `${k.toUpperCase()}${pct(percentiles[k])}` })) : [];
-  return gaugeSvg(depth, items, "0%(신고가)");
+  return gaugeSvg(depth, stageLines(percentiles).map(l => ({ value: l.value, label: `${l.label} ${(l.value * 100).toFixed(0)}%` })), "0%(신고가)");
 }
 
 function timeframeBadgesHtml(timeframes) {
@@ -1562,14 +1562,14 @@ function estimateLeftMargin(vals, yFmt, fs) {
   return Math.ceil(Math.max(32, 14 + Math.max(...labels.map(s => textW(s, fs)))));
 }
 
-// 오른쪽 여백 = 끝점 오른쪽에 붙는 값 라벨("지금 $123", "RSI 45", "P10 -55%")이 통째로 들어가는 거터.
+// 오른쪽 여백 = 끝점 오른쪽에 붙는 값 라벨("지금 $123", "RSI 45", "3단계 -55%")이 통째로 들어가는 거터.
 // 예전엔 14px 고정이라 이 라벨들이 선·막대와 같은 자리에 몰려 겹치거나 잘렸다.
 function estimateRightMargin(strings, fs, W) {
   const need = 16 + Math.max(...strings.map(s => textW(s, fs, true)));
   return Math.ceil(Math.min(Math.max(44, need), W * 0.28));
 }
 
-// 히스토그램 라벨(P50/P25/P10·지금·축 눈금)이 진한 막대 위에 겹쳐도 읽히도록, 글자 채우기보다 먼저
+// 히스토그램 라벨(단계 선·지금·축 눈금)이 진한 막대 위에 겹쳐도 읽히도록, 글자 채우기보다 먼저
 // 배경색 외곽선을 깐다(paint-order:stroke - 표준 SVG 텍스트 halo).
 const TEXT_HALO = "paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round;";
 
@@ -2753,7 +2753,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
   const fs = F.reg;
   const W = (chartOpts && chartOpts.width) || 320, H = (chartOpts && chartOpts.height) || 140;
   // 좌우 여백은 가격/낙폭 차트와 통일해서 넘겨받는다(같은 날짜가 세 차트에서 정확히 같은 x좌표가 되도록 -
-  // 막대 선택 시 위 차트 화살표 위치 계산에 필요). 오른쪽은 "지금"·저점·P50/P25/P10 라벨이 들어가는 거터다.
+  // 막대 선택 시 위 차트 화살표 위치 계산에 필요). 오른쪽은 "지금"·저점·단계 선 라벨이 들어가는 거터다.
   const sharedLeft = (chartOpts && chartOpts.marginLeft != null) ? chartOpts.marginLeft : 32;
   const sharedRight = (chartOpts && chartOpts.marginRight != null) ? chartOpts.marginRight : 48;
   // riseBars(매도 모드): 0% 선 위쪽에 돌파→천정 상승 막대를 그릴 영역(upH) + 캡션 줄. 호출부가 height에 이 높이를 더해 넘긴다.
@@ -2763,7 +2763,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
   // y축 눈금은 위(상승)·아래(하락)가 같다(1%당 같은 픽셀). 하락 영역 높이(innerH0)와 최대 낙폭으로 1%당 픽셀 k를 정하고,
   // 상승 막대 높이 = 상승률 × k. 위 영역은 상한(upCap)까지만 키우고, 넘는 막대는 끝을 물결로 끊어 실제 수치를 적는다.
   const _depths0 = visible.map(e => e.depth);
-  const _refs0 = (chartOpts && chartOpts.levelLines) || (percentiles ? [percentiles.p50, percentiles.p25, percentiles.p10].map(v => ({ value: v })) : []);
+  const _refs0 = (chartOpts && chartOpts.levelLines) || stageLines(percentiles);
   let yMin = Math.min(..._depths0, ...(_refs0.length ? _refs0.map(l => l.value) : [0])) * 1.1;
   if (candidate) yMin = Math.min(yMin, candidate.depth * 1.1);
   if (yMin >= 0) yMin = -0.1;
@@ -2791,12 +2791,8 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
   const xAt = dateStr => margin.left + ((toTime(dateStr) - startTime) / span) * innerW;
 
   const depths = visible.map(e => e.depth);
-  // 기준선: 매수 모드는 과거 국면 백분위(P50/P25/P10), 매도 모드는 chartOpts.levelLines(주의/경고/매도검토)를 넘겨 같은 코드로 그린다.
-  const refLines = (chartOpts && chartOpts.levelLines) || (percentiles ? [
-    { value: percentiles.p50, label: "P50", color: "var(--text-muted)" },
-    { value: percentiles.p25, label: "P25", color: "var(--stage-2)" },
-    { value: percentiles.p10, label: "P10", color: "var(--stage-3)" },
-  ] : []);
+  // 기준선: 매수 모드는 1·2·3단계 선(과거 국면 백분위), 매도 모드는 chartOpts.levelLines(주의/경고/매도검토)를 넘겨 같은 코드로 그린다.
+  const refLines = (chartOpts && chartOpts.levelLines) || stageLines(percentiles).map(l => ({ ...l, color: ["", "var(--text-muted)", "var(--stage-2)", "var(--stage-3)"][l.stage] }));
   const yAtFixed = v => (v / yMin) * innerH; // v<=0, yMin<0 -> 0..innerH
 
   // domainStart 이전에 시작해 이 구간까지 이어진 국면은 막대 왼쪽 끝을 domainStart
@@ -2935,7 +2931,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     });
   }
 
-  // P50/P25/P10 기준선은 막대를 다 그린 뒤 맨 위에 그린다 - 막대에 가려지지 않고 박스를 가로지르는 점선이 그대로 보인다.
+  // 단계 기준선은 막대를 다 그린 뒤 맨 위에 그린다 - 막대에 가려지지 않고 박스를 가로지르는 점선이 그대로 보인다.
   // 연회색/톤 낮은 빨강 위에서도 읽히도록 같은 점선 패턴의 굵은 배경색 밑줄(halo)을 먼저 깔고 색 점선을 얹는다.
   const gaps = [];
   refLines.forEach(l => {
@@ -2957,7 +2953,7 @@ function episodeHistogramSvg(episodes, percentiles, domainStart, domainEnd, char
     svg += `<text x="${plotL - 6}" y="${g.gy + fs * 0.35}" text-anchor="end" font-size="${fs}" style="${TEXT_HALO}" fill="var(--text-muted)">${g.p}%</text>`;
   });
 
-  // 오른쪽 거터 라벨(P50/P25/P10, 저점, 지금)은 값이 서로 가까우면 세로로 겹치므로 한 목록으로 모아 최소 간격을 두고
+  // 오른쪽 거터 라벨(단계 선, 저점, 지금)은 값이 서로 가까우면 세로로 겹치므로 한 목록으로 모아 최소 간격을 두고
   // 밀어낸다. 원래 높이에서 밀린 라벨은 짧은 연결선으로 이어 어느 값의 라벨인지 알 수 있게 한다.
   const gap = fs + 3;
   gaps.sort((a, b) => a.y - b.y);
@@ -3328,7 +3324,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
   if (lastClose) rightStrings.push(fmtExactPrice(lastClose.close, t.currency));
   const lastDepthSlice = [...underwaterSlice].reverse().find(r => r.depth != null);
   if (lastDepthSlice) rightStrings.push(pctTxt(lastDepthSlice.depth));
-  if (detail.percentiles) ["p50", "p25", "p10"].forEach(k => rightStrings.push(`${k.toUpperCase()} ${pctTxt(detail.percentiles[k])}`));
+  stageLines(detail.percentiles).forEach(l => rightStrings.push(`${l.label} ${pctTxt(l.value)}`));
   oscSets.forEach(o => {
     const last = [...o.recs].reverse().find(r => r.rsi != null || r.mfi != null);
     if (!last) return;
@@ -3395,7 +3391,7 @@ function detailContentHtml(t, detail, selectedEpisode, availW, fit) {
         </div>
       </div>
     </div>
-    ${buyPerfTableHtml(t, detail.buy_perf)}
+    ${dropCasesHtml(t, detail, fit && fit.dcPick, chartW)}
     ${oscRest.map(o => oscillatorChartBlock(o.recs, o.label, { ...common, height: hs.osc + F.reg + 10 }, buildSelectionMarkers("osc", o.recs, troughDates))).join("")}
   `;
 }
@@ -3442,6 +3438,7 @@ function episodeDetailHtml(episode, cause, trough) {
 }
 
 function wireDetailContainer(container, t, detail) {
+  wireDropCases(container, t, detail);
   container.querySelectorAll(".period-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;
@@ -3504,7 +3501,7 @@ function renderDetailInto(container, t, detail) {
   const room = stackRoom(container);
   container._ctx = { t, detail, w: container.clientWidth, h: room };
   const draw = () => {
-    container.innerHTML = detailContentHtml(t, detail, container._selectedEpisode, measureChartWidth(container), { ...container._fit, room });
+    container.innerHTML = detailContentHtml(t, detail, container._selectedEpisode, measureChartWidth(container), { ...container._fit, room, dcPick: container._dcPick });
     wireDetailContainer(container, t, detail);
   };
   draw();
@@ -3553,7 +3550,10 @@ function fetchDetail(symb) {
   const w = detailWait[symb] = { ac };
   w.p = fetch(`detail/${symb}.json`, { cache: "no-store", signal: ac.signal })
     .then(r => { if (!r.ok) throw new Error("상세 데이터 없음 (" + r.status + ")"); return r.json(); })
-    .then(d => {
+    .then(async d => {
+      // 상장이 짧아 원본 자산 이력으로 판단하는 종목(IBIT → BTC)은 과거 하락 사례도 원본에서 센다. 못 받으면 자기 이력으로
+      const src = d.buy_perf && d.buy_perf.src_symb;
+      if (src && src !== symb) try { const r = await fetch(`detail/${src}.json`, { cache: "no-store", signal: ac.signal }); if (r.ok) d._src = { underwater: (await r.json()).underwater }; } catch (e) { if (e.name === "AbortError") throw e; }
       if (DATA !== base) return d;   // 받는 동안 새 데이터로 바뀌었으면 담아 두지 않는다
       detailCache[symb] = d;
       const old = Object.keys(detailCache).filter(k => k !== paneSymb && k !== fullscreenSymb && k !== symb);
@@ -3948,7 +3948,7 @@ function curStage(t) { if (!isSell()) return t.stage; const s = sellInfo(t); ret
 function curDepth(t) { if (!isSell()) return t.depth; const s = sellInfo(t); return s ? s.depth : 0; }
 
 function stageBadgeHtml(t) {
-  if (!isSell()) return `<div class="stage-badge stage-${t.stage}">${stageLabel(t.stage)}</div>`;
+  if (!isSell()) return `<div class="stage-badge soft stage-${t.stage}">${stageLabel(t.stage)}</div>`;
   const s = sellInfo(t);
   if (!s) return `<div class="stage-badge stage-0">데이터 부족</div>`;
   if (s.stage === 0) return `<div class="stage-badge stage-0">정상</div>`;
@@ -3995,35 +3995,21 @@ function sellTimeframeBadgesHtml(tfSummary) {
 // ---- 의견 요약(맨 위 2~3줄) ----
 // 매수는 전략 저장소가 정한 판단(t.buy)과 근거 숫자·과거 결과를, 매도는 천정 대비 낙폭 단계와 보강 신호를 정해진 규칙대로
 // 요약한다. 지시가 아니라 참고다.
-function opinionBox(kind, label, l1, l2, l3, more, hint, foot) {
+// 결론(answer)은 한 번만 크게, 아래 이유 한 문장, 그 아래 내용(body). 매수·매도가 같은 틀을 쓴다
+function opinionBox(kind, answer, why, body, hint, foot) {
   return `<div class="opinion op-${kind}">
-    <div class="op-head"><span class="op-chip">${escapeHtml(label)}${hint ? `<small> · ${escapeHtml(hint)}</small>` : ""}</span><span class="op-l1">${l1}</span></div>
-    ${l2 ? `<div class="op-l2">${l2}</div>` : ""}
-    ${l3 ? `<div class="op-l3${more ? " op-more" : ""}">${l3}${more ? ic("chevron") : ""}</div>` : ""}
-    ${foot || ""}
+    <div class="op-top"><div class="op-ans">${escapeHtml(answer)}${hint ? `<small>${escapeHtml(hint)}</small>` : ""}</div>${why ? `<div class="op-why">${glue(why)}</div>` : ""}</div>
+    ${body || ""}${foot || ""}
   </div>`;
 }
 
 // ---- 매수 판단("지금 살 때인가") ----
-// 판단은 전략 저장소(signal_bot/buy_view.py)가 정해 t.buy.tier로 준다: 낙폭 단계 + 시간상 드문 깊이 + 급등 뒤 하락 여부.
-// 카드 박스는 이 판단을 3분할 매수 의견(t.buy.plan → buyPlanOpinion)으로 보여준다. 아래 BUY_TIERS 칩·buyFacts·
-// buyEvidenceHtml은 plan이 없는 옛 scores.json(화면이 데이터보다 먼저 배포된 경우)에서만 쓴다.
+// 판단은 전략 저장소(signal_bot/buy_view.py)가 정해 t.buy.tier(깊이·드문 정도·급등 뒤 여부)와 t.buy.plan(3분할 의견)으로 준다. 화면은 문장으로만 옮긴다.
+// 회색 박스 순서는 모든 종목이 같다(2026-12-25): 결론(한 번만, 크게) → 살 가격(1·2·3차 실제 가격과 지금 가격에서의 거리) → 이유(판단을 가른 숫자 한 종류를 막대 둘로).
 // 일봉 다이버전스·과매도는 2단계 이상에서 1년 뒤 결과를 바꾸지 못해(검증) 판단에 쓰지 않는다 — 배지로만 보여준다.
-const BUY_TIERS = {
-  strong:  { kind: "strong",  label: "적극 매수 검토", l1: "과거에 드물게 깊은 하락" },
-  split:   { kind: "split",   label: "분할 매수 검토", l1: "깊지만 이 종목엔 드물지 않음" },
-  deep:    { kind: "watch",   label: "관찰", l1: "깊지만 자주 있던 깊이" },
-  hot:     { kind: "hot",     label: "신중", l1: "급등 뒤 하락" },
-  record:  { kind: "caution", label: "주의", l1: "과거 사례가 없는 깊이" },
-  watch:   { kind: "watch",   label: "관찰", l1: "아무 때나와 성과 차이 없던 구간" },
-  wait:    { kind: "wait",    label: "대기", l1: "매수 구간 아님" },
-  unknown: { kind: "unknown", label: "판단 보류", l1: "과거 하락 사례 5번 미만" },
-};
-// 펼친 화면의 "과거에 이런 하락에서 샀다면" 표 행 이름 — 칩(할 일)이 아니라 판단이 나온 상황이다
-const TIER_NAME = { strong: "드물게 깊은 하락", split: "깊은 조정", deep: "깊지만 흔한 깊이", hot: "급등 뒤 하락", watch: "1단계 조정", wait: "얕은 조정", record: "사상 최대 낙폭", unknown: "판단 보류" };
 const BUY_TIER_ORDER = ["strong", "split", "deep", "hot", "record", "watch", "wait", "unknown"];
 const BUY_GROUP_LABEL = { index: "지수", usETF: "미국ETF", krETF: "한국ETF", usStock: "미국주식", krStock: "한국주식", jpStock: "일본주식", crypto: "비트코인" };
-// 매수판단순: 3차 > 2차 > 1차 > 더 기다리기 > 판단 보류, 같은 상태 안은 판단(tier) 순
+// 매수판단순: 3차 > 2차 > 1차 > 기다리기 > 매수 보류 > 판단 보류, 같은 상태 안은 판단(tier) 순
 const PLAN_RANK = { t3: 0, t2: 1, t1: 2, wait: 3, hold: 4, unknown: 5 };
 function buyTierRank(t) {
   const k = t.buy && t.buy.tier; const i = BUY_TIER_ORDER.indexOf(k); const tierRank = i < 0 ? 99 : i;
@@ -4037,59 +4023,15 @@ function fmtMovePct(v) {
   const a = Math.abs(v * 100);
   return (v >= 0 ? "+" : "-") + (a < 10 ? a.toFixed(1) : Math.round(a).toLocaleString("en-US")) + "%";
 }
-function fmtShare(v) { return v == null ? "-" : Math.round(v * 100) + "%"; }
-// 근거 조각: 조각 안에서는 줄을 바꾸지 않고, 조각 사이 " · "의 뒤에서만 끊는다(점이 줄 맨 앞에 오지 않게 앞 공백은 nbsp)
+// 문장 조각: 조각 안에서는 줄을 바꾸지 않고, 조각 사이 " · "의 뒤에서만 끊는다(점이 줄 맨 앞에 오지 않게 앞 공백은 nbsp)
 const nw = (txt) => `<span class="nw">${txt}</span>`;
 const joinFacts = (parts) => parts.filter(Boolean).map(nw).join("&nbsp;· ");
 
-// 근거 조각들(` · `로 잇고 조각 안에서는 줄을 바꾸지 않는다)
-function buyFacts(t) {
-  const b = t.buy || {}, p = t.percentiles;
-  const out = {};
-  if (p) {
-    out.depth = t.stage >= 3 ? `조정 ${p.count}번 중 가장 깊은 10%`
-      : t.stage === 2 ? `조정 ${p.count}번 중 가장 깊은 25%`
-      : t.stage === 1 ? `조정 ${p.count}번의 절반보다 깊음` : `조정 ${p.count}번 대비 평소 범위`;
-  }
-  if (b.days_deeper != null) out.rare = `지난 ${Math.round(b.years)}년 중 더 깊었던 날 ${b.days_deeper < 0.01 && b.days_deeper > 0 ? "1% 미만" : fmtShare(b.days_deeper)}`;
-  const y1 = b.moves && b.moves["252"];
-  if (y1) {
-    out.year = `1년 전보다 ${fmtMovePct(y1.net)}`;
-    const r = b.retrace_1y;
-    if (r != null) out.give = r >= 1 ? "1년 상승분 전부 반납" : `1년 상승분 ${Math.round(r * 100)}% 반납`;
-  }
-  if (p && t.stage < 3) {
-    const keys = ["p50", "p25", "p10"];
-    const nextLv = p[keys[t.stage]];
-    if (t.stage < 2 || p.count >= 10) out.next = `${t.stage + 1}단계(${(nextLv * 100).toFixed(1)}%)까지 ${((t.depth - nextLv) * 100).toFixed(1)}%p`;
-  }
-  return out;
-}
-
-// 3줄(옛 데이터용 — plan 없음): 같은 판단 날 과거에 샀다면 vs 아무 때나, 회색 박스와 같은 2칸 비교
-function buyEvidenceHtml(t) {
-  const st = t.buy && t.buy.stats;
-  if (!st || !st.tier || !st.base) return "";
-  const a = st.tier, b = st.base;
-  return evidenceGrid(["이럴 때", "아무 때나"], [
-    ["수익률", "1년 뒤", fmtMovePct(a.med12), fmtMovePct(b.med12), betterSide(a.med12, b.med12)],
-    ["손해", "100번 중", n100(a.loss), n100(b.loss), betterSide(a.loss, b.loss, true)],
-  ]);
-}
-
-// ---- 3분할 매수 의견(t.buy.plan) ----
-// 엔진(signal_bot/buy_view.plan)이 상태·3분할 가격·근거 숫자를 정하고 화면은 옮기기만 한다.
-// 박스: 칩 = 지금 할 일, 옆 = 이유(완결형) / 근거 = 결론 한 줄 + 2칸 비교 / 가격 줄. 목표는 "지금 매수 타이밍인가"를 근거와 함께 읽게 하는 것.
 // 숫자 문법(2026-11-21 — 수익률과 확률이 같은 %라 헷갈렸다): %는 수익률(부호)에만, 확률은 "100번 중 N번", 가격 거리는 "N% 아래".
-// 2칸 비교의 상대: 매수·보류 = 아무 때나 산 경우(ev), 기다리기·급등 뒤 매수 = 기다렸다 1차 신호 날 산 경우(wv — 그 전에
-// 신고가가 오면 그날 산 것으로 셈). 낙폭 %·1년 결과는 가격 줄·기간별 흐름 표에 있으므로 박스에서 되풀이하지 않는다.
-// 추가 매수 보류(hold) = 매수 판단이지만 이 종목·묶음의 같은 판단 결과가 아무 때나보다 나빴음 — 칩이 근거와 반대로 말하지 않게
-const PLAN_CHIP = { t1: "1차 매수 시작", t2: "2차 매수", t3: "3차 매수", wait: "더 기다리기", hold: "추가 매수 보류", unknown: "판단 보류" };
-const PLAN_WHY = {
-  strong: "드물게 깊은 하락", split: "깊은 조정에 들어옴", record: "과거 어떤 하락보다 깊음",
-  deep: "깊지만 자주 있던 깊이", hot: "급등 뒤라 더 빠지기 쉬움", watch: "흔한 깊이의 조정", wait: "아직 얕은 조정", rebound: "1차 신호 뒤 반등",
-  noedge: "깊지만 과거 근거가 약함",
-};
+// 결론 낱말은 PLAN_CHIP 한 곳 — 목록 칩은 그대로, 박스는 앞에 "지금(은)"만 붙인다. 깊이는 1·2·3단계, 사는 차례는 1·2·3차로만 부른다.
+const PLAN_CHIP = { t1: "1차 매수", t2: "2차 매수", t3: "3차 매수", wait: "기다리기", hold: "매수 보류", unknown: "판단 보류" };
+const PLAN_STEP = { t1: 1, t2: 2, t3: 3 };
+const planAnswer = state => (state === "unknown" ? "" : state === "wait" || state === "hold" ? "지금은 " : "지금 ") + PLAN_CHIP[state];
 const NOTES_OPEN = new Set();   // 알아두실 점을 켠 종목 — 기본 꺼짐, 저장하지 않음(다시 그릴 때만 유지)
 
 // 받침이 있으면 a(이·은), 없으면 b(가·는) — 한글이 아닌 끝 글자(ETF 등)는 받침 없음으로 읽는다
@@ -4127,117 +4069,113 @@ function betterSide(a, b, lowerIsBetter) {
   const d = Math.round((lowerIsBetter ? b - a : a - b) * 10000) / 10000;
   return d >= EDGE ? 0 : d <= -EDGE ? 1 : -1;
 }
-
-// 근거 2칸 비교 격자 — 줄마다 종류가 하나(수익률 % / 손해·놓침 100번 중 N번)라 숫자가 섞이지 않는다. 나은 쪽만 굵게.
-// rows = [[종류, 단위, 왼쪽 값, 오른쪽 값, betterSide 결과]]
-function evidenceGrid(cols, rows) {
-  const cell = (v, good) => `<span class="ev-v${good ? " good" : ""}">${v}</span>`;
-  return `<div class="ev-grid"><span></span><span class="ev-col">${cols[0]}</span><span class="ev-col">${cols[1]}</span>`
-    + rows.map(([kind, unit, a, b, side]) => `<span class="ev-row"><b>${kind}</b> <small>${unit}</small></span>${cell(a, side === 0)}${cell(b, side === 1)}`).join("")
-    + `</div>`;
-}
-function verdictHtml(head, sub) {
-  return `<div class="op-verdict">${head}</div>${sub ? `<div class="op-vsub">${sub}</div>` : ""}`;
+// "비슷한 미국주식 56종목" — 종목 수는 묶음 전체(엔진 buy_groups). 과거 결과 칸도 같은 이름을 쓴다
+function groupText(name) {
+  const g = DATA && DATA.buy_groups && DATA.buy_groups[name], n = g && g.base && g.base.tickers;
+  return `비슷한 ${BUY_GROUP_LABEL[name] || "종목"}${n ? ` ${n}종목` : ""}`;
 }
 
-// 근거: 결론 한 줄 + 2칸 비교 + 출처. 기다리기·급등 뒤 매수는 wv(지금 vs 기다렸다), 그 밖은 ev(이럴 때 vs 아무 때나).
+// 근거의 상대: 기다리기·급등 뒤 매수 = 지금 사면 vs 기다렸다 사면(wv — 1차 신호 전에 신고가가 오면 그날 산 것으로 셈), 그 밖 = 이럴 때 vs 아무 때나(ev).
 // 1차 신호 뒤 반등은 1차가 이미 났으니 '1차까지 기다리기' 비교를 쓰지 않는다(엔진도 wv를 주지 않음).
 const useWait = p => !!p.wv && ((p.state === "wait" && p.why !== "rebound") || p.why === "hot");
-function planEvidenceHtml(p, t) {
-  if (useWait(p)) return waitEvidenceHtml(p, t);
-  const ev = p.ev;
-  if (!ev || !ev.base || !ev.cmp) return "";
-  const g = BUY_GROUP_LABEL[ev.group] || "같은 묶음";
-  const anchor = ev.src === "anchor";
-  const who = anchor ? "1차 신호 날" : "이럴 때";
-  const { med, loss } = ev.cmp;
-  let head, sub;
+// → { a, b: {label, med, loss}, med, loss: betterSide 결과(0 = a가 나음), src: 자료 이름 }
+function planEvidence(p) {
+  let a, b, src;
+  if (useWait(p)) {
+    a = { label: "지금 사면", med: p.wv.now12, loss: p.wv.now_loss };
+    b = { label: "기다렸다 사면", med: p.wv.wait12, loss: p.wv.wait_loss };
+    src = p.lv && p.lv.src === "all" ? "전체 종목" : groupText((p.ev || {}).group);
+  } else {
+    const ev = p.ev;
+    if (!ev || !ev.base) return null;
+    a = { label: ev.src === "anchor" ? "1차 신호 날" : "이럴 때 사면", med: ev.med12, loss: ev.loss };
+    b = { label: "아무 때나", med: ev.base.med12, loss: ev.base.loss };
+    src = ev.src === "self" ? "이 종목" : groupText(ev.group);
+  }
+  return { a, b, med: betterSide(a.med, b.med), loss: betterSide(a.loss, b.loss, true), src };
+}
+
+// 반등해서 기다리는 종목: 지금 깊이의 결과가 나빴을 때만 숫자가 이유가 된다(아니면 이유는 '이미 오른 가격'이라 막대를 그리지 않는다)
+const reboundBad = e => !!e && (e.med === 1 || (e.med === -1 && e.loss === 1));
+// '지금 1차'이지만 지금 깊이만으로는 매수 판단이 아닌 날(1차 가격 근처라 유지) — 근거도 '1차 신호 날'의 결과다
+const nearT1 = (p, t) => p.state === "t1" && !["strong", "split", "record", "hot"].includes(t.buy.tier);
+// 결론 아래 한 문장 — 상황(왜 이 판단인가) + 과거 결과. 이중 부정 없이 "그래서 어떻다"로 끝낸다
+function planWhy(p, t, e) {
   if (p.state === "hold") {
-    head = "매수 타이밍 근거 없음";
-    sub = med === "worse" ? `과거 ${who} 산 게 아무 때나보다 못했음` : `과거 ${who} 산 게 손해로 끝난 경우가 더 많았음`;
-  } else if (p.state === "wait") {
-    // 옛 데이터(wv 없음)의 기다리기: 지금 판단 날의 과거 결과를 아무 때나와 견준 사실만
-    head = `과거 ${who} 샀다면`;
-    sub = med === "better" ? "아무 때나보다 나았음" : med === "worse" ? "아무 때나보다 못했음" : "아무 때나와 비슷했음";
-  } else if (med === "better" && loss === "lower") {
-    head = "매수 타이밍 근거 있음"; sub = `과거 ${who} 산 게 수익률은 높고 손해는 적었음`;
-  } else if (med === "better" && loss === "higher") {
-    head = "매수 타이밍 근거 엇갈림"; sub = `과거 ${who} 산 게 수익률은 높았지만 손해도 많았음`;
-  } else if (med === "better") {
-    head = "매수 타이밍 근거 있음"; sub = `과거 ${who} 산 게 수익률이 높았음`;
-  } else if (loss === "lower") {
-    head = "매수 타이밍 근거 있음"; sub = `과거 ${who} 산 게 손해가 적었음`;
-  } else {
-    head = "매수 타이밍 근거 약함"; sub = `과거 ${who} 산 것과 아무 때나 산 게 비슷했음 — 나눠 사기로 손해를 줄이는 쪽`;
+    const lead = { hot: "급등 뒤 하락", record: "기록을 넘어선 하락" }[t.buy.tier] || "깊은 하락이지만";
+    return `${lead}, 과거 이럴 때 ${e && e.med !== 1 ? "사면 아무 때나보다 손해가 잦았음" : "산 결과가 아무 때나보다 나빴음"}`;
   }
-  const grid = evidenceGrid([who, "아무 때나"], [
-    ["수익률", "1년 뒤", fmtMovePct(ev.med12), fmtMovePct(ev.base.med12), betterSide(ev.med12, ev.base.med12)],
-    ["손해", "100번 중", n100(ev.loss), n100(ev.base.loss), betterSide(ev.loss, ev.base.loss, true)],
-  ]);
-  const src = anchor ? [nw(`${g} 1차 신호 ${ev.n}번 기준`)]
-    : ev.src === "group" ? [nw(`비슷한 ${g} ${ev.tickers || ""}종목`), nw(`과거 하락 ${ev.n}번 기준`)]
-    : [nw(`${t.buy.pct_from ? "비트코인 현물" : "이 종목"} 과거 하락 ${ev.n}번 기준${ev.few ? "(사례 적음)" : ""}`)];
-  return verdictHtml(head, sub) + grid + `<div class="ev-src">${src.join("&nbsp;· ")}</div>`;
-}
-
-// 기다리기 근거: 지금 사면 vs 기다렸다 사면(1차 신호 날, 그 전에 신고가면 그날) — 묶음의 같은 판단 날 전체
-function waitEvidenceHtml(p, t) {
-  const w = p.wv, c = w.cmp || {};          // cmp = 기다린 쪽을 지금 사는 쪽과 견줌
-  const waitBetter = c.med === "better" || (c.med === "same" && c.loss === "lower");
-  let head, sub;
   if (p.state === "wait") {
-    if (waitBetter) { head = "기다릴 근거 있음"; sub = c.med === "better" ? "과거엔 1차 신호까지 기다려 산 게 나았음" : "과거엔 기다려 산 게 손해가 적었음"; }
-    else if (c.med === "worse") { head = "기다릴 근거 약함"; sub = "과거엔 바로 산 게 나았음"; }
-    else { head = "지금 살 근거 없음"; sub = "과거엔 지금 사도 기다려 산 것보다 낫지 않았음"; }
-  } else {
-    head = "매수 타이밍 근거 있음";
-    sub = c.med === "worse" ? "과거엔 기다린 것보다 바로 산 게 나았음" : "과거엔 기다려도 나을 게 없었음";
+    if (p.why === "rebound") return "1차 신호 뒤 반등함, " + (reboundBad(e) ? `지금 깊이에서 ${e.med === 1 ? "산 결과는 아무 때나보다 나빴음" : "사면 아무 때나보다 손해가 잦았음"}` : "1차 가격 근처로 돌아오면 다시 검토");
+    const lead = p.why === "hot" ? "급등 뒤 하락" : p.why === "deep" ? "깊지만 이 종목엔 자주 있던 깊이" : p.why === "watch" ? "흔한 깊이의 조정"
+      : t.depth > -0.005 ? "신고가 부근" : "아직 얕은 조정";
+    if (!e) return lead;
+    if (e.med === 1 || (e.med === -1 && e.loss === 1)) return `${lead}, 과거엔 기다렸다 산 쪽이 ${e.med === 1 ? "나았음" : "손해가 적었음"}`;
+    if (e.med === 0) return `${lead}, 다만 과거엔 바로 산 쪽이 나아 기다릴 근거는 약함`;
+    return `${lead}, 지금 사도 기다려도 결과가 비슷해 서두를 이유 없음`;
   }
-  const grid = evidenceGrid(["지금 사면", "기다렸다 사면"], [
-    ["수익률", "1년 뒤", fmtMovePct(w.now12), fmtMovePct(w.wait12), betterSide(w.now12, w.wait12)],
-    ["손해", "100번 중", n100(w.now_loss), n100(w.wait_loss), betterSide(w.now_loss, w.wait_loss, true)],
-    ["놓침", "100번 중", "-", n100(w.missed), -1],
-  ]);
-  const g = BUY_GROUP_LABEL[(p.ev || {}).group] || (p.lv && p.lv.src === "all" ? "전체 종목" : "같은 묶음");
-  const name = TIER_NAME[t.buy.tier] || "";
-  const src = [nw(`${g} ${name} 날 ${w.n.toLocaleString("ko-KR")}일 기준`), nw("놓침 = 1차 신호 전에 신고가")];
-  return verdictHtml(head, sub) + grid + `<div class="ev-src">${src.join("&nbsp;· ")}</div>`;
+  const lead = nearT1(p, t) ? "1차 신호 가격 근처" : { strong: "드물게 깊은 하락", split: "깊은 하락", record: "기록을 넘어선 하락", hot: "급등 뒤 하락" }[p.why] || "깊은 하락";
+  if (!e) return lead;
+  if (useWait(p)) return `${lead}이지만, 과거엔 ${e.med === 0 ? "기다린 것보다 바로 산 쪽이 나았음" : "기다려도 나을 게 없었음"}`;
+  if (e.med === 0) return `${lead}, 과거 이럴 때 산 ${e.loss === 1 ? "수익률은 높았지만 손해도 많았음" : "결과가 더 좋았음"}`;
+  if (e.loss === 0) return `${lead}, 과거 이럴 때 사면 손해가 적었음`;
+  return `${lead}, 과거 결과는 아무 때나와 비슷해 나눠 사서 손해를 줄이는 쪽`;
 }
 
-// 가격 줄: 1차가 났으면 1차 가격·날짜와 2·3차 가격·기한(1년), 기다리기면 1차가 되는 조건, 보류면 다시 볼 가격
+// 살 가격: 1·2·3차마다 [차례 | 가격 | 지금 가격에서의 거리]. 1차 전이면 2·3차도 1차가 되는 가격에서 계산한 실제 가격으로 적는다(직접 계산하지 않게).
+function planLevels(p, t) {
+  const lv = p.lv || {}, c = p.cond || {}, step = PLAN_STEP[p.state] || 0;
+  const px1 = p.t1 ? p.t1.price : c.price;
+  if (px1 == null) return [];
+  const px = [px1, p.t1 && lv.t2 != null ? lv.t2 : px1 * (1 + lv.s2), p.t1 && lv.t3 != null ? lv.t3 : px1 * (1 + lv.s3)];
+  return px.map((v, i) => ({ n: i + 1, px: v, gap: v / t.close - 1, tag: step === i + 1 ? "now" : step > i + 1 ? "done" : "" }));
+}
+function gapText(g) { return Math.abs(g) < 0.0005 ? "지금 가격" : `${absPct(g)} ${g < 0 ? "아래" : "위"}`; }
 function planPriceHtml(p, t) {
-  const lv = p.lv || {};
-  const sep = "&nbsp;· ";
+  const c = p.cond || {};
+  const cap = (a, b) => `<div class="op-cap"><b>${a}</b>${b ? `<span>${b}</span>` : ""}</div>`;
+  const row = (n, px, tag, g, cls) => `<div class="pl-row${cls ? " " + cls : ""}"><b>${n}</b><span class="pl-px">${px}</span><span class="pl-tag">${tag}</span><span class="pl-gap">${g}</span></div>`;
   if (p.state === "hold") {
-    const c = p.cond || {};
     return c.kind === "rare"
-      ? `${nw(`다시 볼 가격 ${fmtLevel(c.price, t)}`)} ${nw(`(드물게 깊은 수준 · ${absPct(c.gap)} 아래)`)}`
-      : `${nw("낙폭 기준 추가 매수 근거 없음")}${sep}${nw("정기 적립만")}`;
+      ? `<div class="op-sec">${cap("다시 볼 가격", "지금보다")}${row("", fmtLevel(c.price, t), "드물게 깊은 수준", gapText(c.gap))}</div>`
+      : `<div class="op-sec"><div class="op-tail">추가로 살 가격 없음, 정기 적립만 이어가기</div></div>`;
   }
-  if (p.state === "wait") {
-    const c = p.cond || {};
-    let first = [];
-    if (c.kind === "hot") first = [nw(`1차 시작 ${fmtLevel(c.price, t)}`), nw(`(지금보다 ${absPct(c.gap)} 아래)`), ...(c.days ? [nw(`또는 가격 그대로면 ${tradingDaysText(c.days)} 뒤`)] : [])];
-    else if (c.kind === "stage2") first = [nw(`1차 시작 ${fmtLevel(c.price, t)}`), nw(`(깊은 조정 진입 · ${absPct(c.gap)} 아래)`)];
-    else if (c.kind === "rare25") first = [nw(`1차 시작 ${fmtLevel(c.price, t)}`), nw(`(드문 깊이 진입 · ${absPct(c.gap)} 아래)`)];
-    else if (c.kind === "rebound") first = [nw(`1차 ${fmtLevel(c.price, t)}`), nw(`(지금보다 ${absPct(c.gap)} 아래)`), nw("근처로 돌아오면 다시 검토")];
-    const later = c.kind === "rebound"
-      ? [nw(`2차 ${fmtLevel(lv.t2, t)}`), nw(`3차 ${fmtLevel(lv.t3, t)}`)]
-      : [nw(`2·3차는 1차보다 ${absPct(lv.s2)}·${absPct(lv.s3)} 아래`)];
-    return (first.length ? first.join(" ") + sep : "") + later.join(sep);
+  const rows = planLevels(p, t);
+  if (!rows.length) return "";
+  const t1 = p.t1 || {}, tails = [];
+  if (c.kind === "hot" && c.days) tails.push(nw(`가격이 그대로면 ${tradingDaysText(c.days)} 뒤 1차`));
+  if (t1.date) {
+    // 1차 가격보다 이미 오른 채로 '지금 1차'면 왜 아직 1차인지 밝힌다(엔진: 지금 낙폭이 매수 판단이면 1차를 유지)
+    const up = p.state === "t1" ? t.close / t1.price - 1 : 0;
+    tails.push(nw(`1차 신호 ${fmtDateFull(t1.date)}${up > 0.005 ? "," : ""}`) + (up > 0.005 ? ` ${nw(`그 뒤 ${absPct(up)} 올랐지만`)} ${nw(`아직 ${nearT1(p, t) ? "1차 가격 근처" : "깊은 하락이라 1차로 봄"}`)}` : ""));
   }
-  const t1 = p.t1 || {};
-  const head = nw(`1차 ${fmtLevel(t1.price, t)}(${fmtDateFull(t1.date)})`);
-  // 기한: 3분할은 1년 단위 — 2·3차 가격이 그때까지 안 오면 남은 몫은 사지 않는다(알아두실 점에 체결 횟수)
-  const until = t1.until && p.state !== "t3" ? [nw(`기한 ${fmtDateFull(t1.until)}`)] : [];
-  if (p.state === "t1") return [head, nw(`2차 ${fmtLevel(lv.t2, t)}(${absPct(lv.s2)} 아래)`), nw(`3차 ${fmtLevel(lv.t3, t)}(${absPct(lv.s3)} 아래)`), ...until].join(sep);
-  if (p.state === "t2") return [head, nw(`2차 ${fmtLevel(lv.t2, t)} 도달`), nw(`3차 ${fmtLevel(lv.t3, t)}(지금보다 ${absPct(lv.t3 / t.close - 1)} 아래)`), ...until].join(sep);
-  return [head, nw(`2차 ${fmtLevel(lv.t2, t)}`), nw(`3차 ${fmtLevel(lv.t3, t)} 도달`)].join(sep);
+  // 3분할은 1년 단위 — 2·3차 가격이 그때까지 안 오면 남은 몫은 사지 않는다
+  if (t1.until && (p.state === "t1" || p.state === "t2")) tails.push(`${p.state === "t1" ? "2·3차" : "3차"} 가격이 ${nw(`${fmtDateFull(t1.until)}까지`)} 안 오면 ${nw("남은 돈은 현금")}`);
+  return `<div class="op-sec">${cap("살 가격", "지금보다")}`
+    + rows.map(r => row(`${r.n}차`, fmtLevel(r.px, t), r.tag === "now" ? "지금 차례" : r.tag === "done" ? "도달" : "", gapText(r.gap), r.tag)).join("")
+    + tails.map(x => `<div class="op-tail">${x}</div>`).join("") + `</div>`;
 }
 
-// 알아두실 점: 이 종목·지금 할 일에 닿는 것만 [이름, 한 문장]으로 3개까지 + 생존 편향 한 줄. 박스 근거와 같은 숫자는 쓰지 않는다.
-// 방법론 검증 수(1,073번 등)·묶음 공통 문장은 도움말이 맡는다. 숫자 문법은 박스와 같다(확률 = 100번 중 N번).
-function planNotes(p, t) {
+// 이유: 판단을 가른 숫자 한 종류만 막대 둘로(수익률이 갈렸거나 둘 다 비슷하면 수익률, 수익률은 비슷하고 손해만 갈렸으면 손해 횟수). 나머지 숫자는 '알아두실 점'
+const reasonIsLoss = e => e.med === -1 && e.loss !== -1;
+function planReasonHtml(p, e) {
+  if (!e || (p.why === "rebound" && !reboundBad(e))) return "";
+  const byLoss = reasonIsLoss(e), v = x => (byLoss ? x.loss : x.med), side = byLoss ? e.loss : e.med;
+  const max = Math.max(Math.abs(v(e.a)), Math.abs(v(e.b)), 0.001);
+  const bar = (x, good) => `<div class="eb-row${good ? " good" : ""}"><span class="eb-l">${x.label}</span><span class="eb-t"><i style="width:${Math.max(2, Math.abs(v(x)) / max * 100).toFixed(1)}%"></i></span><b>${byLoss ? n100(v(x)) : fmtMovePct(v(x))}</b></div>`;
+  let tail = "";
+  if (p.state === "wait" && useWait(p) && p.wv.missed != null) tail = `단, 100번 중 ${n100(p.wv.missed)}은 1차 신호 전에 신고가로 올라감`;
+  else if (!byLoss && e.med !== -1 && e.loss !== -1 && e.loss !== e.med) {
+    const [win, other] = e.med === 0 ? [e.a, e.b] : [e.b, e.a];
+    tail = `대신 손해는 100번 중 ${n100(win.loss)}으로 더 많음(${other.label} ${n100(other.loss)})`;
+  }
+  return `<div class="op-sec"><div class="op-cap"><b>이유</b><span>${byLoss ? "1년 뒤 손해, 100번 중" : "1년 뒤 수익률"}</span></div>${bar(e.a, side === 0)}${bar(e.b, side === 1)}`
+    + (tail ? `<div class="op-tail">${glue(tail)}</div>` : "") + `</div>`;
+}
+
+// 알아두실 점: 이 종목·지금 할 일에 닿는 것만 [이름, 한 문장] — 막대에 안 쓴 숫자 한 줄 + 3개까지 + 생존 편향 한 줄. 박스에 이미 있는 숫자는 쓰지 않는다.
+// 이 종목의 과거 사례(몇 번·언제)는 아래 '빠졌을 때 샀다면' 칸이 맡는다. 방법론 검증 수·묶음 공통 문장은 도움말. 숫자 문법은 박스와 같다(확률 = 100번 중 N번).
+function planNotes(p, t, e) {
   const n = p.notes || {}, b = t.buy || {}, ev = p.ev || {};
   const own = BUY_GROUP_LABEL[ev.group] || "이 묶음";
   const g = p.lv && p.lv.src === "all" ? "전체 종목" : own;
@@ -4245,6 +4183,9 @@ function planNotes(p, t) {
   const rareOk = b.days_deeper != null && b.days_deeper <= 0.10;
   const deeper = b.days_deeper != null ? `지난 ${Math.round(b.years)}년 중 이보다 깊었던 날 100번 중 ${n100(b.days_deeper)}` : "";
   const c = {};
+  const other = !e || (!reasonIsLoss(e) && e.med !== -1 && e.loss !== -1 && e.loss !== e.med) ? null   // 엇갈린 손해는 박스가 이미 말한다
+    : reasonIsLoss(e) ? ["1년 뒤 수익률", `${e.a.label} ${pc(e.a.med)}, ${e.b.label} ${pc(e.b.med)}`]
+    : ["1년 뒤 손해", `${nw(`${e.a.label} 100번 중 ${n100(e.a.loss)},`)} ${nw(`${e.b.label} ${n100(e.b.loss)}`)}`];
   if (rareOk && p.why === "strong") c.rare = ["드문 정도", deeper];
   const ws = p.wv || n.hot;   // 옛 데이터는 notes.hot(같은 필드)
   if (ws && ws.sw_days != null && p.why !== "rebound" && (p.state === "wait" || p.why === "hot")) {
@@ -4253,28 +4194,19 @@ function planNotes(p, t) {
     c.wait = ["기다리면", `1차 신호는 보통 ${tradingDaysText(ws.sw_days)} 뒤${px} 왔음`];
   }
   if (rareOk && b.tier === "hot") c.rareHot = ["깊이만 보면", `${deeper}이지만 1년 전보다 아직 30% 넘게 높음`];
-  if (b.tier === "deep" && deeper) c.deepCommon = ["자주 있던 깊이", `과거 조정의 바닥치고는 깊지만(2단계) ${deeper}이라 이 종목엔 흔한 가격대 — 100번 중 25번 이하로 드물어야 1차`];
+  if (b.tier === "deep" && deeper) c.deepCommon = ["자주 있던 깊이", `${deeper}이라 이 종목엔 흔한 가격대 — 100번 중 25번 이하로 드물어야 1차`];
   if (n.watch && p.why === "wait") {
     c.watch = ["1단계까지 와도", `고점보다 ${absPct(n.watch.level)} 아래(${fmtLevel(n.watch.price, t)})까지는 1차가 아님 — ${own}${josa(own, "이", "가")} 이 단계일 때 산 1년 뒤 수익률은 ${pc(n.watch.med12)}로 아무 때나(${pc(n.watch.base)})보다 못했음`];
   }
-  if ((p.state === "t1" || p.state === "t2") && p.t1 && p.t1.until && n.ladder) {
-    const L = n.ladder, until = fmtDateFull(p.t1.until);
-    c.fill = ["2·3차 가격", p.state === "t1"
-      ? `과거 1차 뒤 1년 안에 2차는 100번 중 ${n100(L.f2)}, 3차는 ${n100(L.f3)}만 왔음 — ${until}까지 안 오면 남은 돈은 현금`
-      : `과거 1차 뒤 1년 안에 3차는 100번 중 ${n100(L.f3)}만 왔음 — ${until}까지 안 오면 남은 돈은 현금`];
+  if ((p.state === "t1" || p.state === "t2") && p.t1 && n.ladder) {
+    const L = n.ladder;
+    c.fill = [p.state === "t1" ? "2·3차 가격" : "3차 가격", `과거 1차 뒤 1년 안에 ${p.state === "t1" ? `2차는 100번 중 ${n100(L.f2)}, ` : ""}3차는 100번 중 ${n100(L.f3)}만 왔음`];
   }
   if (n.conf) {
     const deep = n.conf.line === "p10";
     c.conf = [`${n.conf.lv === "t2" ? "2차" : "3차"} 가격 위치`, `이 종목 ${deep ? "3단계" : "2단계"} 선(${fmtLevel(n.conf.price, t)})과 거의 같음 — 과거 조정 ${(t.percentiles || {}).count}번 중 이보다 깊었던 건 100번 중 ${deep ? 10 : 25}번`];
   }
   if (n.record) c.record = ["더 깊어질 수 있음", "과거 어떤 하락보다 깊어 3차 아래로도 빠질 수 있음"];
-  const s = n.self || n.conc;
-  if (n.self) {
-    const bunched = s.top2 >= 0.8 && s.years.length === 2;
-    c.self = ["이 종목만 보면", `하락 ${s.n_ep}번뿐(1년 뒤 수익률 ${pc(s.med12)})${bunched ? `이고 ${s.years.join("·")}년에 몰려 있어` : "이라"} 비슷한 종목 묶음으로 판단`];
-  } else if (n.conc) {
-    c.conc = ["사례 쏠림", `이 종목 사례가 ${s.years.join("·")}년 두 번의 하락에 몰려 있음(해당 날 100번 중 ${n100(s.top2)})`];
-  }
   if (p.lv && p.lv.src === "all") {
     c.allSrc = ["2·3차 간격", p.lv.scaled
       ? `${own}${josa(own, "은", "는")} 1차 신호가 적어 전체 종목 간격을 변동성만큼 넓혀 씀(1차보다 ${absPct(p.lv.s2)}·${absPct(p.lv.s3)} 아래)`
@@ -4285,7 +4217,7 @@ function planNotes(p, t) {
     c.noEdge = ["타이밍보다 나눠 사기", `${own}${josa(own, "은", "는")} 매수 판단 날 산 1년 뒤도 아무 때나보다 낫지 않았음`];
   }
   if (n.ladder && (p.state === "t1" || p.state === "t2")) {
-    // 근거 격자의 숫자(전체 표본)와 엇갈려 보이지 않게, 같은 표본 안의 차이로 쓴다
+    // 근거 막대의 숫자(전체 표본)와 엇갈려 보이지 않게, 같은 표본 안의 차이로 쓴다
     const L = n.ladder;
     const dm = Math.round((L.lad - L.lump) * 100), dl = Math.round((L.lad_loss - L.lump_loss) * 100);
     const medPart = dm < -1 ? `1년 뒤 수익률은 ${-dm}%p 낮았지만` : dm > 1 ? `1년 뒤 수익률은 ${dm}%p 높았고` : "1년 뒤 수익률은 비슷했고";
@@ -4293,12 +4225,12 @@ function planNotes(p, t) {
     c.ladder = ["나눠 사기", `${g} 1차 신호 때 한 번에 산 것보다 ${medPart} ${lossPart}`];
   }
   const order = p.state === "wait"
-    ? (p.why === "rebound" ? ["self", "conc", "noEdge"] : ["deepCommon", "wait", "rareHot", "watch", "self", "conc", "noEdge"])
-    : p.state === "hold" ? ["hold", "rareHot", "self", "conc", "noEdge"]
-    : p.state === "t3" ? ["record", "rare", "self", "conc", "allSrc"]
-    : p.state === "t2" ? ["fill", "record", "conf", "self", "conc", "allSrc", "ladder"]
-    : ["rare", "wait", "fill", "conf", "record", "self", "conc", "allSrc", "noEdge", "ladder"];
-  const picked = order.map(k => c[k]).filter(Boolean).slice(0, 3);
+    ? (p.why === "rebound" ? ["noEdge"] : ["deepCommon", "wait", "rareHot", "watch", "noEdge"])
+    : p.state === "hold" ? ["hold", "rareHot", "noEdge"]
+    : p.state === "t3" ? ["record", "rare", "allSrc"]
+    : p.state === "t2" ? ["fill", "record", "conf", "allSrc", "ladder"]
+    : ["rare", "wait", "fill", "conf", "record", "allSrc", "noEdge", "ladder"];
+  const picked = (other ? [other] : []).concat(order.map(k => c[k]).filter(Boolean).slice(0, 3));
   return picked.length ? picked.concat([[null, "망한 종목은 빠진 결과라 실제보다 좋게 나옴"]]) : [];
 }
 
@@ -4310,43 +4242,23 @@ function notesSwitchHtml(symb, notes) {
     + `<div class="op-notes"${on ? "" : " hidden"}>${notes.map(([name, s]) => `<p>${name ? `<b>${name}</b>: ` : ""}${glue(s)}</p>`).join("")}</div>`;
 }
 
-// 지금 할 일 칩 { kind: 색, label } — 판단 박스와 접힘 목록 줄이 같은 것을 쓴다
+// 지금 할 일 칩 { kind: 색, label } — 판단 박스와 목록 줄이 같은 것을 쓴다
 function buyChip(t) {
-  if (!t.buy) return { kind: "unknown", label: "판단 준비 중" };
-  const p = t.buy.plan;
-  if (!p) return BUY_TIERS[t.buy.tier] || BUY_TIERS.unknown;
+  const p = t.buy && t.buy.plan;
+  if (!p) return { kind: "unknown", label: "판단 준비 중" };   // 화면이 데이터보다 먼저 배포된 경우
   if (!PLAN_CHIP[p.state]) return { kind: "unknown", label: PLAN_CHIP.unknown };
   const kind = p.state === "unknown" ? "unknown" : p.state === "hold" ? "hot" : p.state === "wait" ? (p.why === "hot" ? "hot" : "wait") : (p.aggr ? "strong" : "split");
   return { kind, label: PLAN_CHIP[p.state] };
 }
 
-function buyPlanOpinion(t) {
-  const p = t.buy.plan, { kind, label } = buyChip(t);
-  if (kind === "unknown") return opinionBox(kind, label, "과거 하락 사례 5번 미만", "", "", false);
-  const buying = p.state === "t1" || p.state === "t2" || p.state === "t3";
-  const why = p.why === "wait" && t.depth > -0.005 ? "신고가 부근"
-    : buying && p.why === "hot" ? "급등 뒤 하락" : (PLAN_WHY[p.why] || "");
-  // 근거(결론 + 2칸 비교)가 칩 바로 아래, 가격 줄은 그 아래
-  return opinionBox(kind, label, escapeHtml(why), planEvidenceHtml(p, t), planPriceHtml(p, t), false,
-    p.aggr ? "적극" : "", notesSwitchHtml(t.symb, planNotes(p, t)));
-}
-
 function buyOpinion(t) {
-  if (!t.buy) {
-    // 새 판단 데이터가 아직 없는 옛 scores.json(화면이 데이터보다 먼저 배포된 경우)
-    return opinionBox(buyChip(t).kind, buyChip(t).label, "다음 갱신(미국장 마감 직후) 뒤 판단이 표시됩니다", "", "", false);
-  }
-  if (t.buy.plan) return buyPlanOpinion(t);
-  const tier = buyChip(t);
-  const f = buyFacts(t);
-  let parts;
-  if (t.buy.tier === "hot") parts = [f.year, f.give, f.depth, f.rare];
-  else if (t.buy.tier === "record") parts = [f.rare, f.year, f.give];
-  else if (t.buy.tier === "watch" || t.buy.tier === "wait") parts = [f.depth, f.next, f.year];
-  else if (t.buy.tier === "unknown") parts = [f.year, f.give];
-  else parts = [f.depth, f.rare, f.year, f.give];
-  const l2 = joinFacts(parts);   // 낙폭 % 자체는 가격 줄(.dd)에 이미 있다
-  return opinionBox(tier.kind, tier.label, tier.l1, l2, buyEvidenceHtml(t), false);
+  const { kind, label } = buyChip(t), p = t.buy && t.buy.plan;
+  if (!p) return opinionBox(kind, label, "다음 갱신(미국장 마감 직후) 뒤 판단이 표시됩니다");
+  if (kind === "unknown") return opinionBox(kind, label, "과거 하락이 5번보다 적어 판단할 수 없음");
+  const e = planEvidence(p);
+  const reason = planReasonHtml(p, e), src = reason ? `<div class="ev-src">${nw(`${e.src} 기준`)}</div>` : "";
+  return opinionBox(kind, planAnswer(p.state), planWhy(p, t, e), planPriceHtml(p, t) + reason + src, p.aggr ? "적극" : "",
+    notesSwitchHtml(t.symb, planNotes(p, t, e)));
 }
 
 // 기간별 흐름: 3개월·6개월·1년·3년 — 시작→최고(기간 시작가 → 기간 최고가), 최고→지금, 시작→지금(그 기간 결과).
@@ -4367,93 +4279,148 @@ function movesTableHtml(t) {
   </div>`;
 }
 
-// 펼침·크게 보기: 하락 종류별 과거 결과 — 박스와 같은 숫자 문법(수익률 %, 손해 100번 중 N번).
-// 결론 한 줄 → 박스가 쓴 표(판단에 씀·"지금")를 위에 → 다른 표. 칸 색은 아무 때나 대비(3%p·3번 — 엔진 compare와 같은 기준),
-// 사례 5번 미만 줄은 회색(엔진도 이런 줄은 판단에 안 씀). 사례 수 열은 "번"이 손해 횟수와 헷갈려 두지 않는다.
-// 묶음이 이 종목 하나뿐이면(비트코인) 묶음 표는 뺀다.
-// 비교 묶음 구성 — 엔진 signal_bot/buy_view.py GROUP_OF_CATEGORY와 같은 표(카테고리 → 묶음)
-const GROUP_OF_CATEGORY = { "미국지수": "index", "한국지수": "index", "섹터ETF": "usETF", "한국ETF": "krETF",
-  "개별종목": "usStock", "한국개별종목": "krStock", "일본개별종목": "jpStock", "비트코인": "crypto" };
-function groupMembersText(name) {
-  if (!DATA || !name) return "";
-  const m = DATA.tickers.filter(x => GROUP_OF_CATEGORY[x.category] === name);
-  if (!m.length) return "";
-  const nm = x => (/^[A-Z][A-Z0-9.\-]*$/.test(x.symb) ? x.symb : x.name);   // 미국 = 티커, 한국·일본 = 이름
-  const shown = m.slice(0, 10).map(nm).map(x => `<span class="nw">${escapeHtml(x)}</span>`);
-  return shown.join(" · ") + (m.length > 10 ? ` 외 ${m.length - 10}종목` : "");
+// ---- 과거 결과: "지금만큼 빠졌을 때 샀다면"(2026-12-25) ----
+// 실제로 있었던 하락을 한 번 = 막대 하나로 보여 준다(계산은 drop-cases.js). 위 = 고른 깊이의 결론·막대, 아래 = 깊이 표(줄을 누르면 위가 그 깊이로).
+// 박스의 근거(이런 날을 모두 셈)와 세는 법이 달라 숫자가 다를 수 있다 → 칩과 반대로 보이면 이유를 한 문장으로 적는다(dropWhyText).
+const DC = window.DropCases, DC_TWO = 600, DC_TABLE = 300;
+function dropRows(t, detail) {
+  if (!detail._dc) {
+    // IBIT처럼 상장이 짧은 종목은 원본 자산(비트코인 현물)의 이력으로 센다(fetchDetail이 _src에 붙여 둔다)
+    const series = (detail._src || detail).underwater || [];
+    let cur = series.length - 1;
+    while (cur >= 0 && !(series[cur].depth >= -1e-9)) cur--;
+    const rows = series.length > DC.YEAR ? DC.depthRows(series, t.depth, t.percentiles, t.rolling_high) : [];
+    detail._dc = { rows, from: series.length ? series[0].date.slice(0, 4) : "", curStart: cur >= 0 ? series[cur].date : "" };
+  }
+  return detail._dc;
+}
+const drop0 = v => { const a = Math.abs(v * 100); return (a < 10 ? a.toFixed(1).replace(/\.0$/, "") : Math.round(a)) + "%"; };   // 낙폭 크기(부호 없이 "8% 빠짐")
+const caseMonth = d => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월`;
+
+// 결론 한 줄: 몇 번 중 몇 번 올랐나. 사례가 적으면 적다는 말부터
+function dropAnswer(r) {
+  if (!r.n) return "과거에 이만큼 빠진 뒤 1년이 지난 적이 없음";
+  if (r.n < DC.MIN_CASES) {
+    const head = `과거에 이만큼 빠진 적은 <b>${r.n}번</b>뿐, `;
+    return head + (r.up === r.n ? (r.n === 1 ? "1년 뒤 올랐음" : "모두 1년 뒤 올랐음") : r.up === 0 ? (r.n === 1 ? "1년 뒤 내렸음" : "모두 1년 뒤 내렸음") : `<b>${r.up}번</b>은 1년 뒤 올랐음`);
+  }
+  if (r.up === r.n || r.up === 0) return `과거 <b>${r.n}번 모두</b> 1년 뒤 ${r.up ? "올랐음" : "내렸음"}`;
+  return `과거 ${r.n}번 중 <b>${r.up}번</b>은 1년 뒤 올랐음`;
+}
+// 칩과 사례가 반대로 보일 때의 이유(지금 줄에서만). 기준은 엔진 weak_edge와 같다(수익률 3%p, 비슷하면 손해 3번)
+const dropVerdict = (med, upShare, base) => {
+  const m = betterSide(med, base.med12), l = betterSide(1 - upShare, base.loss, true);
+  return m === 0 && l !== 1 ? "good" : m === 1 || (m === -1 && l === 1) ? "bad" : "";
+};
+const dropClash = (p, v) => v === (PLAN_STEP[p.state] ? "bad" : "good");
+// 판단이 무엇을 센 결과인지 — 아래 사례(그 깊이에 처음 닿은 날)와 다른 점. said = 바로 앞에서 부른 종목 묶음(같으면 다시 쓰지 않는다)
+function planBasisText(p, t, e, said) {
+  if (p.why === "rebound") return "1차 신호 뒤 이미 오른 가격이라 기다리는 것";
+  if (useWait(p)) return nw("지금 산 것과 기다렸다 산 것을 견준 결과") + (e.src === said ? "" : nw(`(${e.src})`));
+  if (e.src === "이 종목") return "그 깊이에 머문 날을 모두 센 결과";
+  const days = p.ev.src === "anchor" ? "1차 신호 날" : { hot: "급등 뒤 빠진 날", record: "기록을 넘어선 날", strong: "드물게 깊었던 날" }[t.buy.tier] || "깊게 빠진 날";
+  return `${e.src === said ? "그중" : `${e.src}의`} ${days}만 모은 결과`;
+}
+// 이 종목 사례(또는 비슷한 종목 줄 gc)가 칩과 반대로 보일 때 붙일 한 문장. 사례가 5번 이상이면 결론 아래, 적으면 비슷한 종목 줄에 이어서
+function dropWhyText(t, r, base, g, gc) {
+  const p = t.buy && t.buy.plan;
+  if (!p || !r.now || p.state === "unknown") return "";
+  const e = planEvidence(p);
+  if (!e) return "";
+  const own = r.n > 0 && base && dropClash(p, dropVerdict(r.med, r.up / r.n, base)), few = r.n < DC.MIN_CASES;
+  const basis = planBasisText(p, t, e, few && gc ? groupText(g.name) : "");
+  if (own && few) return `이 종목은 사례가 적어, 위 판단은 ${basis}`;
+  if (own) return e.src === "이 종목" && p.why !== "rebound" ? `처음 닿은 날의 결과는 ${PLAN_STEP[p.state] ? "나빴지만" : "좋았지만"}, 위 판단은 ${basis}`
+    : `이 종목만 보면 결과가 ${PLAN_STEP[p.state] ? "나빴던" : "좋았던"} 편이지만, 위 판단은 ${basis}`;
+  return few && gc && g.base && dropClash(p, dropVerdict(gc.med, gc.up / gc.n, g.base)) ? `다만 위 판단은 ${basis}` : "";
 }
 
-// 펼침·크게 보기: 하락 종류별 과거 결과(산 뒤 1년) — 이 종목과 비슷한 묶음을 한 표로(행 = 하락 종류, 열 = 출처 × [수익률·손해]).
-// 숫자 문법은 박스와 같다(수익률 %, 손해 100번 중 N번). 칸 색은 아무 때나 대비(3%p·3번 — 엔진 compare와 같은 기준),
-// 사례 5번 미만 칸은 회색(엔진도 판단에 안 씀). 지금 단계 줄: 판단에 쓴 쪽 = 파랑 틴트 + '지금', 다른 쪽 = 회색 틴트.
-// 두 쪽 다 자료가 없는 줄은 뺀다. 묶음이 이 종목 하나뿐이면(비트코인) 이 종목 열만.
-function buyPerfTableHtml(t, perf) {
-  if (!perf) return "";
-  const cur = t.buy && t.buy.tier;
-  const p = (t.buy && t.buy.plan) || {};
-  const src = p.ev && p.ev.src;
-  // 박스 근거가 이 표의 줄인가(기다리기·급등 뒤 매수는 '지금 vs 기다렸다' 비교라 표 밖, 1차 신호 날 결과도 표 밖)
-  const boxUsesTable = !!p.ev && !useWait(p) && src !== "anchor";
-  const g = perf.group || {};
-  const ownSum = perf.self && perf.self.base ? perf.self : null;
-  const grpSum = g.base && g.base.tickers > 1 ? g : null;
-  const primary = src === "group" && grpSum ? "group" : ownSum ? "self" : grpSum ? "group" : null;
-  if (!primary) return "";
-  const ROWS = ["strong", "split", "deep", "hot", "watch", "wait", "record"];
-  const few = s => s.n_ep != null && s.n_ep < 5;
-  const tone = side => (side === 0 ? "up" : side === 1 ? "down" : "");
-  const sums = { self: ownSum, group: grpSum };
-  const cols = [primary, primary === "group" ? "self" : "group"].filter(k => sums[k]);
-  const grpName = BUY_GROUP_LABEL[g.name] || "";
-  const caps = {
-    self: ownSum ? (perf.src_symb ? "비트코인 현물(2015~)" : `이 종목 · ${Math.max(1, Math.round(ownSum.base.days / 252))}년`) : "",
-    group: grpSum ? `비슷한 ${grpName} ${g.base.tickers}종목` : "",
-  };
-  let anyFew = false;
-  const cells = (k, side, isPrimary) => {
-    const sum = sums[side], s = sum.tiers && sum.tiers[k], b = sum.base;
-    const now = k === cur ? (isPrimary ? " now-p" : " now-o") : "";
-    if (!s) return `<td class="muted${now}">–</td><td class="muted${now}">–</td>`;
-    const f = few(s);
-    if (f) anyFew = true;
-    return `<td class="${f ? "few" : tone(betterSide(s.med12, b.med12))}${now}">${fmtMovePct(s.med12)}</td>`
-      + `<td class="${f ? "few" : tone(betterSide(s.loss, b.loss, true))}${now}">${n100(s.loss)}</td>`;
-  };
-  const rows = ROWS.filter(k => cols.some(c => sums[c].tiers && sums[c].tiers[k])).map(k => {
-    const isNow = k === cur;
-    return `<tr${isNow ? ' class="now"' : ""}><td class="lbl${isNow ? " now-p" : ""}">${TIER_NAME[k] || k}${isNow ? ' <span class="now-tag">지금</span>' : ""}</td>${cols.map((c, i) => cells(k, c, i === 0)).join("")}</tr>`;
-  }).join("");
-  const head = `<thead><tr class="grp"><th rowspan="2" class="lbl">언제 샀나</th>${cols.map((c, i) => `<th colspan="2" class="grp-h">${caps[c]}${i === 0 && boxUsesTable ? ' <span class="used-tag">판단에 씀</span>' : ""}</th>`).join("")}</tr>`
-    + `<tr>${cols.map(() => `<th>수익률</th><th>손해<small>100번 중</small></th>`).join("")}</tr></thead>`;
-  const base = `<tr class="base"><td class="lbl">아무 때나 <span class="base-tag">비교 기준</span></td>${cols.map(c => `<td>${fmtMovePct(sums[c].base.med12)}</td><td>${n100(sums[c].base.loss)}</td>`).join("")}</tr>`;
-
-  // 결론 한 줄: 판단에 쓴 쪽에서 아무 때나보다 나았던/못했던 하락(사례 5번 이상만, 박스 비교어와 같은 기준)
-  const sp = sums[primary];
-  const subj = primary === "group" ? `비슷한 ${grpName || "종목"}` : perf.src_symb ? "비트코인 현물" : "이 종목";
-  const better = [], worse = [];
-  let judged = 0;
-  ROWS.forEach(k => {
-    const s = sp.tiers && sp.tiers[k];
-    if (!s || few(s)) return;
-    judged++;
-    const m = betterSide(s.med12, sp.base.med12), l = betterSide(s.loss, sp.base.loss, true);
-    if (m === 1 || (m === -1 && l === 1)) worse.push(nw(TIER_NAME[k]));
-    else if ((m === 0 && l !== 1) || (m === -1 && l === 0)) better.push(nw(TIER_NAME[k]));
+// 사례 막대: 하락마다 하나, 위 = 1년 뒤 오름(빨강)·아래 = 내림(파랑). +100%가 넘는 막대는 잘라서 끝에 값만 적는다
+function caseBarsSvg(list, selDate, W) {
+  const n = list.length, F = 10.5, H = 128, CAP = 1;
+  const slot = Math.min(W / n, 58), x0 = (W - slot * n) / 2, bw = clamp(slot * 0.64, 2.5, 28);
+  const hi = Math.max(0, ...list.map(c => Math.min(c.ret, CAP))), lo = Math.min(0, ...list.map(c => c.ret)), span = Math.max(hi - lo, 0.2);
+  const top = F + 5, bottom = H - F - 6 - (lo < 0 ? F + 4 : 0), y = v => top + (hi - Math.min(v, CAP)) / span * (bottom - top);
+  let iMax = 0, iMin = 0;
+  list.forEach((c, i) => { if (c.ret > list[iMax].ret) iMax = i; if (c.ret < list[iMin].ret) iMin = i; });
+  const all = Math.max(...list.map(c => textW(fmtMovePct(c.ret), F, true))) + 5 <= slot, sel = list.findIndex(c => c.date === selDate);
+  const show = new Set(all ? list.map((_, i) => i) : sel >= 0 ? [sel] : [iMax, iMin]);
+  let svg = "", yearEnd = -99, lastYear = "";
+  const vals = [];
+  list.forEach((c, i) => {
+    const cx = x0 + slot * (i + 0.5), up = c.ret >= 0, y1 = y(c.ret), yz = y(0), h = Math.max(1.5, Math.abs(y1 - yz));
+    svg += `<rect class="dc-bar${i === sel ? " on" : sel >= 0 ? " dim" : ""}" data-date="${c.date}" x="${(cx - bw / 2).toFixed(1)}" y="${(up ? yz - h : yz).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2.5, bw / 3).toFixed(1)}" fill="var(--price-${up ? "up" : "down"})"/>`;
+    if (show.has(i)) vals.push({ i, cx, up, y: up ? yz - h - 4 : yz + h + F, text: fmtMovePct(c.ret) });
+    const yt = `'${c.date.slice(2, 4)}`, yw = textW(yt, F);
+    const yx = clamp(cx, yw / 2, W - yw / 2);
+    if (yx - yw / 2 > yearEnd + 5 && (all || yt !== lastYear)) { svg += `<text x="${yx.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="${F}" fill="var(--text-muted)">${yt}</text>`; yearEnd = yx + yw / 2; lastYear = yt; }
   });
-  const tp = subj + josa(subj, "은", "는");
-  const summary = !judged ? `${tp} 사례가 적어 하락 종류별로 나눠 보기 어려움`
-    : better.length && worse.length ? `${tp} ${better.join("·")} 때 산 게 아무 때나보다 나았고, ${worse.join("·")} 때는 못했음`
-    : better.length ? `${tp} ${better.join("·")} 때 산 게 아무 때나보다 나았음`
-    : worse.length ? `${tp} ${worse.join("·")} 때 산 게 아무 때나보다 못했고, 나았던 하락은 없었음`
-    : `${tp} 어떤 하락에서 사도 아무 때나와 비슷했음`;
-  const members = grpSum ? groupMembersText(g.name) : "";
-  return `<div class="chart-block perf-block">
-      <div class="chart-label"><span class="ttl">과거에 이런 하락에서 샀다면</span> <span class="sub">· 산 뒤 1년</span></div>
-      <div class="perf-sum">${summary}</div>
-      <table class="sell-table buy-perf">${head}<tbody>${rows}${base}</tbody></table>
-      ${members ? `<div class="perf-members"><b>${escapeHtml(caps.group)}</b> = ${members}</div>` : ""}
-      <div class="sell-note perf-note"><span class="nw">초록 = 아무 때나보다 나음</span> · <span class="nw">빨강 = 못함</span>${anyFew ? ` · <span class="nw">회색 = 사례 5번 미만(참고만)</span>` : ""} · <span class="nw">망한 종목은 빠진 결과라 실제보다 좋게 나옴</span></div>
+  vals.forEach(v => {
+    const w = textW(v.text, F, true), x = clamp(v.cx, w / 2, W - w / 2);
+    svg += `<text x="${x.toFixed(1)}" y="${v.y.toFixed(1)}" text-anchor="middle" font-size="${F}" font-weight="700" style="${TEXT_HALO}" fill="var(--price-${v.up ? "up" : "down"})">${v.text}</text>`;
+  });
+  svg += `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--text-muted)" stroke-width="1" opacity="0.55"/>`;
+  return `<svg class="dc-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="하락 ${n}번의 1년 뒤 수익률 막대">${svg}</svg>`;
+}
+
+function dropCasesInner(t, detail, pick, W) {
+  const { rows, from, curStart } = dropRows(t, detail);
+  const perf = detail.buy_perf || {}, base = perf.self && perf.self.base;
+  const r = rows.find(x => x.key === (pick && pick.key)) || rows.find(x => x.now) || rows[0];
+  if (!r) return "";
+  const stageName = x => (x.stage ? `${x.stage}단계${x.near ? " 직전" : ""}` : "");
+  const ttl = r.now ? `지금만큼(${(r.level * 100).toFixed(1)}%) 빠졌을 때 샀다면` : `${r.stage}단계(${(r.level * 100).toFixed(1)}%)까지 빠졌을 때 샀다면`;
+  // 1년이 안 된 지난 하락 수(지금 하락은 빼고 센다)
+  const pend = r.pendingDates.filter(d => d < curStart).length;
+  const sub = r.n === 1 ? [pend ? `1년이 안 된 ${pend}번은 뺌` : ""].filter(Boolean) : r.n ? [`보통 ${fmtMovePct(r.med)}`, r.low < -0.005 ? `그 사이 보통 ${drop0(r.low)} 더 빠짐` : "", pend ? `1년이 안 된 ${pend}번은 뺌` : ""] : [];
+  // 막대 아래 한 줄: 고른 하락(처음엔 가장 나빴던 때 — 막대를 누르면 바뀐다)
+  let one = "", selDate = "";
+  if (r.n) {
+    const c = pick && r.cases.find(x => x.date === pick.date), worst = r.cases.reduce((a, b) => (b.ret < a.ret ? b : a));
+    const s = c || worst;
+    if (c) selDate = c.date;
+    one = `<div class="dc-one">${c || r.n === 1 ? "" : worst.ret < 0 ? "가장 나빴던 때 " : "가장 덜 올랐던 때 "}<b>${caseMonth(s.date)}</b>: ${nw(`1년 뒤 ${fmtMovePct(s.ret)}`)}${s.low < -0.005 ? `, ${nw(`그 사이 ${drop0(s.low)} 더 빠짐`)}` : ""}</div>`;
+  }
+  // 사례가 적으면 비슷한 종목이 같은 단계까지 빠졌을 때(하락 한 번 = 하나, 엔진 group_cases)
+  const g = perf.group || {}, gs = String(Math.max(1, r.stage || t.stage || 1)), few = r.n < DC.MIN_CASES;
+  const gc = few && g.cases && g.cases[gs] && g.cases[gs].tickers > 1 ? g.cases[gs] : null;
+  const why = glue(dropWhyText(t, r, base, g, gc));
+  const grp = [gc ? `${groupText(g.name)}이 ${gs}단계까지 빠졌을 때는 ${nw(`${gc.n.toLocaleString("ko-KR")}번 중 ${gc.up.toLocaleString("ko-KR")}번 올랐음`)}${nw(`(100번 중 ${n100(gc.up / gc.n)}, 보통 ${fmtMovePct(gc.med)})`)}` : "", few ? why : ""].filter(Boolean).map(x => `<div class="dc-grp">${x}</div>`).join("");
+  const cells = (n, up, med) => `<span>${n}</span><span>${up}</span><span class="${med == null ? "" : med >= 0 ? "mv-up" : "mv-down"}">${med == null ? "–" : fmtMovePct(med)}</span>`;
+  const table = `<div class="dc-table" role="group" aria-label="깊이별 결과">
+      <div class="dc-head"><span>얼마나 빠졌을 때 샀나</span><span>과거</span><span>오름</span><span>수익률</span></div>
+      ${rows.map(x => `<button type="button" class="dc-row${x === r ? " on" : ""}" data-key="${x.key}" aria-pressed="${x === r}"><span class="dc-l"><b>${x.now ? `지금${x.stage ? ` · ${stageName(x)}` : ""}` : stageName(x)}</b><small>${drop0(x.level)} 빠짐 · ${fmtLevel(x.now ? t.close : x.price, t)}</small></span>${cells(`${x.n}번`, x.n ? `${x.up}번` : "–", x.med)}</button>`).join("")}
+      ${base ? `<div class="dc-row dc-base"><span class="dc-l"><b>아무 때나</b><small>비교 기준, 100번으로 환산</small></span>${cells("100번", n100(1 - base.loss), base.med12)}</div>` : ""}
     </div>`;
+  const note = `<div class="sell-note perf-note">${joinFacts(["처음 닿은 날 사서 1년 뒤 결과", "보통 = 가운데 값"])}</div>`;
+  const two = W >= DC_TWO, CW = two ? W - DC_TABLE - 24 : W;   // 넓으면 [결론·막대 | 깊이 표] 두 칸 — 줄을 누르면 옆에서 막대가 바뀐다
+  const left = `<div class="chart-label"><span class="ttl">${ttl}</span> <span class="sub">${detail._src ? "비트코인 현물 " : ""}${from}년부터</span></div>
+    <div class="dc-ans">${dropAnswer(r)}</div>
+    ${sub.length ? `<div class="dc-sub">${joinFacts(sub)}</div>` : ""}
+    ${why && !few ? `<div class="dc-why">${why}</div>` : ""}
+    ${r.n ? caseBarsSvg(r.cases, selDate, CW) : ""}${one}${grp}`;
+  return two ? `<div class="dc-two" style="grid-template-columns:${CW}px ${DC_TABLE}px"><div>${left}</div><div>${table}${note}</div></div>` : left + table + note;
+}
+function dropCasesHtml(t, detail, pick, W) {
+  const inner = dropCasesInner(t, detail, pick, W);
+  return inner ? `<div class="chart-block perf-block" data-w="${W}">${inner}</div>` : "";
+}
+// 줄 = 그 깊이로 바꾸기, 막대 = 그 하락 보기(다시 누르면 처음으로). 가는 막대도 맞게 그림 전체가 탭을 받아 가장 가까운 막대를 고른다
+function wireDropCases(container, t, detail) {
+  const box = container.querySelector(".perf-block");
+  if (!box) return;
+  box.addEventListener("click", (e) => {
+    const row = e.target.closest("button.dc-row"), svg = e.target.closest("svg.dc-svg"), pick = container._dcPick || {};
+    if (row) container._dcPick = { key: row.dataset.key };
+    else if (svg) {
+      let best = null, bd = Infinity;
+      svg.querySelectorAll(".dc-bar").forEach(b => { const q = b.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - e.clientX); if (d < bd) { bd = d; best = b; } });
+      if (!best) return;
+      container._dcPick = { key: pick.key, date: pick.date === best.dataset.date ? null : best.dataset.date };
+    } else return;
+    box.innerHTML = dropCasesInner(t, detail, container._dcPick, +box.dataset.w);
+    if (row) { const b = box.querySelector(`button.dc-row[data-key="${row.dataset.key}"]`); if (b) b.focus({ preventScroll: true }); }
+  });
 }
 
 // 매도 칩 { kind, label, l1: 이유, hint } — 의견 박스와 접힘 목록 줄이 같은 것을 쓴다
@@ -4478,7 +4445,7 @@ function sellOpinion(t) {
     : `기준(${pct(s.levels[2])})보다 ${((s.levels[2] - s.depth) * 100).toFixed(1)}%p 더 내려감`;
   // 주요 지수의 "계속 모아가는 대상이라 참고용" 설명은 아래 .sell-note가 한 번만 한다
   const c = sellChip(s);
-  return opinionBox(c.kind, c.label, c.l1, l2, c.kind === "ok" && !s.hits ? "" : sig, false, c.hint);
+  return opinionBox(c.kind, c.label, c.l1, `<div class="op-l2">${l2}</div>${c.kind === "ok" && !s.hits ? "" : `<div class="op-l2">${sig}</div>`}`, c.hint);
 }
 
 function opinionHtml(t) { return isSell() ? sellOpinion(t) : buyOpinion(t); }
@@ -4929,7 +4896,7 @@ function statsBlockHtml(t, two) {
   const moves = movesTableHtml(t);
   const tf = `<div class="tf-badges">${timeframeBadgesHtml(t.timeframes)}</div>`;
   const op = buyOpinion(t);
-  if (two) return `<div class="fs-stats"><div class="stats-col">${op}${biz}</div><div class="stats-col">${moves}${gauge}</div></div>${recovery}<div class="fs-badges">${badges}${tf}</div>`;
+  if (two) return `<div class="fs-stats"><div class="stats-col">${op}${biz}</div><div class="stats-col">${moves}${gauge}${recovery}<div class="fs-badges">${badges}${tf}</div></div></div>`;
   return `<div class="fs-stats"><div class="stats-col">${op}${biz}${moves}</div><div class="stats-col">${gauge}${recovery}${badges}${tf}</div></div>`;
 }
 
